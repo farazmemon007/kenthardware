@@ -322,6 +322,8 @@ class CycleCountController extends Controller
 
         $itemsToCreate = [];
         $capturedProductIds = [];
+        $capturedVariantKeys = [];
+        $stockService = app(\App\Services\StockService::class);
 
         foreach ($allActive as $prod) {
             $catName = ($prod->category ? $prod->category->name : null) ?: 'Uncategorized';
@@ -330,102 +332,129 @@ class CycleCountController extends Controller
             $velocityClass = "Class {$abcClass} ({$countDays}d)";
             $cost = (float)($prod->purchase_price_per_piece ?: ($prod->purchase_price_per_box ?: 0));
 
-            // Check variants
-            if ($prod->color) {
-                $variants = is_string($prod->color) ? json_decode($prod->color, true) : $prod->color;
-                if (is_array($variants)) {
-                    foreach ($variants as $v) {
-                        $vl = strtolower(trim($v['location'] ?? ''));
-                        $vlTokens = preg_split('/[\/\-,\;\s]+/', preg_replace('/\b([A-Za-z]+)\s+(\d+)\b/', '$1$2', $vl));
-                        $vlTokens = array_filter(array_map('trim', $vlTokens));
-                        $isTokenMatch = $vl && (
-                            $vl === $locName ||
-                            ($locCode && $vl === $locCode) ||
-                            ($cleanLocCode && $vl === $cleanLocCode) ||
-                            in_array($locName, $vlTokens, true) ||
-                            ($locCode && in_array($locCode, $vlTokens, true)) ||
-                            ($cleanLocCode && in_array($cleanLocCode, $vlTokens, true))
-                        );
+            $variants = $stockService->decodeVariants($prod->color);
+            if (!empty($variants)) {
+                foreach ($variants as $vIdx => $v) {
+                    $vKey = $stockService->buildVariantKey($v, $vIdx);
+                    $matchingWs = $prod->warehouseStocks
+                        ->where('variant_key', $vKey)
+                        ->when($location->warehouse_id, fn ($c) => $c->where('warehouse_id', $location->warehouse_id))
+                        ->first();
 
-                        if ($isTokenMatch) {
-                            $capturedProductIds[] = $prod->id;
-                            $vStock = (float)($v['stock'] ?? $v['current_stock'] ?? 0);
-                            $vCost  = (float)($v['purch_price'] ?? $cost);
-                            $attr   = ($v['color'] && $v['color'] !== '-') ? trim($v['color']) : '';
-                            $size   = ($v['size'] && $v['size'] !== '-') ? trim($v['size']) : '';
-                            $nameWithAttr = $prod->item_name;
-                            if ($size || $attr) {
-                                $nameWithAttr .= ' (' . trim($size . ' ' . $attr) . ')';
-                            }
+                    $vl = strtolower(trim($v['location'] ?? ($matchingWs->remarks ?? '')));
+                    $vlTokens = preg_split('/[\/\-,\;\s]+/', preg_replace('/\b([A-Za-z]+)\s+(\d+)\b/', '$1$2', $vl));
+                    $vlTokens = array_filter(array_map('trim', $vlTokens));
+                    $isLocById = $matchingWs && $matchingWs->storage_location_id == $location->id;
+                    $isTokenMatch = $vl && (
+                        $vl === $locName ||
+                        ($locCode && $vl === $locCode) ||
+                        ($cleanLocCode && $vl === $cleanLocCode) ||
+                        in_array($locName, $vlTokens, true) ||
+                        ($locCode && in_array($locCode, $vlTokens, true)) ||
+                        ($cleanLocCode && in_array($cleanLocCode, $vlTokens, true))
+                    );
 
-                            $itemsToCreate[] = [
-                                'product_id'     => $prod->id,
-                                'item_code'      => $v['serial_no'] ?? ($v['barcode'] ?? $prod->item_code),
-                                'item_name'      => $nameWithAttr,
-                                'p_code'         => $v['p_code'] ?? ($v['serial_no'] ?? $prod->p_code),
-                                'category_name'  => $catName,
-                                'image_path'     => $v['image'] ?? $prod->image,
-                                'barcode_path'   => $v['barcode'] ?? $prod->barcode_path,
-                                'velocity_class' => $velocityClass,
-                                'unit'           => $v['unit'] ?? ($prod->packing_name ?: 'Pcs'),
-                                'location_name'  => $v['location'] ?? $location->name,
-                                'system_qty'     => $vStock,
-                                'counted_qty'    => null,
-                                'difference'     => 0.00,
-                                'unit_cost'      => $vCost,
-                                'variance_value' => 0.00,
-                                'status'         => 'pending',
-                                'is_entered'     => false,
-                            ];
-                        }
-                    }
-                }
-            }
-
-            // Check warehouse stocks if not already captured as variants
-            if (!in_array($prod->id, $capturedProductIds)) {
-                foreach ($prod->warehouseStocks as $ws) {
-                    $isLocMatch = false;
-                    if ($ws->storage_location_id == $location->id) {
-                        $isLocMatch = true;
-                    } elseif ($location->warehouse_id && $ws->warehouse_id == $location->warehouse_id) {
-                        $rem = strtolower(trim($ws->remarks ?? ''));
-                        $remTokens = preg_split('/[\/\-,\;\s]+/', preg_replace('/\b([A-Za-z]+)\s+(\d+)\b/', '$1$2', $rem));
-                        $remTokens = array_filter(array_map('trim', $remTokens));
-                        if ($rem && (
-                            $rem === $locName ||
-                            ($locCode && $rem === $locCode) ||
-                            ($cleanLocCode && $rem === $cleanLocCode) ||
-                            in_array($locName, $remTokens, true) ||
-                            ($locCode && in_array($locCode, $remTokens, true)) ||
-                            ($cleanLocCode && in_array($cleanLocCode, $remTokens, true))
-                        )) {
-                            $isLocMatch = true;
-                        }
-                    }
-
-                    if ($isLocMatch) {
+                    if ($isLocById || $isTokenMatch) {
                         $capturedProductIds[] = $prod->id;
+                        $capturedVariantKeys[] = $prod->id . '|' . $vKey;
+                        $vStock = $matchingWs
+                            ? (float) $matchingWs->total_pieces
+                            : (float) ($v['stock'] ?? $v['current_stock'] ?? 0);
+                        $vCost  = (float)($v['purch_price'] ?? $cost);
+                        $attr   = (!empty($v['color']) && $v['color'] !== '-') ? trim($v['color']) : '';
+                        $size   = (!empty($v['size']) && $v['size'] !== '-') ? trim($v['size']) : '';
+                        $nameWithAttr = $prod->item_name;
+                        if ($size || $attr) {
+                            $nameWithAttr .= ' (' . trim($size . ' ' . $attr) . ')';
+                        }
+
                         $itemsToCreate[] = [
                             'product_id'     => $prod->id,
-                            'item_code'      => $prod->item_code,
-                            'item_name'      => $prod->item_name,
-                            'p_code'         => $prod->p_code,
+                            'variant_key'    => $vKey,
+                            'variant_index'  => $vIdx,
+                            'item_code'      => $v['serial_no'] ?? ($v['barcode'] ?? $prod->item_code),
+                            'item_name'      => $nameWithAttr,
+                            'p_code'         => $v['p_code'] ?? ($v['serial_no'] ?? $prod->p_code),
                             'category_name'  => $catName,
-                            'image_path'     => $prod->image,
-                            'barcode_path'   => $prod->barcode_path,
+                            'image_path'     => $v['image'] ?? $prod->image,
+                            'barcode_path'   => $v['barcode'] ?? $prod->barcode_path,
                             'velocity_class' => $velocityClass,
-                            'unit'           => $prod->packing_name ?: 'Pcs',
-                            'location_name'  => $location->name,
-                            'system_qty'     => (float)$ws->total_pieces,
+                            'unit'           => $v['unit'] ?? ($prod->packing_name ?: 'Pcs'),
+                            'location_name'  => ($v['location'] ?? '') ?: $location->name,
+                            'system_qty'     => $vStock,
                             'counted_qty'    => null,
                             'difference'     => 0.00,
-                            'unit_cost'      => $cost,
+                            'unit_cost'      => $vCost,
                             'variance_value' => 0.00,
                             'status'         => 'pending',
                             'is_entered'     => false,
                         ];
                     }
+                }
+            }
+
+            // Check warehouse stocks for any non-captured variant rows or non-variant products
+            foreach ($prod->warehouseStocks as $ws) {
+                if ($ws->variant_key && in_array($prod->id . '|' . $ws->variant_key, $capturedVariantKeys, true)) {
+                    continue;
+                }
+                if (!$ws->variant_key && in_array($prod->id, $capturedProductIds, true)) {
+                    continue;
+                }
+
+                $isLocMatch = false;
+                if ($ws->storage_location_id == $location->id) {
+                    $isLocMatch = true;
+                } elseif ($location->warehouse_id && $ws->warehouse_id == $location->warehouse_id) {
+                    $rem = strtolower(trim($ws->remarks ?? ''));
+                    $remTokens = preg_split('/[\/\-,\;\s]+/', preg_replace('/\b([A-Za-z]+)\s+(\d+)\b/', '$1$2', $rem));
+                    $remTokens = array_filter(array_map('trim', $remTokens));
+                    if ($rem && (
+                        $rem === $locName ||
+                        ($locCode && $rem === $locCode) ||
+                        ($cleanLocCode && $rem === $cleanLocCode) ||
+                        in_array($locName, $remTokens, true) ||
+                        ($locCode && in_array($locCode, $remTokens, true)) ||
+                        ($cleanLocCode && in_array($cleanLocCode, $remTokens, true))
+                    )) {
+                        $isLocMatch = true;
+                    }
+                }
+
+                if ($isLocMatch) {
+                    $capturedProductIds[] = $prod->id;
+                    $wsVarIdx = null;
+                    if ($ws->variant_key && !empty($variants)) {
+                        $capturedVariantKeys[] = $prod->id . '|' . $ws->variant_key;
+                        foreach ($variants as $vi => $vv) {
+                            if ($stockService->buildVariantKey($vv, $vi) === $ws->variant_key) {
+                                $wsVarIdx = $vi;
+                                break;
+                            }
+                        }
+                    }
+
+                    $itemsToCreate[] = [
+                        'product_id'     => $prod->id,
+                        'variant_key'    => $ws->variant_key,
+                        'variant_index'  => $wsVarIdx,
+                        'item_code'      => $prod->item_code,
+                        'item_name'      => $ws->variant_name ?: $prod->item_name,
+                        'p_code'         => $prod->p_code,
+                        'category_name'  => $catName,
+                        'image_path'     => $prod->image,
+                        'barcode_path'   => $prod->barcode_path,
+                        'velocity_class' => $velocityClass,
+                        'unit'           => $prod->packing_name ?: 'Pcs',
+                        'location_name'  => $location->name,
+                        'system_qty'     => (float)$ws->total_pieces,
+                        'counted_qty'    => null,
+                        'difference'     => 0.00,
+                        'unit_cost'      => $cost,
+                        'variance_value' => 0.00,
+                        'status'         => 'pending',
+                        'is_entered'     => false,
+                    ];
                 }
             }
         }
@@ -674,19 +703,66 @@ class CycleCountController extends Controller
         $variances = $items->where('status', '!=', 'matched');
         $matched = $items->where('status', '===', 'matched');
 
-        // Sidebar Analytics: 5 reasons breakdown for this count & historical
+        // Sidebar Analytics: 5 reasons breakdown for this month (live DB)
         $reasonCounts = CycleCountItem::whereNotNull('variance_reason')
+            ->where('created_at', '>=', Carbon::now()->startOfMonth())
             ->select('variance_reason', DB::raw('count(*) as count'))
             ->groupBy('variance_reason')
             ->pluck('count', 'variance_reason')
             ->toArray();
 
-        // Repeat variances in last 90 days for items in this count
+        // Repeat variances in last 90 days (top offending item/location pairs)
         $prodIds = $items->pluck('product_id')->toArray();
         $repeatVariancesCount = CycleCountItem::whereIn('product_id', $prodIds)
             ->where('created_at', '>=', Carbon::now()->subDays(90))
             ->where('difference', '!=', 0)
             ->count();
+
+        $repeatVariances = CycleCountItem::where('created_at', '>=', Carbon::now()->subDays(90))
+            ->where('difference', '!=', 0)
+            ->select(
+                'item_name',
+                'location_name',
+                DB::raw("COALESCE(NULLIF(variance_reason, ''), 'UNASSIGNED') as variance_reason"),
+                DB::raw('COUNT(*) as repeat_count')
+            )
+            ->groupBy('item_name', 'location_name', 'variance_reason')
+            ->orderByDesc('repeat_count')
+            ->limit(5)
+            ->get();
+
+        // Dynamic misplaced hints: find recent opposite-sign variances for the same product at another location
+        $misplacedHints = [];
+        if ($variances->count() > 0) {
+            $recentOppositeItems = CycleCountItem::whereIn('product_id', $variances->pluck('product_id')->filter()->unique())
+                ->where('cycle_count_id', '!=', $cycleCount->id)
+                ->where('difference', '!=', 0)
+                ->where('created_at', '>=', Carbon::now()->subDays(30))
+                ->orderByDesc('created_at')
+                ->get()
+                ->groupBy('product_id');
+
+            foreach ($variances as $vItem) {
+                $candidates = $recentOppositeItems->get($vItem->product_id);
+                if (!$candidates) {
+                    continue;
+                }
+                $match = $candidates->first(function ($c) use ($vItem) {
+                    $differentLoc = $c->location_name && $vItem->location_name
+                        && strcasecmp($c->location_name, $vItem->location_name) !== 0;
+                    $oppositeSign = ($vItem->difference < 0 && $c->difference > 0)
+                        || ($vItem->difference > 0 && $c->difference < 0);
+                    return $differentLoc && $oppositeSign;
+                });
+                if ($match) {
+                    $diffVal = (float) $match->difference;
+                    $diffStr = $diffVal > 0 ? '+' . (rtrim(rtrim(number_format($diffVal, 4, '.', ''), '0'), '.') ?: '0')
+                                            : (rtrim(rtrim(number_format($diffVal, 4, '.', ''), '0'), '.') ?: '0');
+                    $daysAgo = Carbon::parse($match->created_at)->diffForHumans();
+                    $misplacedHints[$vItem->id] = "Same item shows {$diffStr} in {$match->location_name} ({$daysAgo}) — possibly MISPLACED between " . ($vItem->location_name ?: 'this bin') . " and {$match->location_name}.";
+                }
+            }
+        }
 
         return view('admin_panel.cycle_count.approve', compact(
             'cycleCount',
@@ -694,7 +770,9 @@ class CycleCountController extends Controller
             'variances',
             'matched',
             'reasonCounts',
-            'repeatVariancesCount'
+            'repeatVariancesCount',
+            'repeatVariances',
+            'misplacedHints'
         ));
     }
 
@@ -879,14 +957,15 @@ class CycleCountController extends Controller
             return; // No difference to adjust
         }
 
-        $prod = $item->product;
-        $whId = $cycleCount->warehouse_id;
+        $whId = $cycleCount->warehouse_id ?: (Warehouse::first()?->id ?? 1);
 
-        // Post to stock_adjustments table
+        // Post to stock_adjustments audit table
         StockAdjustment::create([
             'user_id'      => Auth::id(),
             'warehouse_id' => $whId,
             'product_id'   => $item->product_id,
+            'variant_key'  => $item->variant_key,
+            'variant_name' => $item->item_name,
             'type'         => $item->difference > 0 ? 'add' : 'subtract',
             'qty'          => abs($item->difference),
             'old_stock'    => $item->system_qty,
@@ -894,21 +973,19 @@ class CycleCountController extends Controller
             'reason'       => "Cycle Count {$cycleCount->count_number} Audit: " . ($item->variance_reason ?: 'Correction') . ($item->reason_notes ? " - {$item->reason_notes}" : ''),
         ]);
 
-        // Update warehouse_stocks if warehouse count
-        if ($whId) {
-            $whStock = WarehouseStock::firstOrNew([
-                'warehouse_id' => $whId,
-                'product_id'   => $item->product_id,
-            ]);
-            $whStock->total_pieces = max(0, (float)$item->counted_qty);
-            $whStock->quantity = max(0, (float)$item->counted_qty);
-            $whStock->save();
-        }
-
-        // Update products total stock
-        if ($prod) {
-            $prod->total_stock_qty = $prod->warehouseStocks()->sum('total_pieces');
-            $prod->save();
-        }
+        // Set per-variant (or product) warehouse stock via unified StockService
+        $targetQty = max(0, (float) ($item->counted_qty ?? 0));
+        app(\App\Services\StockService::class)->setStock(
+            (int) $whId,
+            (int) $item->product_id,
+            $targetQty,
+            $item->variant_key ?: $item->item_name,
+            $item->variant_index !== null ? (int) $item->variant_index : null,
+            $item->location_name ?: null,
+            'CYCLE_COUNT',
+            (int) $cycleCount->id,
+            "Cycle Count {$cycleCount->count_number} (" . ($item->variance_reason ?: 'Audit') . ")",
+            'adjustment'
+        );
     }
 }

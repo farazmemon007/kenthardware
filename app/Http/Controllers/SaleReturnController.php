@@ -20,9 +20,7 @@ class SaleReturnController extends Controller
     public function showReturnForm($id)
     {
         $sale = Sale::with(['customer_relation', 'items.product.brand'])->findOrFail($id);
-        $accounts = Account::whereHas('head', function($q) {
-            $q->whereIn('name', ['Cash', 'Bank']);
-        })->where('status', 1)->orderBy('title')->get();
+        $accounts = \App\Services\BalanceService::getCashAndBankAccounts();
         
         // Calculate already returned quantities
         $pastReturns = SaleReturn::where('sale_id', $id)
@@ -391,17 +389,36 @@ class SaleReturnController extends Controller
 
                 if ($ppb <= 0) $ppb = 1;
 
+                // QuickBooks POS UOM support (resolve BEFORE legacy size conversion)
+                $uomRatio = floatval($request->uom_ratio[$idx] ?? $request->return_uom_ratio[$idx] ?? 1);
+                $uomName = $request->uom_name[$idx] ?? $request->return_uom_name[$idx] ?? null;
+                if ($uomRatio <= 0) {
+                    $uomRatio = 1;
+                }
+                if ($uomRatio == 1 && empty($uomName) && !empty($request->sale_item_id[$idx])) {
+                    $origItem = \App\Models\SaleItem::find($request->sale_item_id[$idx]);
+                    if ($origItem && (float)($origItem->uom_ratio ?? 1) > 0) {
+                        $uomRatio = (float) $origItem->uom_ratio;
+                        $uomName = $origItem->uom_name;
+                    }
+                }
+                $hasExplicitUom = !empty($uomName) || abs($uomRatio - 1.0) > 0.00001;
+
                 $saleUnit = strtolower($request->unit[$idx] ?? 'pc');
-                
-                // If weight product sold by pieces, the UI submits pieces. We must convert it to Kg (which is the actual total_pieces format).
-                if (in_array($sizeMode, ['by_kg', 'by_gm']) && in_array($saleUnit, ['pcs', 'pc', 'piece', 'pieces'])) {
-                    $qty = $qty * $ppb; // Convert pieces to Kg
-                } elseif (in_array($sizeMode, ['by_kg', 'by_gm']) && $saleUnit === 'gm') {
-                    $qty = $qty / 1000; // Convert gm back to Kg
+
+                // Only apply legacy unit mapping when no explicit Multi-UOM is active
+                if (!$hasExplicitUom) {
+                    if (in_array($sizeMode, ['by_kg', 'by_gm']) && in_array($saleUnit, ['pcs', 'pc', 'piece', 'pieces'])) {
+                        $qty = $qty * $ppb;
+                    } elseif (in_array($sizeMode, ['by_kg', 'by_gm']) && $saleUnit === 'gm') {
+                        $qty = $qty / 1000;
+                    }
                 }
 
-                // Calculate Line Total Logic based on size mode
-                if ($sizeMode === 'by_size') {
+                // Calculate Line Total Logic based on size mode / UOM
+                if ($hasExplicitUom) {
+                    $lineTotal = round($qty * $price, 2);
+                } elseif ($sizeMode === 'by_size') {
                     $lineTotal = round($ppm2 * $qty * $price, 2);
                 } elseif ($sizeMode === 'by_cartons' || $sizeMode === 'by_carton' || (in_array($sizeMode, ['by_kg', 'by_gm']) && in_array($saleUnit, ['pcs', 'pc', 'piece', 'pieces']))) {
                     $lineTotal = round(($ppb > 0 ? ($qty / $ppb) : $qty) * $price, 2);
@@ -410,31 +427,16 @@ class SaleReturnController extends Controller
                 } else {
                     $lineTotal = round($qty * $price, 2);
                 }
-                
+
                 $lineTotal -= $itemDisc;
 
                 // Calculate boxes and loose pieces
-                // Carton/size: box.loose notation; pieces: ppb=1; kg/gm: no box concept (ppb = conv_factor, avoid huge/crash)
-                if (in_array($sizeMode, ['by_kg', 'by_gm'])) {
+                if (in_array($sizeMode, ['by_kg', 'by_gm']) || $hasExplicitUom) {
                     $boxes = 0;
                     $loosePieces = 0;
                 } else {
                     $boxes = floor($qty / $ppb);
                     $loosePieces = fmod((float)$qty, (float)$ppb);
-                }
-
-                // QuickBooks POS UOM support
-                $uomRatio = floatval($request->uom_ratio[$idx] ?? $request->return_uom_ratio[$idx] ?? 1);
-                $uomName = $request->uom_name[$idx] ?? $request->return_uom_name[$idx] ?? null;
-                if ($uomRatio <= 0) {
-                    $uomRatio = 1;
-                }
-                if ($uomRatio == 1 && !empty($request->sale_item_id[$idx])) {
-                    $origItem = \App\Models\SaleItem::find($request->sale_item_id[$idx]);
-                    if ($origItem && (float)($origItem->uom_ratio ?? 1) > 0) {
-                        $uomRatio = (float) $origItem->uom_ratio;
-                        $uomName = $origItem->uom_name;
-                    }
                 }
 
                 // Create Return Item
@@ -444,69 +446,36 @@ class SaleReturnController extends Controller
                     'color' => $request->color[$idx] ?? null,
                     'warehouse_id' => $validated['warehouse_id'],
                     'qty' => $qty,
-                    'boxes' => $boxes + ($loosePieces / $ppb), // Decimal boxes
+                    'boxes' => $ppb > 0 ? ($boxes + ($loosePieces / $ppb)) : $qty,
                     'loose_pieces' => $loosePieces,
                     'price' => $price,
                     'item_discount' => $itemDisc,
-                    'unit' => 'pc',
+                    'unit' => $uomName ?: 'pc',
                     'line_total' => $lineTotal,
                     'uom_name' => $uomName,
                     'uom_ratio' => $uomRatio,
                 ]);
 
-                // Calculate Stock Qty
-                // If UOM ratio is present (e.g. Pipe-16ft has ratio 16), 1 unit returned restores 16 base units to stock!
-                $stockQty = ($uomRatio > 0 && $uomRatio != 1) ? ($qty * $uomRatio) : $qty;
+                // Convert returned UOM qty into base stock units (works for both >1 and <1 ratios e.g. Ft=0.1 -> Kg)
+                $stockQty = ($uomRatio > 0 && abs($uomRatio - 1.0) > 0.00001) ? ($qty * $uomRatio) : $qty;
 
-                // Update Stock (INCREMENT - goods coming back)
-                $stock = WarehouseStock::where('warehouse_id', $validated['warehouse_id'])
-                    ->where('product_id', $productId)
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($stock) {
-                    // Use total_pieces as primary source of truth to avoid losing loose pieces, fallback only if zero
-                    $currentTotalPieces = $stock->total_pieces;
-                    if ($currentTotalPieces == 0 && $stock->quantity > 0) {
-                        $currentTotalPieces = $stock->quantity * $ppb;
-                    }
-                    $newTotalPieces = $currentTotalPieces + $stockQty;
-                    // For kg/gm products, quantity (approx boxes) equals total_pieces in KG.
-                    $qtyDiv = (in_array($sizeMode, ['by_kg', 'by_gm', 'by_feet', 'by_meter', 'by_pieces']) || $ppb <= 1) ? 1 : $ppb;
-                    $stock->total_pieces = $newTotalPieces;
-                    $stock->quantity = $newTotalPieces / $qtyDiv;
-                    $stock->save();
-                } else {
-                    // Create new stock entry
-                    $qtyDiv = (in_array($sizeMode, ['by_kg', 'by_gm', 'by_feet', 'by_meter', 'by_pieces']) || $ppb <= 1) ? 1 : $ppb;
-                    WarehouseStock::create([
-                        'warehouse_id' => $validated['warehouse_id'],
-                        'product_id' => $productId,
-                        'total_pieces' => $stockQty,
-                        'quantity' => $stockQty / $qtyDiv,
-                        'price' => 0
-                    ]);
-                }
-
-                // Stock Movement (IN - goods returned to warehouse)
-                $movements[] = [
-                    'product_id' => $productId,
-                    'type' => 'in',
-                    'qty' => $stockQty,
-                    'ref_type' => 'SALE_RETURN',
-                    'ref_id' => $return->id,
-                    'note' => "Return #{$nextInvoice}",
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ];
+                // Unified per-variant stock restoration & movement logging
+                app(\App\Services\StockService::class)->adjustStock(
+                    (int) $validated['warehouse_id'],
+                    (int) $productId,
+                    (float) $stockQty,
+                    $request->color[$idx] ?? null,
+                    null,
+                    null,
+                    'SALE_RETURN',
+                    (int) $return->id,
+                    "Return #{$nextInvoice}",
+                    true,
+                    'in'
+                );
 
                 $subtotal += $lineTotal;
                 $totalItemDiscount += $itemDisc;
-            }
-
-            // Bulk Insert Stock Movements
-            if (!empty($movements)) {
-                DB::table('stock_movements')->insert($movements);
             }
 
             $netAmount = ($subtotal - $totalItemDiscount) - ($request->extra_discount ?? 0);

@@ -236,6 +236,7 @@ class PurchasePOSController extends Controller
                     'price' => $p->purchase_price_per_piece ?? 0,
                     'wholesale_price' => $p->wholesale_price ?? 0,
                     'weight_per_piece' => $p->weight_per_piece ?? 0,
+                    'uom_units' => $p->getUomUnitsList(),
                     'image' => $p->image ? asset('uploads/products/'.$p->image) : null,
                     'variants' => $variantItems,
                 ];
@@ -260,14 +261,14 @@ class PurchasePOSController extends Controller
                     'price' => $p->purchase_price_per_piece ?? 0,
                     'wholesale_price' => $p->wholesale_price ?? 0,
                     'weight_per_piece' => $p->weight_per_piece ?? 0,
+                    'uom_units' => $p->getUomUnitsList(),
                     'image' => $p->image ? asset('uploads/products/'.$p->image) : null,
                     'variants' => [],
                 ];
             }
         }
 
-        $cashAndBankHeads = AccountHead::whereIn("name", ["Cash", "Bank"])->pluck("id");
-        $accounts = Account::whereIn("head_id", $cashAndBankHeads)->where("status", 1)->orderBy("title")->get();
+        $accounts = \App\Services\BalanceService::getCashAndBankAccounts();
 
         $balanceService = app(\App\Services\BalanceService::class);
         $apId = $balanceService->getAccountsPayableId();
@@ -357,8 +358,8 @@ class PurchasePOSController extends Controller
                         ->sum('credit');
                     if ($journalPaid > 0) {
                         $paidAmount = (float) $journalPaid;
-                    } elseif ($purchase->total_net > 0 && strtolower($purchase->status_purchase) === 'approved') {
-                        $paidAmount = (float) $purchase->total_net;
+                    } elseif ($purchase->net_amount > 0 && strtolower($purchase->status_purchase) === 'approved') {
+                        $paidAmount = (float) $purchase->net_amount;
                     }
                 }
 
@@ -399,10 +400,15 @@ class PurchasePOSController extends Controller
 
         $productIds = (array) $request->input("product_id", []);
         $colors = (array) $request->input("color", []);
+        $reqUomNames = (array) $request->input("uom_name", []);
+        $reqUomRatios = (array) $request->input("uom_ratio", []);
+        $reqUnits = (array) $request->input("unit", []);
         $units = [];
+        $uomNames = [];
+        $uomRatios = [];
         foreach ($productIds as $i => $pid) {
-            $u = 'pieces';
-            if (!empty($colors[$i])) {
+            $u = $reqUomNames[$i] ?? ($reqUnits[$i] ?? 'pieces');
+            if ($u === 'pieces' && !empty($colors[$i])) {
                 $c = $colors[$i];
                 $b64 = base64_decode($c, true);
                 $vd = $b64 !== false ? json_decode($b64, true) : json_decode($c, true);
@@ -411,8 +417,12 @@ class PurchasePOSController extends Controller
                 }
             }
             $units[] = $u;
+            $uomNames[] = $reqUomNames[$i] ?? ($u !== 'pieces' ? $u : null);
+            $uomRatios[] = isset($reqUomRatios[$i]) && (float) $reqUomRatios[$i] > 0 ? (float) $reqUomRatios[$i] : 1;
         }
         $data["unit"] = $units;
+        $data["uom_name"] = $uomNames;
+        $data["uom_ratio"] = $uomRatios;
         
         $itemDiscs = (array) $request->input("item_disc", []);
         $prices = (array) $data["price"];
@@ -436,6 +446,14 @@ class PurchasePOSController extends Controller
         if ($request->filled('edit_id')) {
             $editId = $request->input('edit_id');
             $response = $purchaseController->update($newRequest, $editId);
+            $statusCode = method_exists($response, 'getStatusCode') ? $response->getStatusCode() : 200;
+            $respData = method_exists($response, 'getData') ? $response->getData(true) : [];
+            if ($statusCode >= 400 || (isset($respData['success']) && !$respData['success'])) {
+                return response()->json([
+                    "ok" => false,
+                    "message" => $respData['message'] ?? "Failed to update purchase.",
+                ], $statusCode >= 400 ? $statusCode : 422);
+            }
             return response()->json([
                 "ok" => true,
                 "message" => "Purchase Updated Successfully!",

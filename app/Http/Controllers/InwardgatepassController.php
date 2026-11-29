@@ -250,17 +250,20 @@ class InwardgatepassController extends Controller
                     'updated_at' => $now,
                 ];
 
-                // direct stock rollback (NO upsertStocks)
-                $stock = \App\Models\WarehouseStock::where('product_id', $item->product_id)
-                    ->where('warehouse_id', $gatepass->warehouse_id)
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($stock) {
-                    $newQty = max(0, $stock->quantity - $item->qty);
-                    $stock->quantity = $newQty;
-                    $stock->save();
-                }
+                // direct stock rollback via StockService
+                app(\App\Services\StockService::class)->adjustStock(
+                    (int) $gatepass->warehouse_id,
+                    (int) $item->product_id,
+                    -(float) $item->qty,
+                    null,
+                    null,
+                    null,
+                    'INWARD_DELETE',
+                    (int) $gatepass->id,
+                    'Delete inward (reverse)',
+                    false,
+                    'out'
+                );
             }
 
             if (! empty($movs)) {
@@ -292,24 +295,21 @@ class InwardgatepassController extends Controller
         return response()->json($products);
     }
 
-    // --- small helper (same as ProductController) ---
+    // --- small helper unified through StockService ---
     private function upsertStocks(int $productId, float $qtyDelta, int $branchId, int $warehouseId): void
     {
-        $stock = \App\Models\WarehouseStock::where('warehouse_id', $warehouseId)
-            ->where('product_id', $productId)
-            ->lockForUpdate()
-            ->first();
-
-        if ($stock) {
-            $stock->quantity += $qtyDelta;
-            $stock->save();
-        } else {
-            \App\Models\WarehouseStock::create([
-                'warehouse_id' => $warehouseId,
-                'product_id' => $productId,
-                'quantity' => $qtyDelta,
-                'price' => 0,
-            ]);
-        }
+        app(\App\Services\StockService::class)->adjustStock(
+            (int) $warehouseId,
+            (int) $productId,
+            (float) $qtyDelta,
+            null,
+            null,
+            null,
+            'INWARD_GP',
+            (int) $productId,
+            'Inward Gatepass stock update',
+            false,
+            $qtyDelta >= 0 ? 'in' : 'out'
+        );
     }
 }

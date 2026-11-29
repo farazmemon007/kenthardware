@@ -223,17 +223,7 @@ class CarpenterController extends Controller
         $commissions = $query->orderByDesc('id')->paginate(20);
 
         $carpenters = Carpenter::orderBy('name')->get();
-        $accounts = Account::with('head')
-            ->whereHas('head', function ($q) {
-                $q->whereIn('name', ['Cash', 'Bank']);
-            })
-            ->where('status', 1)
-            ->orderBy('title')
-            ->get();
-
-        if ($accounts->isEmpty()) {
-            $accounts = Account::with('head')->where('status', 1)->orderBy('title')->get();
-        }
+        $accounts = \App\Services\BalanceService::getCashAndBankAccounts();
 
         return view('admin_panel.carpenters.commissions', compact(
             'commissions',

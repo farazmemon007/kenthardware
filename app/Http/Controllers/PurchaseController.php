@@ -43,35 +43,31 @@ class PurchaseController extends Controller
         return [$boxes, $loose];
     }
 
-    private function upsertStocks(int $productId, float $qtyPiecesDelta, int $branchId, int $warehouseId): void
-    {
-        // We ignore $branchId as WarehouseStock is warehouse-specific
-        $stock = \App\Models\WarehouseStock::where('warehouse_id', $warehouseId)
-            ->where('product_id', $productId)
-            ->lockForUpdate()
-            ->first();
-
-        // Get Product Master Data for Box Calculation
-        $product = Product::find($productId);
-        $ppb = $product->pieces_per_box > 0 ? $product->pieces_per_box : 1;
-
-        if ($stock) {
-            // ✅ Add new pieces directly to existing balance to prevent precision/sync loss
-            $stock->total_pieces += $qtyPiecesDelta;
-            
-            // Recalculate Boxes for display only
-            $stock->quantity = $stock->total_pieces / $ppb;
-            
-            $stock->save();
-        } else {
-            \App\Models\WarehouseStock::create([
-                'warehouse_id' => $warehouseId,
-                'product_id' => $productId,
-                'total_pieces' => $qtyPiecesDelta,
-                'quantity' => $qtyPiecesDelta / $ppb, // Initial Box Qty
-                'price' => 0, // Should be fetched from Product or Purchase Item? 
-            ]);
-        }
+    private function upsertStocks(
+        int $productId,
+        float $qtyPiecesDelta,
+        int $branchId,
+        int $warehouseId,
+        $colorPayloadOrKey = null,
+        ?int $refId = null,
+        string $refType = 'PURCHASE',
+        string $note = '',
+        bool $logMovement = false,
+        string $movementType = 'in'
+    ): void {
+        app(\App\Services\StockService::class)->adjustStock(
+            (int) $warehouseId,
+            (int) $productId,
+            (float) $qtyPiecesDelta,
+            $colorPayloadOrKey,
+            null,
+            null,
+            $refType,
+            $refId,
+            $note,
+            $logMovement,
+            $movementType
+        );
     }
 
     private function variantConvUnit(?string $color)
@@ -192,10 +188,8 @@ class PurchaseController extends Controller
         $Purchase = Purchase::get();
         $Vendor = Vendor::get();
         $Warehouse = Warehouse::get();
-        // Filter accounts to only show Cash (1) and Bank (2) heads to prevent logic errors
-        $accounts = \App\Models\Account::whereHas('head', function($q) {
-            $q->whereIn('name', ['Cash', 'Bank']);
-        })->where('status', 1)->orderBy('title')->get();
+        // Filter active Cash and Bank accounts for payment selection
+        $accounts = \App\Services\BalanceService::getCashAndBankAccounts();
 
         $lastInvoice = Purchase::latest('id')->value('invoice_no');
         $nextInvoice = $lastInvoice
@@ -209,9 +203,7 @@ class PurchaseController extends Controller
     {
         $Vendor = Vendor::get();
         $Warehouse = Warehouse::get();
-        $accounts = \App\Models\Account::whereHas('head', function($q) {
-            $q->whereIn('name', ['Cash', 'Bank']);
-        })->where('status', 1)->orderBy('title')->get();
+        $accounts = \App\Services\BalanceService::getCashAndBankAccounts();
         
         $categories = \App\Models\Category::get();
 
@@ -420,12 +412,23 @@ class PurchaseController extends Controller
         $hasGatepass = \App\Models\InwardGatepass::where('purchase_id', $purchase->id)->exists();
 
         if (! $hasGatepass) {
-            $movRows = [];
+            $stockService = app(\App\Services\StockService::class);
+            $purchase->loadMissing('items.product.unit');
             foreach ($purchase->items as $item) {
-                // Determine conversion factor and unit
-                $convFactor = 1;
-                $unit = strtolower(trim($item->unit ?? ''));
-                if (!empty($item->color)) {
+                $convFactor = 1.0;
+                $unit = strtolower(trim($item->uom_name ?: $item->unit ?: ''));
+                $uomRatio = (float) ($item->uom_ratio ?? 1);
+                $uomMatched = false;
+
+                if ($item->product && (!empty($unit) || abs($uomRatio - 1.0) > 0.00001)) {
+                    $uomInfo = $stockService->resolveUomDetails($item->product, $item->uom_name ?: $item->unit, $uomRatio);
+                    if ($uomInfo['matched'] || abs($uomRatio - 1.0) > 0.00001) {
+                        $convFactor = abs($uomRatio - 1.0) > 0.00001 ? $uomRatio : (float) $uomInfo['ratio'];
+                        $uomMatched = true;
+                    }
+                }
+
+                if (!$uomMatched && !empty($item->color)) {
                     $itemColor = $item->color;
                     $b64Decoded = base64_decode($itemColor, true);
                     $json = $b64Decoded !== false ? json_decode($b64Decoded, true) : null;
@@ -449,10 +452,11 @@ class PurchaseController extends Controller
 
                 $pSizeMode = $item->size_mode ?? ($item->product->size_mode ?? '');
 
-                if ($unit === 'gm' || $unit === 'g' || $unit === 'gram' || $unit === 'grams') {
+                if ($uomMatched) {
+                    $baseQty = ((float) $item->qty) * $convFactor;
+                } elseif ($unit === 'gm' || $unit === 'g' || $unit === 'gram' || $unit === 'grams') {
                     $baseQty = ((float) $item->qty) / 1000.0;
                 } elseif ($unit === 'carton' || $unit === 'ctn' || $unit === 'box' || ($pSizeMode === 'by_cartons')) {
-                    // Full carton / carton.loose purchased: convert cartons to pieces for warehouse_stocks and stock_movements
                     if ($item->boxes_qty > 0 || $item->loose_qty > 0) {
                         $boxes = (int) $item->boxes_qty;
                         $loose = (int) $item->loose_qty;
@@ -467,47 +471,40 @@ class PurchaseController extends Controller
                         $baseQty = (float) $item->qty;
                     }
                 } elseif ($unit === 'pcs' || $unit === 'pc' || $unit === 'piece') {
-                    // Pieces purchased: qty is directly pieces
                     $baseQty = (float) $item->qty;
                 } else {
                     $baseQty = ((float) $item->qty) * $convFactor;
                 }
 
-                // movements (+)
-                $movRows[] = [
-                    'product_id' => $item->product_id,
-                    'type' => 'in',
-                    'qty' => $baseQty,
-                    'ref_type' => 'PURCHASE',
-                    'ref_id' => $purchase->id,
-                    'note' => 'Purchase Confirmed',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
-                // stocks
-                $this->upsertStocks($item->product_id, +$baseQty, $branchId, $warehouseId);
-            }
-
-            if (! empty($movRows)) {
-                DB::table('stock_movements')->insert($movRows);
+                $stockService->adjustStock(
+                    (int) $warehouseId,
+                    (int) $item->product_id,
+                    (float) $baseQty,
+                    $item->color,
+                    null,
+                    null,
+                    'PURCHASE',
+                    (int) $purchase->id,
+                    'Purchase Confirmed #' . $purchase->invoice_no,
+                    true,
+                    'in'
+                );
             }
         }
 
         // 2. Vendor Ledger
         $netAmount = $purchase->net_amount;
         $prevClosing = \App\Models\VendorLedger::where('vendor_id', $purchase->vendor_id)
+            ->latest('id')
             ->value('closing_balance') ?? 0;
 
-        \App\Models\VendorLedger::updateOrCreate(
-            ['vendor_id' => $purchase->vendor_id],
-            [
-                'vendor_id' => $purchase->vendor_id,
-                'admin_or_user_id' => auth()->id() ?? 1,
-                'previous_balance' => $prevClosing,
-                'opening_balance' => $prevClosing,
-                'closing_balance' => $prevClosing + $netAmount,
-            ]
-        );
+        \App\Models\VendorLedger::create([
+            'vendor_id' => $purchase->vendor_id,
+            'admin_or_user_id' => auth()->id() ?? 1,
+            'previous_balance' => $prevClosing,
+            'opening_balance' => $prevClosing,
+            'closing_balance' => $prevClosing + $netAmount,
+        ]);
 
         // 3. Accounting
         try {
@@ -744,6 +741,10 @@ class PurchaseController extends Controller
             $lengths = $request->length ?? [];
             $widths = $request->width ?? [];
 
+            $stockService = app(\App\Services\StockService::class);
+            $uomNames = (array) $request->input('uom_name', []);
+            $uomRatios = (array) $request->input('uom_ratio', []);
+
             foreach ($pids as $i => $pid) {
                 $pid = (int) ($pid ?? 0);
                 $qty = (float) ($qtys[$i] ?? 0);
@@ -752,23 +753,36 @@ class PurchaseController extends Controller
                     continue;
                 }
 
+                $product = Product::find($pid);
                 $discPercent = (float) ($itemDiscs[$i] ?? 0);
                 $unit = $units[$i] ?? null;
-                $u = strtolower($unit ?? '');
+                $uomName = $uomNames[$i] ?? ($unit ?: null);
+                $uomRatio = isset($uomRatios[$i]) && (float) $uomRatios[$i] > 0 ? (float) $uomRatios[$i] : 1.0;
+                $uomInfo = $product ? $stockService->resolveUomDetails($product, $uomName, $uomRatio) : ['matched' => false, 'ratio' => $uomRatio, 'cost' => $price];
+                if ($uomInfo['matched'] && abs($uomRatio - 1.0) < 0.00001) {
+                    $uomRatio = (float) $uomInfo['ratio'];
+                }
+                $hasMultiUom = $uomInfo['matched'] || abs($uomRatio - 1.0) > 0.00001;
+                if ($price == 0 && $hasMultiUom && (float) ($uomInfo['cost'] ?? 0) > 0) {
+                    $price = (float) $uomInfo['cost'];
+                }
+
+                $u = strtolower($unit ?? ($uomName ?? ''));
                 $curPPB = (float) ($ppbs[$i] ?? 1);
                 if ($curPPB <= 0) {
-                    $prod = Product::find($pid);
-                    $curPPB = (float) ($prod->pieces_per_box ?? 1);
+                    $curPPB = (float) ($product->pieces_per_box ?? 1);
                 }
                 if ($curPPB <= 0) $curPPB = 1;
 
                 // Calculate Line Total matching Frontend Logic
-                $curSizeMode = $sizeModes[$i] ?? null;
-                $curPPM2 = (float) ($ppm2[$i] ?? 0); // This is actually m2_per_piece if by_size
+                $curSizeMode = $sizeModes[$i] ?? ($product->size_mode ?? null);
+                $curPPM2 = (float) ($ppm2[$i] ?? 0);
                 $rawQtyStr = (string) ($qtys[$i] ?? '0');
-                $isCarton = in_array($u, ['carton', 'ctn', 'box']) || ($curSizeMode === 'by_cartons');
+                $isCarton = !$hasMultiUom && (in_array($u, ['carton', 'ctn', 'box']) || ($curSizeMode === 'by_cartons'));
 
-                if ($curSizeMode === 'by_size') {
+                if ($hasMultiUom) {
+                    $grossTotal = $qty * $price;
+                } elseif ($curSizeMode === 'by_size') {
                     // Frontend: pieces_per_m2 * totalPieces * price
                     $grossTotal = $curPPM2 * $qty * $price;
                 } elseif ($u === 'gm' || $u === 'g') {
@@ -812,7 +826,9 @@ class PurchaseController extends Controller
                     'purchase_id' => $purchase->id,
                     'product_id' => $pid,
                     'item_number' => $pItemNum,
-                    'unit' => $unit,
+                    'unit' => $uomName ?: $unit,
+                    'uom_name' => $uomName,
+                    'uom_ratio' => $uomRatio,
                     'price' => $price,
                     'item_discount' => $discAmount, // Store calculated amount
                     'qty' => $qty,
@@ -820,7 +836,7 @@ class PurchaseController extends Controller
                     'color' => $request->color[$i] ?? null, // Save variant details
 
                     // Snapshots
-                    'size_mode' => $sizeModes[$i] ?? null,
+                    'size_mode' => $curSizeMode,
                     'pieces_per_box' => $curPPB,
                     'pieces_per_m2' => $ppm2[$i] ?? 0,
                     'boxes_qty' => $bQty,
@@ -875,9 +891,7 @@ class PurchaseController extends Controller
                         $transactionService = app(\App\Services\TransactionService::class);
 
                         // Find default Cash/Bank account fallback if account is missing
-                        $defaultAccount = \App\Models\Account::whereHas('head', function($q) {
-                            $q->whereIn('name', ['Cash', 'Bank']);
-                        })->where('status', 1)->first() ?? \App\Models\Account::where('status', 1)->first();
+                        $defaultAccount = \App\Services\BalanceService::getCashAndBankAccounts()->first() ?? \App\Models\Account::where('status', 1)->first();
 
                         $cleanedAccounts = [];
                         $cleanedAmounts = [];
@@ -1291,9 +1305,7 @@ class PurchaseController extends Controller
         $Vendor = Vendor::all();
         $Warehouse = Warehouse::all();
         // Filter accounts to only show Cash (1) and Bank (2) heads
-        $accounts = \App\Models\Account::whereHas('head', function($q) {
-            $q->whereIn('name', ['Cash', 'Bank']);
-        })->where('status', 1)->orderBy('title')->get();
+        $accounts = \App\Services\BalanceService::getCashAndBankAccounts();
 
         // Fetch existing payment voucher for this purchase
         $paymentVoucher = \App\Models\VoucherMaster::with('details.account')
@@ -1872,9 +1884,7 @@ class PurchaseController extends Controller
     public function showReturnForm($id)
     {
         $purchase = Purchase::with(['vendor', 'warehouse', 'items.product'])->findOrFail($id);
-        $accounts = \App\Models\Account::whereHas('head', function($q) {
-            $q->whereIn('name', ['Cash', 'Bank']);
-        })->where('status', 1)->orderBy('title')->get();
+        $accounts = \App\Services\BalanceService::getCashAndBankAccounts();
         // Identify max returnable qty: Purchase Qty - Already Returned Qty
         // 1. Get all previous returns for this purchase
         $pastReturns = \App\Models\PurchaseReturn::where('purchase_id', $id)
@@ -2212,61 +2222,23 @@ class PurchaseController extends Controller
                     }
                 }
 
-                // Update Stock (DECREMENT)
-                $stock = WarehouseStock::where('warehouse_id', $validated['warehouse_id'])
-                    ->where('product_id', $productId)
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($stock) {
-                    $product = Product::find($productId); // Ensure fresher product data
-                    $ppbVal = $product->pieces_per_box > 0 ? $product->pieces_per_box : 1;
-                    
-                    // Use total_pieces as primary source of truth to avoid losing loose pieces, fallback only if zero
-                    $currentTotalPieces = $stock->total_pieces;
-                    if ($currentTotalPieces == 0 && $stock->quantity > 0) {
-                        $currentTotalPieces = $stock->quantity * $ppbVal;
-                    }
-                    
-                    // Subtract Return Qty (Pieces)
-                    $newTotalPieces = max(0, $currentTotalPieces - $stockQty);
-                    
-                    $stock->total_pieces = $newTotalPieces;
-                    $stock->quantity = $newTotalPieces / $ppbVal; // Convert back to Boxes
-                    $stock->save();
-                } else {
-                     // Should technically not happen for return, but handle gracefully
-                     $product = Product::find($productId);
-                     $ppbVal = $product->pieces_per_box > 0 ? $product->pieces_per_box : 1;
-                     
-                     WarehouseStock::create([
-                        'warehouse_id' => $validated['warehouse_id'],
-                        'product_id' => $productId,
-                        'total_pieces' => -$stockQty, // Negative stock?
-                        'quantity' => -$stockQty / $ppbVal,
-                        'price' => 0
-                     ]);
-                }
-
-                // Prepare Stock Movement
-                $movements[] = [
-                    'product_id' => $productId,
-                    'type' => 'out', // Return OUT to vendor
-                    'qty' => $stockQty,
-                    'ref_type' => 'PURCHASE_RETURN',
-                    'ref_id' => $return->id,
-                    'note' => "Purchase Return",
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ];
+                // Update Stock (DECREMENT) via unified StockService per variant
+                app(\App\Services\StockService::class)->adjustStock(
+                    (int) $validated['warehouse_id'],
+                    (int) $productId,
+                    -(float) $stockQty,
+                    $request->color[$idx] ?? null,
+                    null,
+                    null,
+                    'PURCHASE_RETURN',
+                    (int) $return->id,
+                    "Purchase Return #{$nextInvoice}",
+                    true,
+                    'out'
+                );
 
                 $subtotal += $lineTotal;
                 $totalItemDiscount += $itemDisc;
-            }
-
-            // Bulk Insert Movements
-            if (! empty($movements)) {
-                DB::table('stock_movements')->insert($movements);
             }
 
             $netAmount = ($subtotal - $totalItemDiscount) - ($request->extra_discount ?? 0);

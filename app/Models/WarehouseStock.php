@@ -12,8 +12,9 @@ class WarehouseStock extends Model
     protected $fillable = [
         'warehouse_id',
         'product_id',
+        'variant_key',
+        'variant_name',
         'quantity',
-        'boxes_quantity',
         'total_pieces',
         'remarks',
         'storage_location_id',
@@ -55,11 +56,31 @@ class WarehouseStock extends Model
     {
         static::saved(function ($warehouseStock) {
             $product = $warehouseStock->product;
-            if ($product && !is_null($product->alert_quantity)) {
-                $totalPieces = self::where('product_id', $product->id)->sum('total_pieces');
-                if ($totalPieces < $product->alert_quantity) {
-                    \App\Models\SystemNotification::createStockAlertNotification($product, $totalPieces);
+            if (! $product) {
+                return;
+            }
+
+            $totalPieces = (float) self::where('product_id', $product->id)->sum('total_pieces');
+            $ppb = (float) ($product->pieces_per_box > 0 ? $product->pieces_per_box : 1);
+            $cartons = floor($totalPieces / $ppb);
+
+            $piecesThreshold = (float) ($product->alert_quantity ?? 0);
+            $cartonThreshold = (float) ($product->alert_carton_quantity ?? 0);
+
+            $lowByPieces = $piecesThreshold > 0 && $totalPieces <= $piecesThreshold;
+            $lowByCartons = $cartonThreshold > 0 && $cartons < $cartonThreshold;
+
+            if ($lowByPieces || $lowByCartons) {
+                // Avoid firing false low-stock alerts when an empty 0-qty placeholder row is initialized on product creation
+                if ($warehouseStock->wasRecentlyCreated && $totalPieces <= 0) {
+                    return;
                 }
+                \App\Models\SystemNotification::createStockAlertNotification($product, $totalPieces);
+            } else {
+                \App\Models\SystemNotification::where('source_type', 'App\Models\Product')
+                    ->where('source_id', $product->id)
+                    ->where('is_read', false)
+                    ->update(['is_read' => true, 'read_at' => now()]);
             }
         });
     }

@@ -3163,8 +3163,20 @@
                     </button>
                 </div>
 
-                {{-- Payment Methods & Accounts Container (3 Aligned Cards) --}}
-                <div class="row g-2 mb-3">
+                {{-- Payment Methods & Accounts Container (3 Aligned Cards + Dynamic Extra Split Accounts) --}}
+                @php
+                    $modalAccounts = (isset($accounts) && $accounts->count()) ? $accounts : ($allAccounts ?? collect());
+                    $modalAccountsJson = $modalAccounts->map(function($a) {
+                        $hName = optional($a->head)->name ?: ($a->type ?: 'Account');
+                        return [
+                            'id' => (int) $a->id,
+                            'title' => $a->title,
+                            'head' => $hName,
+                            'is_cash' => (stripos($hName, 'cash') !== false || stripos($a->title, 'cash') !== false),
+                        ];
+                    })->values();
+                @endphp
+                <div class="row g-2 mb-2">
                     {{-- 1. Cash Tender Card --}}
                     <div class="col-md-4">
                         <div class="qb-tender-col-card qb-tender-card-cash">
@@ -3179,9 +3191,9 @@
                                 <div>
                                     <label class="qb-tender-field-lbl">Deposit Account:</label>
                                     <select id="qbSplitCashAccountId" class="form-select qb-tender-select">
-                                        @if(isset($allAccounts) && $allAccounts->count())
-                                            @foreach($allAccounts as $acc)
-                                                @if(stripos($acc->title, 'cash') !== false || $acc->id == ($defaultCashAccountId ?? 2))
+                                        @if($modalAccounts->count())
+                                            @foreach($modalAccounts as $acc)
+                                                @if(stripos($acc->title, 'cash') !== false || stripos(optional($acc->head)->name ?? '', 'cash') !== false || $acc->id == ($defaultCashAccountId ?? 2))
                                                     <option value="{{ $acc->id }}" {{ $acc->id == ($defaultCashAccountId ?? 2) ? 'selected' : '' }}>
                                                         {{ $acc->title }}
                                                     </option>
@@ -3217,16 +3229,16 @@
                                 <div>
                                     <label class="qb-tender-field-lbl">Select Bank Account:</label>
                                     <select id="qbSplitBankAccountId" class="form-select qb-tender-select">
-                                        @if(isset($allAccounts) && $allAccounts->count())
-                                            @foreach($allAccounts as $acc)
-                                                @if(!in_array(strtolower($acc->title), ['accounts payable', 'sales revenue']))
-                                                    <option value="{{ $acc->id }}" {{ $acc->id == ($defaultBankAccountId ?? 3) ? 'selected' : '' }}>
+                                        @if($modalAccounts->count())
+                                            @foreach($modalAccounts as $acc)
+                                                @if(!in_array(strtolower($acc->title), ['accounts payable', 'sales revenue', 'accounts receivable']))
+                                                    <option value="{{ $acc->id }}" {{ $acc->id == ($defaultBankAccountId ?? 12) ? 'selected' : '' }}>
                                                         {{ $acc->title }} ({{ optional($acc->head)->name ?: ($acc->type ?: 'Bank') }})
                                                     </option>
                                                 @endif
                                             @endforeach
                                         @else
-                                            <option value="3" selected>Meezan Bank</option>
+                                            <option value="12" selected>Bank Account</option>
                                         @endif
                                     </select>
                                 </div>
@@ -3268,6 +3280,19 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                {{-- Dynamic Extra Accounts Repeater (for splitting across 3+ Cash/Bank accounts) --}}
+                <div class="border rounded-2 p-2 mb-3 bg-light" id="qbExtraSplitWrapper">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small fw-bold text-secondary" style="font-size: 11.5px;">
+                            <i class="fas fa-layer-group me-1 text-primary"></i> Additional Split Accounts (3+ Accounts)
+                        </span>
+                        <button type="button" class="btn btn-xs btn-outline-primary fw-bold py-0 px-2" id="btnAddExtraSplitRow" style="font-size: 11px;">
+                            <i class="fas fa-plus me-1"></i> Add Account
+                        </button>
+                    </div>
+                    <div id="qbExtraSplitRowsContainer" class="d-flex flex-column gap-1"></div>
                 </div>
 
                 {{-- Live Double-Entry Balancing & Equation Dashboard --}}
@@ -4800,13 +4825,15 @@ $(document).ready(function() {
     let gridRows = []; // State of rows in table
 
     // Global Payment Tender & Account Allocation State
+    window.qbModalAccountsList = @json($modalAccountsJson ?? []);
     window.orderPaymentAllocation = {
         method: 'cash',
         cashAmount: 0,
         bankAmount: 0,
         cashAccountId: "{{ $defaultCashAccountId ?? 2 }}",
-        bankAccountId: "{{ $defaultBankAccountId ?? 3 }}",
-        khataAmount: 0
+        bankAccountId: "{{ $defaultBankAccountId ?? 12 }}",
+        khataAmount: 0,
+        extraSplits: []
     };
 
     // ==============================================================
@@ -4827,8 +4854,9 @@ $(document).ready(function() {
                 cashAmount: 0,
                 bankAmount: 0,
                 cashAccountId: "{{ $defaultCashAccountId ?? 2 }}",
-                bankAccountId: "{{ $defaultBankAccountId ?? 3 }}",
-                khataAmount: 0
+                bankAccountId: "{{ $defaultBankAccountId ?? 12 }}",
+                khataAmount: 0,
+                extraSplits: []
             },
             customer: {
                 id: '',
@@ -6193,7 +6221,7 @@ $(document).ready(function() {
                     <strong>${row.itemName}</strong>
                     <div class="qb-row-subtext" style="font-size:11px;">
                         <span class="text-muted">Unit:</span> <span class="badge bg-light text-primary border">${row.uomName || row.unit || 'Pcs'}</span>
-                        ${(row.uomRatio && row.uomRatio > 1) ? `<span class="badge bg-secondary-subtle text-secondary border font-monospace ms-1" style="font-size:9.5px;">1 ${row.uomName} = ${row.uomRatio} Base</span>` : ''}
+                        ${(row.uomRatio && Math.abs(parseFloat(row.uomRatio) - 1) > 0.0001) ? `<span class="badge bg-secondary-subtle text-secondary border font-monospace ms-1" style="font-size:9.5px;">1 ${row.uomName} = ${row.uomRatio} Base</span>` : ''}
                         ${(row.uomUnits && row.uomUnits.length > 1) ? `
                             <button type="button" class="btn btn-xs btn-outline-primary py-0 px-1 ms-1 btn-open-choose-uom-addsale" data-uid="${row.uid}" style="font-size: 10px; height: 18px; line-height: 16px;">
                                 <i class="fas fa-layer-group me-1"></i>Units
@@ -6960,31 +6988,95 @@ $(document).ready(function() {
 
     let selectedPaymentAccountId = null;
 
+    function getExtraSplitTotals() {
+        let extraCash = 0, extraBank = 0, extraTotal = 0;
+        const splits = Array.isArray(orderPaymentAllocation.extraSplits) ? orderPaymentAllocation.extraSplits : [];
+        const list = Array.isArray(window.qbModalAccountsList) ? window.qbModalAccountsList : [];
+        splits.forEach(s => {
+            const amt = parseFloat(s.amount) || 0;
+            if (amt > 0.009 && s.accountId) {
+                extraTotal += amt;
+                const accMeta = list.find(a => String(a.id) === String(s.accountId));
+                if (accMeta && accMeta.is_cash) {
+                    extraCash += amt;
+                } else {
+                    extraBank += amt;
+                }
+            }
+        });
+        return { extraCash, extraBank, extraTotal, splits };
+    }
+
+    function renderExtraSplitRows(splits) {
+        const $wrap = $('#qbExtraSplitRowsContainer').empty();
+        const list = Array.isArray(window.qbModalAccountsList) ? window.qbModalAccountsList : [];
+        (splits || []).forEach((row) => {
+            let opts = '';
+            list.forEach(a => {
+                if (['accounts payable', 'sales revenue', 'accounts receivable'].includes((a.title || '').toLowerCase())) return;
+                const sel = String(a.id) === String(row.accountId) ? 'selected' : '';
+                opts += `<option value="${a.id}" data-is-cash="${a.is_cash ? 1 : 0}" ${sel}>${escapeHtml(a.title)} (${escapeHtml(a.head)})</option>`;
+            });
+            $wrap.append(`
+                <div class="d-flex align-items-center gap-2 qb-extra-split-row">
+                    <select class="form-select form-select-sm qb-extra-split-acc" style="flex: 1.4;">${opts}</select>
+                    <div class="input-group input-group-sm" style="flex: 1;">
+                        <span class="input-group-text">Rs.</span>
+                        <input type="number" step="0.01" min="0" class="form-control qb-extra-split-amt text-end" value="${parseFloat(row.amount || 0) > 0 ? parseFloat(row.amount).toFixed(2) : ''}" placeholder="0.00">
+                    </div>
+                    <button type="button" class="btn btn-xs btn-outline-danger qb-remove-extra-split" title="Remove row">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `);
+        });
+    }
+
+    function readExtraSplitRowsFromModal() {
+        const rows = [];
+        const list = Array.isArray(window.qbModalAccountsList) ? window.qbModalAccountsList : [];
+        $('#qbExtraSplitRowsContainer .qb-extra-split-row').each(function() {
+            const accId = $(this).find('.qb-extra-split-acc').val();
+            const amt = parseFloat($(this).find('.qb-extra-split-amt').val()) || 0;
+            const accMeta = list.find(a => String(a.id) === String(accId));
+            if (accId && amt > 0.009) {
+                rows.push({
+                    accountId: accId,
+                    title: accMeta ? accMeta.title : $(this).find('.qb-extra-split-acc option:selected').text().trim(),
+                    isCash: accMeta ? !!accMeta.is_cash : false,
+                    amount: amt
+                });
+            }
+        });
+        return rows;
+    }
+
     function syncPaymentAccounts() {
         const $payContainer = $('#paymentAccountsContainer').empty();
         const totalText = $('#qbStatGrandTotal').text();
         const grandTotal = parseFloat(totalText) || 0;
         const isNetRefund = (grandTotal < -0.009);
-        const refundAmt = Math.abs(grandTotal);
 
         const defaultCashId = "{{ $defaultCashAccountId ?? 2 }}";
-        const defaultBankId = "{{ $defaultBankAccountId ?? 3 }}";
+        const defaultBankId = "{{ $defaultBankAccountId ?? 12 }}";
 
         const cashAccId = orderPaymentAllocation.cashAccountId || defaultCashId;
         const bankAccId = orderPaymentAllocation.bankAccountId || defaultBankId;
+        const { extraCash, extraBank, extraTotal, splits } = getExtraSplitTotals();
+        const combinedCashAmt = (parseFloat(orderPaymentAllocation.cashAmount) || 0) + extraCash;
+        const combinedBankAmt = (parseFloat(orderPaymentAllocation.bankAmount) || 0) + extraBank;
 
         if (isNetRefund) {
             $payContainer.append(`
                 <input type="hidden" name="is_refund" value="1">
                 <input type="hidden" name="refund_method" value="${orderPaymentAllocation.method}">
                 <input type="hidden" name="refund_cash_account_id" value="${cashAccId}">
-                <input type="hidden" name="refund_cash_amount" value="${orderPaymentAllocation.cashAmount.toFixed(2)}">
+                <input type="hidden" name="refund_cash_amount" value="${combinedCashAmt.toFixed(2)}">
                 <input type="hidden" name="refund_bank_account_id" value="${bankAccId}">
-                <input type="hidden" name="refund_bank_amount" value="${orderPaymentAllocation.bankAmount.toFixed(2)}">
+                <input type="hidden" name="refund_bank_amount" value="${combinedBankAmt.toFixed(2)}">
                 <input type="hidden" name="refund_khata_amount" value="${orderPaymentAllocation.khataAmount.toFixed(2)}">
             `);
         } else {
-            // Append receipt accounts if amounts > 0
             if (orderPaymentAllocation.cashAmount > 0.009) {
                 $payContainer.append(`
                     <input type="hidden" name="receipt_account_id[]" value="${cashAccId}">
@@ -6997,15 +7089,23 @@ $(document).ready(function() {
                     <input type="hidden" name="receipt_amount[]" value="${orderPaymentAllocation.bankAmount.toFixed(2)}">
                 `);
             }
+            splits.forEach(s => {
+                if (parseFloat(s.amount) > 0.009 && s.accountId) {
+                    $payContainer.append(`
+                        <input type="hidden" name="receipt_account_id[]" value="${s.accountId}">
+                        <input type="hidden" name="receipt_amount[]" value="${parseFloat(s.amount).toFixed(2)}">
+                    `);
+                }
+            });
         }
 
         // Get Account Titles for Badge
         let bankTitle = $(`#qbSplitBankAccountId option[value="${bankAccId}"]`).text().trim();
-        if (!bankTitle) bankTitle = 'Meezan Bank';
+        if (!bankTitle) bankTitle = 'Bank Account';
         bankTitle = bankTitle.split('(')[0].trim();
 
         let cashTitle = $(`#qbSplitCashAccountId option[value="${cashAccId}"]`).text().trim();
-        if (!cashTitle) cashTitle = 'Shop Cash';
+        if (!cashTitle) cashTitle = 'Cash Account';
         cashTitle = cashTitle.split('(')[0].trim();
 
         const isWalkin = ($('#is_walkin').val() === '1');
@@ -7014,7 +7114,7 @@ $(document).ready(function() {
         let badgeHtml = '';
         if (isNetRefund) {
             if (orderPaymentAllocation.method === 'split') {
-                badgeHtml = `<i class="fas fa-random text-primary me-1"></i> Refund Split: <strong>Cash Rs. ${orderPaymentAllocation.cashAmount.toFixed(0)} | Bank Rs. ${orderPaymentAllocation.bankAmount.toFixed(0)} | Ledger Rs. ${orderPaymentAllocation.khataAmount.toFixed(0)}</strong>`;
+                badgeHtml = `<i class="fas fa-random text-primary me-1"></i> Refund Split: <strong>Cash Rs. ${combinedCashAmt.toFixed(0)} | Bank Rs. ${combinedBankAmt.toFixed(0)} | Ledger Rs. ${orderPaymentAllocation.khataAmount.toFixed(0)}</strong>`;
             } else if (orderPaymentAllocation.method === 'cash') {
                 badgeHtml = `<i class="fas fa-hand-holding-usd text-success me-1"></i> Cash Refund: <strong>${cashTitle} (Rs. ${orderPaymentAllocation.cashAmount.toFixed(2)})</strong>`;
             } else if (orderPaymentAllocation.method === 'debit' || orderPaymentAllocation.method === 'check' || orderPaymentAllocation.method === 'gift') {
@@ -7024,7 +7124,14 @@ $(document).ready(function() {
             }
         } else {
             if (orderPaymentAllocation.method === 'split') {
-                badgeHtml = `<i class="fas fa-random text-primary me-1"></i> Split: <strong>Cash Rs. ${orderPaymentAllocation.cashAmount.toFixed(0)} | ${bankTitle} Rs. ${orderPaymentAllocation.bankAmount.toFixed(0)} | Due Rs. ${orderPaymentAllocation.khataAmount.toFixed(0)}</strong>`;
+                const splitParts = [];
+                if (orderPaymentAllocation.cashAmount > 0.009) splitParts.push(`${cashTitle} Rs. ${orderPaymentAllocation.cashAmount.toFixed(0)}`);
+                if (orderPaymentAllocation.bankAmount > 0.009) splitParts.push(`${bankTitle} Rs. ${orderPaymentAllocation.bankAmount.toFixed(0)}`);
+                splits.forEach(s => {
+                    if (parseFloat(s.amount) > 0.009) splitParts.push(`${(s.title || 'Acc').split('(')[0].trim()} Rs. ${parseFloat(s.amount).toFixed(0)}`);
+                });
+                if (orderPaymentAllocation.khataAmount > 0.009) splitParts.push(`Due Rs. ${orderPaymentAllocation.khataAmount.toFixed(0)}`);
+                badgeHtml = `<i class="fas fa-random text-primary me-1"></i> Split: <strong>${splitParts.join(' | ')}</strong>`;
             } else if (orderPaymentAllocation.method === 'cash') {
                 badgeHtml = `<i class="fas fa-money-bill-wave text-success me-1"></i> Cash: <strong>${cashTitle} (Rs. ${orderPaymentAllocation.cashAmount.toFixed(2)})</strong>`;
             } else if (orderPaymentAllocation.method === 'debit' || orderPaymentAllocation.method === 'check') {
@@ -7044,8 +7151,8 @@ $(document).ready(function() {
 
         $('#qbActiveAccountBadge').html(badgeHtml);
         $('#selectedPaymentAccountId').val(bankAccId);
-        $('#inputCashReceived').val(orderPaymentAllocation.cashAmount.toFixed(2));
-        $('#inputCardAmount').val(orderPaymentAllocation.bankAmount.toFixed(2));
+        $('#inputCashReceived').val(combinedCashAmt.toFixed(2));
+        $('#inputCardAmount').val(combinedBankAmt.toFixed(2));
         $('#inputPaymentMethod').val(orderPaymentAllocation.method);
     }
 
@@ -7158,6 +7265,7 @@ $(document).ready(function() {
             $('#qbSplitKhataInput').val('0.00');
         }
 
+        renderExtraSplitRows(orderPaymentAllocation.extraSplits || []);
         reconcileModalAllocation();
         $('#modalSelectPaymentAccount').modal('show');
         setTimeout(() => {
@@ -7178,7 +7286,11 @@ $(document).ready(function() {
         const cash = parseFloat($('#qbSplitCashInput').val()) || 0;
         const bank = parseFloat($('#qbSplitBankInput').val()) || 0;
         const khata = parseFloat($('#qbSplitKhataInput').val()) || 0;
-        const totalPaid = cash + bank;
+        let extraSum = 0;
+        $('#qbExtraSplitRowsContainer .qb-extra-split-amt').each(function() {
+            extraSum += parseFloat($(this).val()) || 0;
+        });
+        const totalPaid = cash + bank + extraSum;
         const totalAllocated = totalPaid + khata;
         const diff = totalBill - totalAllocated;
 
@@ -7263,6 +7375,26 @@ $(document).ready(function() {
         reconcileModalAllocation();
     });
 
+    $('#btnAddExtraSplitRow').on('click', function() {
+        const list = Array.isArray(window.qbModalAccountsList) ? window.qbModalAccountsList : [];
+        const defaultAcc = list.length ? list[0].id : '';
+        const current = readExtraSplitRowsFromModal();
+        current.push({ accountId: defaultAcc, amount: 0 });
+        renderExtraSplitRows(current);
+        const $last = $('#qbExtraSplitRowsContainer .qb-extra-split-amt').last();
+        $last.focus();
+        reconcileModalAllocation();
+    });
+
+    $(document).on('input change', '.qb-extra-split-amt, .qb-extra-split-acc', function() {
+        reconcileModalAllocation();
+    });
+
+    $(document).on('click', '.qb-remove-extra-split', function() {
+        $(this).closest('.qb-extra-split-row').remove();
+        reconcileModalAllocation();
+    });
+
     window.autoFillRemainder = function(target) {
         const rawTotal = parseFloat($('#qbStatGrandTotal').text()) || 0;
         const totalBill = (rawTotal < -0.009) ? Math.abs(rawTotal) : Math.max(0, rawTotal);
@@ -7322,6 +7454,7 @@ $(document).ready(function() {
             $('#qbSplitBankInput').val('0.00');
             $('#qbSplitKhataInput').val('0.00');
         }
+        renderExtraSplitRows([]);
         reconcileModalAllocation();
     });
 
@@ -7358,6 +7491,8 @@ $(document).ready(function() {
         const khata = parseFloat($('#qbSplitKhataInput').val()) || 0;
         const cashAccId = $('#qbSplitCashAccountId').val();
         const bankAccId = $('#qbSplitBankAccountId').val();
+        const extraSplits = readExtraSplitRowsFromModal();
+        const extraSum = extraSplits.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
 
         if (isWalkin && khata > 0.009) {
             Swal.fire('Customer Required', isNetRefund ? 'Walk-in customers cannot credit refund to Ledger. Please select a registered customer or refund via Cash/Bank.' : 'Walk-in customers cannot have unpaid Ledger. Please select a registered customer or pay 100% in Cash/Bank.', 'warning');
@@ -7369,8 +7504,11 @@ $(document).ready(function() {
         orderPaymentAllocation.khataAmount = khata;
         orderPaymentAllocation.cashAccountId = cashAccId;
         orderPaymentAllocation.bankAccountId = bankAccId;
+        orderPaymentAllocation.extraSplits = extraSplits;
 
-        if (khata > 0.009 && (cash > 0.009 || bank > 0.009)) {
+        if (extraSplits.length > 0) {
+            orderPaymentAllocation.method = 'split';
+        } else if (khata > 0.009 && (cash > 0.009 || bank > 0.009)) {
             orderPaymentAllocation.method = 'split';
         } else if (khata > 0.009) {
             orderPaymentAllocation.method = 'account';
@@ -7388,7 +7526,7 @@ $(document).ready(function() {
 
         syncPaymentAccounts();
         if (isNetRefund) {
-            $('#qbAmountDueVal').text('Rs. ' + (cash + bank + khata).toFixed(2));
+            $('#qbAmountDueVal').text('Rs. ' + (cash + bank + extraSum + khata).toFixed(2));
         } else {
             $('#qbAmountDueVal').text(khata.toFixed(2));
         }
@@ -7460,6 +7598,7 @@ $(document).ready(function() {
             orderPaymentAllocation.cashAmount = 0;
             orderPaymentAllocation.bankAmount = 0;
             orderPaymentAllocation.khataAmount = grandTotal;
+            orderPaymentAllocation.extraSplits = [];
 
             if (isNetRefund) {
                 $('#qbAmountDueVal').text('Rs. ' + grandTotal.toFixed(2));
@@ -7511,11 +7650,13 @@ $(document).ready(function() {
             orderPaymentAllocation.cashAmount = 0;
             orderPaymentAllocation.bankAmount = grandTotal;
             orderPaymentAllocation.khataAmount = 0;
+            orderPaymentAllocation.extraSplits = [];
         } else if (m === 'gift') {
             orderPaymentAllocation.method = 'gift';
             orderPaymentAllocation.cashAmount = 0;
             orderPaymentAllocation.bankAmount = grandTotal;
             orderPaymentAllocation.khataAmount = 0;
+            orderPaymentAllocation.extraSplits = [];
         }
 
         if (isNetRefund) {
@@ -8534,13 +8675,13 @@ $(document).ready(function() {
         $('#zpNewPriceInput').val('');
         $('#zpNewPriceInput').attr('placeholder', (meta.price > 0 ? meta.price.toFixed(2) : '0.00'));
 
-        $('#zpItemName').text(meta.name + (meta.uomRatio > 1 ? ' (' + meta.uomName + ')' : ''));
+        $('#zpItemName').text(meta.name + (Math.abs((parseFloat(meta.uomRatio) || 1) - 1) > 0.0001 ? ' (' + meta.uomName + ')' : ''));
         $('#zpSalesDesc').text(meta.salesDesc || '-');
         $('#zpDept').text(meta.dept || '-');
         $('#zpVendor').text(meta.vendor || '-');
         $('#zpAttribute').text(meta.attribute || '-');
         $('#zpSize').text(meta.size || '-');
-        if (meta.uomRatio > 1) {
+        if (Math.abs((parseFloat(meta.uomRatio) || 1) - 1) > 0.0001) {
             $('#zpUnit').html('<strong>' + escapeHtml(meta.unit) + '</strong> <span class="badge bg-primary text-white ms-1" style="font-size:10px;">1 ' + escapeHtml(meta.unit) + ' = ' + meta.uomRatio + ' Base</span>');
         } else {
             $('#zpUnit').text(meta.unit || '-');
@@ -8691,14 +8832,14 @@ $(document).ready(function() {
         const avail = meta.stock;
         const reqQty = meta.qty || 1;
 
-        $('#qeItemName').text(meta.name + (meta.uomRatio > 1 ? ' (' + meta.uomName + ')' : ''));
+        $('#qeItemName').text(meta.name + (Math.abs((parseFloat(meta.uomRatio) || 1) - 1) > 0.0001 ? ' (' + meta.uomName + ')' : ''));
         $('#qeSalesDesc').text(meta.salesDesc || '-');
         $('#qeDept').text(meta.dept || '-');
         $('#qeVendor').text(meta.vendor || '-');
         $('#qeAttribute').text(meta.attribute || '-');
         $('#qeSize').text(meta.size || '-');
-        if (meta.uomRatio > 1) {
-            $('#qeUnit').html('<strong>' + escapeHtml(meta.unit) + '</strong> <span class="badge bg-primary text-white ms-1" style="font-size:10px;">Ratio: ' + meta.uomRatio + ' Base</span>');
+        if (Math.abs((parseFloat(meta.uomRatio) || 1) - 1) > 0.0001) {
+            $('#qeUnit').html('<strong>' + escapeHtml(meta.unit) + '</strong> <span class="badge bg-primary text-white ms-1" style="font-size:10px;">1 ' + escapeHtml(meta.unit) + ' = ' + meta.uomRatio + ' Base</span>');
         } else {
             $('#qeUnit').text(meta.unit || '-');
         }
@@ -8709,8 +8850,8 @@ $(document).ready(function() {
         $('#qeRotVal').text(meta.rotCode || '-');
 
         const baseUnit = meta.baseUnitName || 'Pcs';
-        if (meta.uomRatio > 1) {
-            const availInUnits = (avail / meta.uomRatio).toFixed(1);
+        if (Math.abs((parseFloat(meta.uomRatio) || 1) - 1) > 0.0001) {
+            const availInUnits = (avail / (parseFloat(meta.uomRatio) || 1)).toFixed(2).replace(/\.?0+$/, '');
             $('#qeQtyOnHand').text(avail + ' ' + baseUnit + ' (' + availInUnits + ' ' + meta.unit + ')');
             $('#qeQtyAvail').text(avail + ' ' + baseUnit + ' (' + availInUnits + ' ' + meta.unit + ')');
         } else {
@@ -10125,13 +10266,14 @@ $(document).ready(function() {
     let activeUomAddSaleRowUid = null;
     let selectedAddSaleUomChoice = null;
 
-    function buildQbUomCardHtml(u, idx, isSelected, ratioText, uRatio, uPrice, uCost, isDefaultSell, stockInUnit) {
+    function buildQbUomCardHtml(u, idx, isSelected, ratioText, uRatio, uPrice, uWholesale, isDefaultSell, stockInUnit) {
         return `
             <div class="qb-uom-card-item ${isSelected ? 'active' : ''}" 
                  data-unit-name="${escapeHtml(u.name)}" 
                  data-ratio="${uRatio}" 
                  data-price="${uPrice}" 
-                 data-cost="${uCost}" 
+                 data-wholesale="${uWholesale}" 
+                 data-cost="${parseFloat(u.cost || 0)}" 
                  data-barcode="${escapeHtml(u.barcode || u.upc || '')}" 
                  data-index="${idx}">
                 <div class="qb-uom-left-zone">
@@ -10204,17 +10346,17 @@ $(document).ready(function() {
                 uPrice = baseP * uRatio;
             }
 
-            // Determine unit root price (cost / wholesale)
-            let uCost = 0;
-            if (u.cost && parseFloat(u.cost) > 0) {
-                uCost = parseFloat(u.cost);
+            // Determine unit root price (wholesale floor - never purchase cost)
+            let uWholesale = 0;
+            if (u.wholesale && parseFloat(u.wholesale) > 0) {
+                uWholesale = parseFloat(u.wholesale);
             } else {
                 const baseR = (meta.baseRootPrice !== undefined && meta.baseRootPrice > 0) ? meta.baseRootPrice : (meta.rootPrice || 0);
-                uCost = baseR * uRatio;
+                uWholesale = baseR * uRatio;
             }
 
             const stockInUnit = (totalPieces > 0 && uRatio > 0) 
-                ? (isBase ? totalPieces : (totalPieces / uRatio).toFixed(1)) 
+                ? (isBase ? totalPieces : (totalPieces / uRatio).toFixed(2).replace(/\.?0+$/, '')) 
                 : 0;
 
             const isDefaultSell = (meta.uomSellUnit && meta.uomSellUnit.toLowerCase() === u.name.toLowerCase());
@@ -10232,13 +10374,13 @@ $(document).ready(function() {
                     name: u.name,
                     ratio: uRatio,
                     price: uPrice,
-                    cost: uCost,
+                    wholesale: uWholesale,
                     barcode: u.barcode || u.upc || '',
                     stockInUnit: stockInUnit
                 };
             }
 
-            const cardHtml = buildQbUomCardHtml(u, idx, isSelected, ratioText, uRatio, uPrice, uCost, isDefaultSell, stockInUnit);
+            const cardHtml = buildQbUomCardHtml(u, idx, isSelected, ratioText, uRatio, uPrice, uWholesale, isDefaultSell, stockInUnit);
             $container.append(cardHtml);
         });
 
@@ -10251,7 +10393,7 @@ $(document).ready(function() {
                 name: firstCard.data('unit-name'),
                 ratio: parseFloat(firstCard.data('ratio')) || 1,
                 price: parseFloat(firstCard.data('price')) || 0,
-                cost: parseFloat(firstCard.data('cost')) || 0,
+                wholesale: parseFloat(firstCard.data('wholesale')) || 0,
                 barcode: firstCard.data('barcode') || ''
             };
         }
@@ -10301,13 +10443,13 @@ $(document).ready(function() {
                 uPrice = row.price;
             }
 
-            let uCost = 0;
-            if (u.cost && parseFloat(u.cost) > 0) {
-                uCost = parseFloat(u.cost);
+            let uWholesale = 0;
+            if (u.wholesale && parseFloat(u.wholesale) > 0) {
+                uWholesale = parseFloat(u.wholesale);
             } else if (row.baseRootPrice > 0) {
-                uCost = row.baseRootPrice * uRatio;
+                uWholesale = row.baseRootPrice * uRatio;
             } else {
-                uCost = row.rootPrice;
+                uWholesale = row.rootPrice;
             }
 
             if (isSelected) {
@@ -10315,12 +10457,12 @@ $(document).ready(function() {
                     name: u.name,
                     ratio: uRatio,
                     price: uPrice,
-                    cost: uCost,
+                    wholesale: uWholesale,
                     barcode: u.barcode || u.upc || ''
                 };
             }
 
-            const cardHtml = buildQbUomCardHtml(u, idx, isSelected, ratioText, uRatio, uPrice, uCost, false, null);
+            const cardHtml = buildQbUomCardHtml(u, idx, isSelected, ratioText, uRatio, uPrice, uWholesale, false, null);
             $container.append(cardHtml);
         });
 
@@ -10346,7 +10488,7 @@ $(document).ready(function() {
             name: $(this).data('unit-name'),
             ratio: parseFloat($(this).data('ratio')) || 1,
             price: parseFloat($(this).data('price')) || 0,
-            cost: parseFloat($(this).data('cost')) || 0,
+            wholesale: parseFloat($(this).data('wholesale')) || 0,
             barcode: $(this).data('barcode') || ''
         };
     });
@@ -10422,8 +10564,8 @@ $(document).ready(function() {
                 } else if (row.basePrice > 0) {
                     row.price = row.basePrice * selectedAddSaleUomChoice.ratio;
                 }
-                if (selectedAddSaleUomChoice.cost > 0) {
-                    row.rootPrice = selectedAddSaleUomChoice.cost;
+                if (selectedAddSaleUomChoice.wholesale > 0) {
+                    row.rootPrice = selectedAddSaleUomChoice.wholesale;
                 } else if (row.baseRootPrice > 0) {
                     row.rootPrice = row.baseRootPrice * selectedAddSaleUomChoice.ratio;
                 }
@@ -10459,10 +10601,10 @@ $(document).ready(function() {
             unitPrice = baseP * selectedAddSaleUomChoice.ratio;
         }
 
-        // Determine root price (cost / wholesale) for this unit
+        // Determine root price (wholesale floor for this unit)
         let unitRootPrice = 0;
-        if (selectedAddSaleUomChoice.cost > 0) {
-            unitRootPrice = selectedAddSaleUomChoice.cost;
+        if (selectedAddSaleUomChoice.wholesale > 0) {
+            unitRootPrice = selectedAddSaleUomChoice.wholesale;
         } else {
             const baseR = (pendingSaleItem.baseRootPrice !== undefined && pendingSaleItem.baseRootPrice > 0) 
                 ? pendingSaleItem.baseRootPrice 

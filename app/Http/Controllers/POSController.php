@@ -282,8 +282,7 @@ class POSController extends Controller
         $customers = Customer::orderBy('customer_name')->get();
 
         // 3. Fetch all Cash/Bank Accounts
-        $cashAndBankHeads = AccountHead::whereIn('name', ['Cash', 'Bank'])->pluck('id');
-        $accounts = Account::whereIn('head_id', $cashAndBankHeads)->where('status', 1)->orderBy('title')->get();
+        $accounts = \App\Services\BalanceService::getCashAndBankAccounts();
 
         // 4. Fetch all Vendors with balances (Instant Batch Query)
         $balanceService = app(\App\Services\BalanceService::class);

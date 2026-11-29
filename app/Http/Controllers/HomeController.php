@@ -203,9 +203,7 @@ class HomeController extends Controller
                     ->get();
             }
 
-            $cashAndBankAccounts = \App\Models\Account::whereHas('head', function ($query) {
-                $query->whereIn('name', ['Cash', 'Bank']);
-            })->where('status', 1)->get();
+            $cashAndBankAccounts = \App\Services\BalanceService::getCashAndBankAccounts();
 
             $totalCashAndBankBalance = $cashAndBankAccounts->sum('current_balance');
 
@@ -213,18 +211,37 @@ class HomeController extends Controller
             $lowStockProducts = collect();
             if (Auth::user()->can('products.view')) {
                 $lowStockProducts = \App\Models\Product::withSum('warehouseStocks', 'total_pieces')
-                    ->whereNotNull('alert_carton_quantity')
+                    ->where(function ($q) {
+                        $q->where('alert_carton_quantity', '>', 0)
+                          ->orWhere('alert_quantity', '>', 0);
+                    })
                     ->where('is_active', 1)
                     ->get()
                     ->filter(function ($p) {
                         $stock = (float) ($p->warehouse_stocks_sum_total_pieces ?? 0);
                         $ppb = $p->pieces_per_box > 0 ? $p->pieces_per_box : 1;
                         $cartons = floor($stock / $ppb);
-                        $p->current_cartons = $cartons;
-                        return $cartons < $p->alert_carton_quantity;
+                        $hasCartonAlert = (float) ($p->alert_carton_quantity ?? 0) > 0;
+                        $hasPieceAlert = (float) ($p->alert_quantity ?? 0) > 0;
+
+                        if ($hasCartonAlert) {
+                            $p->current_cartons = $cartons;
+                            if ($cartons < $p->alert_carton_quantity) {
+                                return true;
+                            }
+                        }
+                        if ($hasPieceAlert && $stock <= (float) $p->alert_quantity) {
+                            // Provide chart-compatible fields when only piece/kg alert is configured
+                            if (!$hasCartonAlert) {
+                                $p->current_cartons = $stock;
+                                $p->alert_carton_quantity = (float) $p->alert_quantity;
+                            }
+                            return true;
+                        }
+                        return false;
                     })
                     ->sortBy(function ($p) {
-                        return $p->current_cartons - $p->alert_carton_quantity; // most critical (most negative) first
+                        return $p->current_cartons - (float) ($p->alert_carton_quantity ?? 0); // most critical first
                     })
                     ->take(15)
                     ->values();

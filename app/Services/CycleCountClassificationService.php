@@ -232,74 +232,117 @@ class CycleCountClassificationService
             ->get()
             ->keyBy('location_id');
 
+        // Load active products & fallback stock counts ONCE (avoid N+1 queries per storage location)
+        $allActiveProducts = Product::where('is_active', true)
+            ->with(['warehouseStocks', 'category'])
+            ->get();
+
+        $warehousePositiveCounts = DB::table('warehouse_stocks')
+            ->where('total_pieces', '>', 0)
+            ->groupBy('warehouse_id')
+            ->selectRaw('warehouse_id, COUNT(*) as cnt')
+            ->pluck('cnt', 'warehouse_id');
+
+        $branchPositiveCounts = DB::table('stocks')
+            ->where('qty', '>', 0)
+            ->groupBy('branch_id')
+            ->selectRaw('branch_id, COUNT(*) as cnt')
+            ->pluck('cnt', 'branch_id');
+
+        $tokenizeLocation = function (?string $raw): array {
+            $norm = strtolower(trim((string) $raw));
+            if ($norm === '') {
+                return ['raw' => '', 'tokens' => []];
+            }
+            $parts = preg_split('/[\/\-,\;\s]+/', preg_replace('/\b([A-Za-z]+)\s+(\d+)\b/', '$1$2', $norm));
+            $tokens = array_values(array_filter(array_map('trim', $parts)));
+            return ['raw' => $norm, 'tokens' => $tokens];
+        };
+
+        // Pre-parse product variants & warehouse stock locations once
+        $preparedProducts = [];
+        foreach ($allActiveProducts as $prod) {
+            $variantParsed = [];
+            if ($prod->color) {
+                $variants = is_string($prod->color) ? json_decode($prod->color, true) : $prod->color;
+                if (is_array($variants)) {
+                    foreach ($variants as $v) {
+                        $variantParsed[] = $tokenizeLocation($v['location'] ?? '');
+                    }
+                }
+            }
+
+            $wsLocIds = [];
+            $wsByWarehouseRemarks = [];
+            foreach ($prod->warehouseStocks as $ws) {
+                if ($ws->storage_location_id) {
+                    $wsLocIds[(int) $ws->storage_location_id] = true;
+                } elseif ($ws->warehouse_id) {
+                    $parsedRem = $tokenizeLocation($ws->remarks ?? '');
+                    if ($parsedRem['raw'] !== '') {
+                        $wsByWarehouseRemarks[(int) $ws->warehouse_id][] = $parsedRem;
+                    }
+                }
+            }
+
+            $preparedProducts[] = [
+                'product'        => $prod,
+                'risk_score'     => $prod->risk_priority_score ?: 2,
+                'variants'       => $variantParsed,
+                'ws_loc_ids'     => $wsLocIds,
+                'ws_wh_remarks'  => $wsByWarehouseRemarks,
+            ];
+        }
+
+        $matchesLoc = function (array $parsed, string $locName, string $locCode, string $cleanLocCode): bool {
+            $val = $parsed['raw'];
+            if ($val === '') {
+                return false;
+            }
+            $tokens = $parsed['tokens'];
+            return $val === $locName
+                || ($locCode && $val === $locCode)
+                || ($cleanLocCode && $val === $cleanLocCode)
+                || in_array($locName, $tokens, true)
+                || ($locCode && in_array($locCode, $tokens, true))
+                || ($cleanLocCode && in_array($cleanLocCode, $tokens, true));
+        };
+
         $result = [];
         $now = Carbon::now();
 
         foreach ($locations as $loc) {
-            // Count items belonging to this location
             $locName = strtolower(trim($loc->name));
             $locCode = $loc->code ? strtolower(trim($loc->code)) : '';
             $cleanLocCode = (str_starts_with($locCode, 'r-') || str_starts_with($locCode, 's-')) ? substr($locCode, 2) : $locCode;
 
             $locVariantsCount = 0;
             $maxRiskScore = 1;
+            $matchedProductsCount = 0;
 
-            $allActiveProducts = Product::where('is_active', true)->with(['warehouseStocks', 'category'])->get();
-            $productsInLoc = collect();
-
-            foreach ($allActiveProducts as $prod) {
+            foreach ($preparedProducts as $entry) {
                 $hasVariantInLoc = false;
-                if ($prod->color) {
-                    $variants = is_string($prod->color) ? json_decode($prod->color, true) : $prod->color;
-                    if (is_array($variants)) {
-                        foreach ($variants as $v) {
-                            $vl = strtolower(trim($v['location'] ?? ''));
-                            $vlTokens = preg_split('/[\/\-,\;\s]+/', preg_replace('/\b([A-Za-z]+)\s+(\d+)\b/', '$1$2', $vl));
-                            $vlTokens = array_filter(array_map('trim', $vlTokens));
-                            $isTokenMatch = $vl && (
-                                $vl === $locName ||
-                                ($locCode && $vl === $locCode) ||
-                                ($cleanLocCode && $vl === $cleanLocCode) ||
-                                in_array($locName, $vlTokens, true) ||
-                                ($locCode && in_array($locCode, $vlTokens, true)) ||
-                                ($cleanLocCode && in_array($cleanLocCode, $vlTokens, true))
-                            );
-
-                            if ($isTokenMatch) {
-                                $locVariantsCount++;
-                                $hasVariantInLoc = true;
-                            }
-                        }
+                foreach ($entry['variants'] as $parsedVar) {
+                    if ($matchesLoc($parsedVar, $locName, $locCode, $cleanLocCode)) {
+                        $locVariantsCount++;
+                        $hasVariantInLoc = true;
                     }
                 }
 
-                // Check warehouse stocks
-                $hasWsInLoc = false;
-                foreach ($prod->warehouseStocks as $ws) {
-                    if ($ws->storage_location_id == $loc->id) {
-                        $hasWsInLoc = true;
-                    } elseif ($loc->warehouse_id && $ws->warehouse_id == $loc->warehouse_id) {
-                        $rem = strtolower(trim($ws->remarks ?? ''));
-                        $remTokens = preg_split('/[\/\-,\;\s]+/', preg_replace('/\b([A-Za-z]+)\s+(\d+)\b/', '$1$2', $rem));
-                        $remTokens = array_filter(array_map('trim', $remTokens));
-                        if ($rem && (
-                            $rem === $locName ||
-                            ($locCode && $rem === $locCode) ||
-                            ($cleanLocCode && $rem === $cleanLocCode) ||
-                            in_array($locName, $remTokens, true) ||
-                            ($locCode && in_array($locCode, $remTokens, true)) ||
-                            ($cleanLocCode && in_array($cleanLocCode, $remTokens, true))
-                        )) {
+                $hasWsInLoc = isset($entry['ws_loc_ids'][(int) $loc->id]);
+                if (!$hasWsInLoc && $loc->warehouse_id && !empty($entry['ws_wh_remarks'][(int) $loc->warehouse_id])) {
+                    foreach ($entry['ws_wh_remarks'][(int) $loc->warehouse_id] as $parsedRem) {
+                        if ($matchesLoc($parsedRem, $locName, $locCode, $cleanLocCode)) {
                             $hasWsInLoc = true;
+                            break;
                         }
                     }
                 }
 
                 if ($hasVariantInLoc || $hasWsInLoc) {
-                    $productsInLoc->push($prod);
-                    $rScore = $prod->risk_priority_score ?: 2;
-                    if ($rScore > $maxRiskScore) {
-                        $maxRiskScore = $rScore;
+                    $matchedProductsCount++;
+                    if ($entry['risk_score'] > $maxRiskScore) {
+                        $maxRiskScore = $entry['risk_score'];
                     }
                 }
             }
@@ -307,20 +350,13 @@ class CycleCountClassificationService
             // Total countable items for this location
             $itemCount = $locVariantsCount;
             if ($itemCount === 0) {
-                $itemCount = $productsInLoc->count();
+                $itemCount = $matchedProductsCount;
             }
             if ($itemCount === 0) {
-                // If no specific variants tagged, check if warehouse has items
                 if ($loc->warehouse_id) {
-                    $itemCount = DB::table('warehouse_stocks')
-                        ->where('warehouse_id', $loc->warehouse_id)
-                        ->where('total_pieces', '>', 0)
-                        ->count();
+                    $itemCount = (int) ($warehousePositiveCounts[$loc->warehouse_id] ?? 0);
                 } elseif ($loc->branch_id) {
-                    $itemCount = DB::table('stocks')
-                        ->where('branch_id', $loc->branch_id)
-                        ->where('qty', '>', 0)
-                        ->count();
+                    $itemCount = (int) ($branchPositiveCounts[$loc->branch_id] ?? 0);
                 }
             }
 
@@ -332,9 +368,6 @@ class CycleCountClassificationService
                 $daysAgo = Carbon::parse($lastCountedAt)->diffInDays($now);
                 $lastCountedText = $daysAgo . ' days ago';
             }
-
-            // Max risk score of products in this location
-            $maxRiskScore = $productsInLoc->max('risk_priority_score') ?: $maxRiskScore;
 
             // Determine Priority Badge (High / Med / Low)
             if ($daysAgo === null || $daysAgo >= 30 || $maxRiskScore >= 4) {

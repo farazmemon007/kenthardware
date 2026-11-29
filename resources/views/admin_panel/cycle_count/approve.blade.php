@@ -578,7 +578,7 @@
                     <i class="fas fa-list-check"></i> View Staff Sheet
                 </a>
                 <div class="concept-note" style="margin-left:8px;">
-                    CONCEPT for approval · all numbers are illustrative
+                    Live Audit Reconciliation · Cycle Count #{{ $cycleCount->id }}
                 </div>
                 <a href="{{ route('cycle_count.index') }}" onclick="if(document.referrer && document.referrer.indexOf(window.location.host) !== -1 && document.referrer !== window.location.href) { history.back(); return false; }" class="top-strip-back-btn" title="Back to Schedule">
                     <i class="fas fa-arrow-left"></i> <span>Back</span>
@@ -657,14 +657,20 @@
                                 <tr class="row-audit-item is-variance-row" id="row-var-{{ $v->id }}">
                                     <td class="col-item-title">{{ $v->item_name }}</td>
                                     <td class="col-code-mono">{{ $v->item_code ?: 'HND-HNX-00' . ($idx + 1) }}</td>
-                                    <td>{{ $v->location_name ?: 'BCD 12' }}</td>
-                                    <td style="text-align: right;">{{ (int)$v->system_qty }}</td>
-                                    <td style="text-align: right;">{{ (int)$v->counted_qty }}</td>
+                                    <td>{{ $v->location_name ?: ($cycleCount->location->name ?? '-') }}</td>
+                                    @php
+                                        $fmtQty = function ($val) {
+                                            $s = rtrim(rtrim(number_format((float)$val, 4, '.', ''), '0'), '.');
+                                            return $s === '' || $s === '-0' ? '0' : $s;
+                                        };
+                                    @endphp
+                                    <td style="text-align: right;">{{ $fmtQty($v->system_qty) }}</td>
+                                    <td style="text-align: right;">{{ $fmtQty($v->counted_qty) }}</td>
                                     <td style="text-align: right;">
                                         @if($v->difference < 0)
-                                            <span class="diff-red">{{ (int)$v->difference }}</span>
+                                            <span class="diff-red">{{ $fmtQty($v->difference) }}</span>
                                         @else
-                                            <span class="diff-green">+{{ (int)$v->difference }}</span>
+                                            <span class="diff-green">+{{ $fmtQty($v->difference) }}</span>
                                         @endif
                                     </td>
                                     <td style="text-align: right; font-weight: 600;">
@@ -693,11 +699,11 @@
                                     </td>
                                 </tr>
 
-                                {{-- Smart Hint Row if misplaced or opposite variance --}}
-                                @if($loop->first)
+                                {{-- Smart Hint Row only when live cross-location opposite variance exists --}}
+                                @if(!empty($misplacedHints[$v->id]))
                                     <tr class="hint-sub-row">
                                         <td colspan="10">
-                                            ↳ <strong>Hint:</strong> the same item shows +2 in SB4 counted 2 days ago — possibly MISPLACED between {{ $cycleCount->location ? $cycleCount->location->name : 'BCD 12' }} and SB4. (illustrative)
+                                            ↳ <strong>Hint:</strong> {{ $misplacedHints[$v->id] }}
                                         </td>
                                     </tr>
                                 @endif
@@ -723,7 +729,7 @@
                             <div class="matched-item-row">
                                 <span class="matched-code">{{ $m->item_code ?: 'HND-HNX-001' }}</span>
                                 <span class="matched-name" title="{{ $m->item_name }}">{{ $m->item_name }}</span>
-                                <span class="matched-val-check">{{ (int)$m->system_qty }} ✓</span>
+                                <span class="matched-val-check">{{ rtrim(rtrim(number_format((float)$m->system_qty, 4, '.', ''), '0'), '.') ?: '0' }} ✓</span>
                             </div>
                         @endforeach
                     </div>
@@ -757,81 +763,75 @@
                     </div>
                 </div>
 
-                {{-- Card 2: Report — variances by reason, this month --}}
+                {{-- Card 2: Report — variances by reason, this month (live DB) --}}
+                @php
+                    $reasonMeta = [
+                        'MISPLACED'   => ['label' => 'Misplaced',   'color' => '#0d9488'],
+                        'ENTRY ERROR' => ['label' => 'Entry error', 'color' => '#475569'],
+                        'DAMAGE'      => ['label' => 'Damage',      'color' => '#d97706'],
+                        'GIVEN'       => ['label' => 'Given',       'color' => '#8b5cf6'],
+                        'THEFT'       => ['label' => 'Theft',       'color' => '#dc2626'],
+                    ];
+                    $maxReasonCount = !empty($reasonCounts) ? max($reasonCounts) : 0;
+                    $topReasonKey = !empty($reasonCounts) ? array_key_first(collect($reasonCounts)->sortDesc()->toArray()) : null;
+                @endphp
                 <div class="sidebar-block">
-                    <div class="sidebar-block-title">Report — variances by reason, this month <span style="font-weight:400; color:#94a3b8;">(illustrative)</span></div>
-                    <div class="variance-report-bar-row">
-                        <span class="variance-report-label">Misplaced</span>
-                        <div class="variance-report-track">
-                            <div class="variance-report-fill" style="width: 90%; background: #0d9488;"></div>
+                    <div class="sidebar-block-title">Report — variances by reason, this month</div>
+                    @if($maxReasonCount > 0)
+                        @foreach($reasonMeta as $rKey => $rInfo)
+                            @php
+                                $cnt = (int)($reasonCounts[$rKey] ?? 0);
+                                $pct = $maxReasonCount > 0 ? round(($cnt / $maxReasonCount) * 100) : 0;
+                            @endphp
+                            <div class="variance-report-bar-row">
+                                <span class="variance-report-label">{{ $rInfo['label'] }}</span>
+                                <div class="variance-report-track">
+                                    <div class="variance-report-fill" style="width: {{ $pct }}%; background: {{ $rInfo['color'] }};"></div>
+                                </div>
+                                <span class="variance-report-count">{{ $cnt }}</span>
+                            </div>
+                        @endforeach
+                        @if($topReasonKey && isset($reasonMeta[$topReasonKey]))
+                            <div style="font-size: 0.7rem; color: #64748b; margin-top: 6px;">
+                                Highest variance reason this month: <strong>{{ $reasonMeta[$topReasonKey]['label'] }}</strong> ({{ (int)($reasonCounts[$topReasonKey] ?? 0) }}).
+                            </div>
+                        @endif
+                    @else
+                        <div style="font-size: 0.75rem; color: #64748b; padding: 6px 0;">
+                            No categorized variance reasons recorded this month yet.
                         </div>
-                        <span class="variance-report-count">9</span>
-                    </div>
-                    <div class="variance-report-bar-row">
-                        <span class="variance-report-label">Entry error</span>
-                        <div class="variance-report-track">
-                            <div class="variance-report-fill" style="width: 70%; background: #475569;"></div>
-                        </div>
-                        <span class="variance-report-count">7</span>
-                    </div>
-                    <div class="variance-report-bar-row">
-                        <span class="variance-report-label">Damage</span>
-                        <div class="variance-report-track">
-                            <div class="variance-report-fill" style="width: 40%; background: #d97706;"></div>
-                        </div>
-                        <span class="variance-report-count">4</span>
-                    </div>
-                    <div class="variance-report-bar-row">
-                        <span class="variance-report-label">Given</span>
-                        <div class="variance-report-track">
-                            <div class="variance-report-fill" style="width: 30%; background: #8b5cf6;"></div>
-                        </div>
-                        <span class="variance-report-count">3</span>
-                    </div>
-                    <div class="variance-report-bar-row">
-                        <span class="variance-report-label">Theft</span>
-                        <div class="variance-report-track">
-                            <div class="variance-report-fill" style="width: 15%; background: #dc2626;"></div>
-                        </div>
-                        <span class="variance-report-count">1</span>
-                    </div>
-
-                    <div style="font-size: 0.7rem; color: #64748b; margin-top: 6px;">
-                        Misplaced is highest — fix labels and locations, not theft controls.
-                    </div>
+                    @endif
                 </div>
 
-                {{-- Card 3: Repeat variances — last 90 days --}}
+                {{-- Card 3: Repeat variances — last 90 days (live DB) --}}
                 <div class="sidebar-block">
-                    <div class="sidebar-block-title">Repeat variances — last 90 days <span style="font-weight:400; color:#94a3b8;">(illustrative)</span></div>
-                    <div class="repeat-item-row">
-                        <span class="repeat-item-name">Handle 6 in · BCD 12</span>
-                        <div class="repeat-item-badge">
-                            <span class="repeat-count-tag">4x</span>
-                            <span class="five-reason-pill" style="background: #0d9488; width: 62px;">MISPLACED</span>
+                    <div class="sidebar-block-title">Repeat variances — last 90 days</div>
+                    @php
+                        $reasonBadgeColors = [
+                            'MISPLACED'   => '#0d9488',
+                            'DAMAGE'      => '#d97706',
+                            'ENTRY ERROR' => '#475569',
+                            'GIVEN'       => '#8b5cf6',
+                            'THEFT'       => '#dc2626',
+                            'UNASSIGNED'  => '#94a3b8',
+                        ];
+                    @endphp
+                    @forelse($repeatVariances as $rv)
+                        @php
+                            $rColor = $reasonBadgeColors[$rv->variance_reason] ?? '#64748b';
+                        @endphp
+                        <div class="repeat-item-row">
+                            <span class="repeat-item-name">{{ $rv->item_name }} · {{ $rv->location_name ?: '-' }}</span>
+                            <div class="repeat-item-badge">
+                                <span class="repeat-count-tag">{{ (int)$rv->repeat_count }}x</span>
+                                <span class="five-reason-pill" style="background: {{ $rColor }}; min-width: 62px;">{{ $rv->variance_reason }}</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="repeat-item-row">
-                        <span class="repeat-item-name">Drawer channel 14 in · BCD 12</span>
-                        <div class="repeat-item-badge">
-                            <span class="repeat-count-tag">3x</span>
-                            <span class="five-reason-pill" style="background: #d97706; width: 62px;">DAMAGE</span>
+                    @empty
+                        <div style="font-size: 0.75rem; color: #64748b; padding: 6px 0;">
+                            No repeat variances recorded in the last 90 days.
                         </div>
-                    </div>
-                    <div class="repeat-item-row">
-                        <span class="repeat-item-name">Screw 2 in · BCD 12</span>
-                        <div class="repeat-item-badge">
-                            <span class="repeat-count-tag">3x</span>
-                            <span class="five-reason-pill" style="background: #475569; width: 62px;">ENTRY ERROR</span>
-                        </div>
-                    </div>
-                    <div class="repeat-item-row">
-                        <span class="repeat-item-name">Cabinet lock Round · BCD 12</span>
-                        <div class="repeat-item-badge">
-                            <span class="repeat-count-tag">2x</span>
-                            <span class="five-reason-pill" style="background: #dc2626; width: 62px;">THEFT</span>
-                        </div>
-                    </div>
+                    @endforelse
                 </div>
             </div>
         </div>

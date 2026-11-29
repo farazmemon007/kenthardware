@@ -77,9 +77,10 @@ class OpeningStockController extends Controller
         $perPage = (int) $request->get('per_page', 1);
 
         // 5. Query Products
+        $stockService = app(\App\Services\StockService::class);
         $query = Product::with(['category_relation', 'brand', 'unit'])
             ->with(['warehouseStocks' => function ($q) use ($selectedWarehouseId) {
-                $q->where('warehouse_id', $selectedWarehouseId);
+                $q->where('warehouse_id', $selectedWarehouseId)->with('storageLocation');
             }]);
 
         if (!empty($productId)) {
@@ -117,17 +118,10 @@ class OpeningStockController extends Controller
         $zeroStockCount = 0;
 
         foreach ($products as $p) {
-            $whStock = $p->warehouseStocks->first();
-            $whTotalPieces = (float) ($whStock ? $whStock->total_pieces : 0);
-            $whBoxes = (float) ($whStock ? $whStock->quantity : 0);
+            $whTotalPieces = (float) $p->warehouseStocks->sum('total_pieces');
+            $whBoxes = (float) $p->warehouseStocks->sum('quantity');
 
-            $variants = [];
-            if (!empty($p->color)) {
-                $decoded = is_string($p->color) ? json_decode($p->color, true) : $p->color;
-                if (is_array($decoded) && count($decoded) > 0) {
-                    $variants = $decoded;
-                }
-            }
+            $variants = $stockService->decodeVariants($p->color);
 
             $hasVariants = count($variants) > 0;
             $matrixRows = [];
@@ -135,10 +129,15 @@ class OpeningStockController extends Controller
             if ($hasVariants) {
                 foreach ($variants as $idx => $v) {
                     $totalVariantsCount++;
-                    $vLocation = trim($v['location'] ?? $v['rack_shelf'] ?? '');
-                    $vStock = (float) ($v['stock'] ?? $v['stock_quantity'] ?? 0);
+                    $vKey = $stockService->buildVariantKey($v, $idx);
+                    $vWh = $p->warehouseStocks->firstWhere('variant_key', $vKey);
+                    $vLocFromWh = $vWh ? ($vWh->storageLocation->name ?? $vWh->remarks ?? '') : '';
+                    $vLocation = trim($vLocFromWh ?: ($v['location'] ?? $v['rack_shelf'] ?? ''));
                     $vConv = (float) ($v['conv_factor'] ?? ($p->pieces_per_box ?: 1));
                     if ($vConv <= 0) $vConv = 1;
+                    $vStock = $vWh
+                        ? (($vConv != 1.0 && in_array($p->size_mode, ['by_kg', 'by_gm', 'by_cartons'])) ? round((float) $vWh->total_pieces / $vConv, 4) : (float) $vWh->total_pieces)
+                        : (float) ($v['stock'] ?? $v['stock_quantity'] ?? 0);
 
                     $vWeight = (float) ($v['weight_per_piece'] ?? ($p->weight_per_piece ?: 0));
                     $vSale = (float) ($v['sale_price'] ?? ($p->sale_price_per_piece ?: 0));
@@ -194,10 +193,13 @@ class OpeningStockController extends Controller
             } else {
                 // Non-variant / Standard Single Product Row
                 $totalVariantsCount++;
-                $pLocation = trim($p->remarks ?? '');
-                $pStock = $whTotalPieces;
+                $whSingle = $p->warehouseStocks->whereNull('variant_key')->first() ?? $p->warehouseStocks->first();
+                $pLocation = trim(($whSingle ? ($whSingle->storageLocation->name ?? $whSingle->remarks ?? '') : '') ?: ($p->remarks ?? ''));
                 $pConv = (float) ($p->pieces_per_box ?: 1);
                 if ($pConv <= 0) $pConv = 1;
+                $pStock = ($pConv != 1.0 && in_array($p->size_mode, ['by_kg', 'by_gm', 'by_cartons']))
+                    ? round($whTotalPieces / $pConv, 4)
+                    : $whTotalPieces;
 
                 $pWeight = (float) ($p->weight_per_piece ?: 0);
                 $pSale = (float) ($p->sale_price_per_piece ?: 0);
@@ -331,8 +333,7 @@ class OpeningStockController extends Controller
                 }
             }
 
-            $whStock = $p->warehouseStocks->first();
-            $whTotalPieces = (float) ($whStock ? $whStock->total_pieces : 0);
+            $whTotalPieces = (float) $p->warehouseStocks->sum('total_pieces');
 
             $results[] = [
                 'id' => $p->id,
@@ -363,9 +364,10 @@ class OpeningStockController extends Controller
         $productId = (int) $request->get('product_id');
         $warehouseId = (int) $request->get('warehouse_id', 1);
 
+        $stockService = app(\App\Services\StockService::class);
         $product = Product::with(['category_relation', 'brand', 'unit'])
             ->with(['warehouseStocks' => function ($q) use ($warehouseId) {
-                $q->where('warehouse_id', $warehouseId);
+                $q->where('warehouse_id', $warehouseId)->with('storageLocation');
             }])
             ->find($productId);
 
@@ -376,27 +378,25 @@ class OpeningStockController extends Controller
             ], 404);
         }
 
-        $whStock = $product->warehouseStocks->first();
-        $whTotalPieces = (float) ($whStock ? $whStock->total_pieces : 0);
-        $whBoxes = (float) ($whStock ? $whStock->quantity : 0);
+        $whTotalPieces = (float) $product->warehouseStocks->sum('total_pieces');
+        $whBoxes = (float) $product->warehouseStocks->sum('quantity');
 
-        $variants = [];
-        if (!empty($product->color)) {
-            $decoded = is_string($product->color) ? json_decode($product->color, true) : $product->color;
-            if (is_array($decoded) && count($decoded) > 0) {
-                $variants = $decoded;
-            }
-        }
+        $variants = $stockService->decodeVariants($product->color);
 
         $hasVariants = count($variants) > 0;
         $matrixRows = [];
 
         if ($hasVariants) {
             foreach ($variants as $idx => $v) {
-                $vLocation = trim($v['location'] ?? $v['rack_shelf'] ?? '');
-                $vStock = (float) ($v['stock'] ?? $v['stock_quantity'] ?? 0);
+                $vKey = $stockService->buildVariantKey($v, $idx);
+                $vWh = $product->warehouseStocks->firstWhere('variant_key', $vKey);
+                $vLocFromWh = $vWh ? ($vWh->storageLocation->name ?? $vWh->remarks ?? '') : '';
+                $vLocation = trim($vLocFromWh ?: ($v['location'] ?? $v['rack_shelf'] ?? ''));
                 $vConv = (float) ($v['conv_factor'] ?? ($product->pieces_per_box ?: 1));
                 if ($vConv <= 0) $vConv = 1;
+                $vStock = $vWh
+                    ? (($vConv != 1.0 && in_array($product->size_mode, ['by_kg', 'by_gm', 'by_cartons'])) ? round((float) $vWh->total_pieces / $vConv, 4) : (float) $vWh->total_pieces)
+                    : (float) ($v['stock'] ?? $v['stock_quantity'] ?? 0);
 
                 $vWeight = (float) ($v['weight_per_piece'] ?? ($product->weight_per_piece ?: 0));
                 $vSale = (float) ($v['sale_price'] ?? ($product->sale_price_per_piece ?: 0));
@@ -434,10 +434,13 @@ class OpeningStockController extends Controller
                 ];
             }
         } else {
-            $pLocation = trim($product->remarks ?: '');
-            $pStock = $whBoxes > 0 ? $whBoxes : (float) ($whTotalPieces > 0 ? $whTotalPieces : 0);
+            $whSingle = $product->warehouseStocks->whereNull('variant_key')->first() ?? $product->warehouseStocks->first();
+            $pLocation = trim(($whSingle ? ($whSingle->storageLocation->name ?? $whSingle->remarks ?? '') : '') ?: ($product->remarks ?? ''));
             $pConv = (float) ($product->pieces_per_box ?: 1);
             if ($pConv <= 0) $pConv = 1;
+            $pStock = ($pConv != 1.0 && in_array($product->size_mode, ['by_kg', 'by_gm', 'by_cartons']))
+                ? round($whTotalPieces / $pConv, 4)
+                : $whTotalPieces;
 
             $pWeight = (float) ($product->weight_per_piece ?: 0);
             $pSale = (float) ($product->sale_price_per_piece ?: 0);
@@ -575,40 +578,17 @@ class OpeningStockController extends Controller
 
                     $product->save();
 
-                    // Recalculate total pieces for all variants
-                    $totalVariantPieces = 0;
-                    foreach ($variants as $v) {
-                        $vQty = (float) ($v['stock'] ?? 0);
-                        $vConv = (float) ($v['conv_factor'] ?? 1);
-                        if ($vConv <= 0) $vConv = 1;
-                        $totalVariantPieces += ($vQty * $vConv);
-                    }
-
-                    $whStock = WarehouseStock::firstOrNew([
-                        'warehouse_id' => $warehouseId,
-                        'product_id'   => $productId,
-                    ]);
-
-                    $oldPieces = (float) ($whStock->total_pieces ?? 0);
-                    $whStock->total_pieces = $totalVariantPieces;
-                    $whStock->quantity = $convFactor > 0 ? floor($totalVariantPieces / $convFactor) : $totalVariantPieces;
-                    $whStock->remarks = !empty($location) ? $location : ($whStock->remarks ?: 'Opening Stock Entry');
-                    $whStock->save();
-
-                    // Log stock movement if stock changed
-                    $delta = $totalVariantPieces - $oldPieces;
-                    if ($delta != 0) {
-                        DB::table('stock_movements')->insert([
-                            'product_id'   => $productId,
-                            'type'         => $delta >= 0 ? 'in' : 'out',
-                            'qty'          => $delta,
-                            'ref_type'     => 'OPENING_STOCK',
-                            'ref_id'       => $productId,
-                            'note'         => "Opening Stock updated for variant {$idx} (Qty: {$stock})",
-                            'created_at'   => now(),
-                            'updated_at'   => now(),
-                        ]);
-                    }
+                    app(\App\Services\StockService::class)->setStock(
+                        (int) $warehouseId,
+                        (int) $productId,
+                        (float) ($stock * $convFactor),
+                        null,
+                        $idx,
+                        $location ?: null,
+                        'OPENING_STOCK',
+                        (int) $productId,
+                        "Opening Stock updated for variant {$idx} (Qty: {$stock})"
+                    );
                 } else {
                     // Standard product without variants
                     $product->sale_price_per_piece = $skyPrice;
@@ -618,34 +598,19 @@ class OpeningStockController extends Controller
                     $product->rot_p_code = $rotPCode;
                     $product->pieces_per_box = $convFactor;
                     $product->weight_per_piece = $weight;
-                    $product->remarks = $location;
                     $product->save();
 
-                    $whStock = WarehouseStock::firstOrNew([
-                        'warehouse_id' => $warehouseId,
-                        'product_id'   => $productId,
-                    ]);
-
-                    $oldPieces = (float) ($whStock->total_pieces ?? 0);
-                    $newTotalPieces = $stock * $convFactor;
-                    $whStock->total_pieces = $newTotalPieces;
-                    $whStock->quantity = $stock;
-                    $whStock->remarks = !empty($location) ? $location : ($whStock->remarks ?: 'Opening Stock Entry');
-                    $whStock->save();
-
-                    $delta = $newTotalPieces - $oldPieces;
-                    if ($delta != 0) {
-                        DB::table('stock_movements')->insert([
-                            'product_id'   => $productId,
-                            'type'         => $delta >= 0 ? 'in' : 'out',
-                            'qty'          => $delta,
-                            'ref_type'     => 'OPENING_STOCK',
-                            'ref_id'       => $productId,
-                            'note'         => "Opening Stock updated (Qty: {$stock})",
-                            'created_at'   => now(),
-                            'updated_at'   => now(),
-                        ]);
-                    }
+                    app(\App\Services\StockService::class)->setStock(
+                        (int) $warehouseId,
+                        (int) $productId,
+                        (float) ($stock * $convFactor),
+                        null,
+                        null,
+                        $location ?: null,
+                        'OPENING_STOCK',
+                        (int) $productId,
+                        "Opening Stock updated (Qty: {$stock})"
+                    );
                 }
             });
 
@@ -707,8 +672,11 @@ class OpeningStockController extends Controller
                         }
                     }
 
+                    $stockService = app(\App\Services\StockService::class);
                     $hasVariants = count($variants) > 0;
                     $isMasterUpdated = false;
+                    $variantSetTasks = [];
+                    $nonVariantSetTask = null;
 
                     foreach ($productRows as $row) {
                         $variantIdx = $row['variant_index'] ?? 'master';
@@ -749,6 +717,12 @@ class OpeningStockController extends Controller
                                     $product->weight_per_piece = $weight;
                                     $isMasterUpdated = true;
                                 }
+
+                                $variantSetTasks[$idx] = [
+                                    'qty'      => $stock * $convFactor,
+                                    'location' => $location ?: null,
+                                    'note'     => "Opening Stock batch update for variant {$idx} (Qty: {$stock})",
+                                ];
                             }
                         } else {
                             $product->sale_price_per_piece = $skyPrice;
@@ -758,34 +732,13 @@ class OpeningStockController extends Controller
                             $product->rot_p_code = $rotPCode;
                             $product->pieces_per_box = $convFactor;
                             $product->weight_per_piece = $weight;
-                            $product->remarks = $location;
                             $isMasterUpdated = true;
 
-                            // Non-variant warehouse stock calculation
-                            $whStock = WarehouseStock::firstOrNew([
-                                'warehouse_id' => $warehouseId,
-                                'product_id'   => $productId,
-                            ]);
-                            $oldPieces = (float) ($whStock->total_pieces ?? 0);
-                            $newPieces = $stock * $convFactor;
-                            $whStock->total_pieces = $newPieces;
-                            $whStock->quantity = $stock;
-                            $whStock->remarks = !empty($location) ? $location : ($whStock->remarks ?: 'Opening Stock Batch');
-                            $whStock->save();
-
-                            $delta = $newPieces - $oldPieces;
-                            if ($delta != 0) {
-                                DB::table('stock_movements')->insert([
-                                    'product_id'   => $productId,
-                                    'type'         => $delta >= 0 ? 'in' : 'out',
-                                    'qty'          => $delta,
-                                    'ref_type'     => 'OPENING_STOCK',
-                                    'ref_id'       => $productId,
-                                    'note'         => "Opening Stock batch update (Qty: {$stock})",
-                                    'created_at'   => now(),
-                                    'updated_at'   => now(),
-                                ]);
-                            }
+                            $nonVariantSetTask = [
+                                'qty'      => $stock * $convFactor,
+                                'location' => $location ?: null,
+                                'note'     => "Opening Stock batch update (Qty: {$stock})",
+                            ];
                         }
                         $updatedCount++;
                     }
@@ -793,42 +746,36 @@ class OpeningStockController extends Controller
                     if ($hasVariants) {
                         $product->color = json_encode($variants);
                         $product->save();
-
-                        // Sum variant pieces
-                        $totalVariantPieces = 0;
-                        $firstConv = 1;
-                        foreach ($variants as $v) {
-                            $vQty = (float) ($v['stock'] ?? 0);
-                            $vConv = (float) ($v['conv_factor'] ?? 1);
-                            if ($vConv <= 0) $vConv = 1;
-                            $totalVariantPieces += ($vQty * $vConv);
-                            if ($firstConv === 1 && $vConv > 1) $firstConv = $vConv;
+                        foreach ($variantSetTasks as $idx => $task) {
+                            $stockService->setStock(
+                                (int) $warehouseId,
+                                (int) $productId,
+                                (float) $task['qty'],
+                                null,
+                                (int) $idx,
+                                $task['location'],
+                                'OPENING_STOCK',
+                                (int) $productId,
+                                $task['note']
+                            );
                         }
-
-                        $whStock = WarehouseStock::firstOrNew([
-                            'warehouse_id' => $warehouseId,
-                            'product_id'   => $productId,
-                        ]);
-                        $oldPieces = (float) ($whStock->total_pieces ?? 0);
-                        $whStock->total_pieces = $totalVariantPieces;
-                        $whStock->quantity = $firstConv > 0 ? floor($totalVariantPieces / $firstConv) : $totalVariantPieces;
-                        $whStock->save();
-
-                        $delta = $totalVariantPieces - $oldPieces;
-                        if ($delta != 0) {
-                            DB::table('stock_movements')->insert([
-                                'product_id'   => $productId,
-                                'type'         => $delta >= 0 ? 'in' : 'out',
-                                'qty'          => $delta,
-                                'ref_type'     => 'OPENING_STOCK',
-                                'ref_id'       => $productId,
-                                'note'         => "Opening Stock batch update for variants (Total: {$totalVariantPieces})",
-                                'created_at'   => now(),
-                                'updated_at'   => now(),
-                            ]);
+                    } else {
+                        if ($isMasterUpdated) {
+                            $product->save();
                         }
-                    } else if ($isMasterUpdated) {
-                        $product->save();
+                        if ($nonVariantSetTask !== null) {
+                            $stockService->setStock(
+                                (int) $warehouseId,
+                                (int) $productId,
+                                (float) $nonVariantSetTask['qty'],
+                                null,
+                                null,
+                                $nonVariantSetTask['location'],
+                                'OPENING_STOCK',
+                                (int) $productId,
+                                $nonVariantSetTask['note']
+                            );
+                        }
                     }
                 }
             });

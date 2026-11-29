@@ -88,16 +88,16 @@ class SystemNotification extends Model
             return;
         }
 
-        $customer = \App\Models\Customer::find($saleReturn->customer);
-        $customerName = $customer ? $customer->name : 'Unknown Customer';
+        $customer = \App\Models\Customer::find($saleReturn->customer_id ?? $saleReturn->customer);
+        $customerName = $customer ? ($customer->customer_name ?? $customer->name ?? 'Unknown Customer') : 'Unknown Customer';
         
         $data = [
             'title' => '🔄 New Sale Return Request',
-            'message' => "Sale Return #{$saleReturn->id} created for Invoice #{$sale->invoice_no} by {$customerName}. Amount: PKR " . number_format($saleReturn->total_net, 2),
+            'message' => "Sale Return #{$saleReturn->id} created for Invoice #{$sale->invoice_no} by {$customerName}. Amount: PKR " . number_format($saleReturn->total_net ?? $saleReturn->net_amount ?? 0, 2),
             'type' => 'sale_return',
             'source_id' => $saleReturn->id,
-            'source_type' => 'App\Models\SalesReturn',
-            'action_url' => route('sale.return.detail', $saleReturn->id),
+            'source_type' => 'App\Models\SaleReturn',
+            'action_url' => route('sale.return.view', $saleReturn->id),
             'is_read' => false,
         ];
 
@@ -105,31 +105,43 @@ class SystemNotification extends Model
     }
 
     /**
-     * Create stock alert notification for all users
+     * Create stock alert notification for admin / inventory users
      */
     public static function createStockAlertNotification($product, $currentStock): void
     {
-        // Get all users
-        $targetUsers = \App\Models\User::pluck('id')->toArray();
+        $targetUsers = \App\Models\User::where('usertype', 'admin')->pluck('id')->toArray();
+        if (empty($targetUsers)) {
+            $targetUsers = \App\Models\User::pluck('id')->toArray();
+        }
 
         if (empty($targetUsers)) {
             return;
         }
 
-        // Check if there is already a similar unread notification for this product to avoid duplicates
-        $exists = self::whereIn('user_id', $targetUsers)
+        $formattedQty = rtrim(rtrim(number_format((float) $currentStock, 4, '.', ''), '0'), '.') ?: '0';
+        $threshold = ($product->alert_quantity > 0)
+            ? "{$product->alert_quantity} units"
+            : "{$product->alert_carton_quantity} cartons";
+        $message = "Product '{$product->item_name}' (SKU: {$product->item_code}) is low on stock. Current quantity: {$formattedQty}, Alert threshold: {$threshold}.";
+
+        $existingUnread = self::whereIn('user_id', $targetUsers)
             ->where('source_type', 'App\Models\Product')
             ->where('source_id', $product->id)
             ->where('is_read', false)
-            ->exists();
+            ->get();
 
-        if ($exists) {
+        if ($existingUnread->isNotEmpty()) {
+            foreach ($existingUnread as $notif) {
+                if ($notif->message !== $message) {
+                    $notif->update(['message' => $message]);
+                }
+            }
             return;
         }
 
         $data = [
             'title' => '⚠️ Stock Alert: Low Stock',
-            'message' => "Product '{$product->item_name}' (SKU: {$product->item_code}) is low on stock. Current quantity: {$currentStock} pieces, Alert threshold: {$product->alert_quantity} pieces.",
+            'message' => $message,
             'type' => 'critical',
             'source_id' => $product->id,
             'source_type' => 'App\Models\Product',

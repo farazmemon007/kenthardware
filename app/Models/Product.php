@@ -19,6 +19,39 @@ class Product extends Model
         'can_be_purchased' => 'boolean',
     ];
 
+    public function getUomDataAttribute($value)
+    {
+        if (empty($value)) {
+            return null;
+        }
+        $data = $value;
+        for ($i = 0; $i < 3 && is_string($data); $i++) {
+            $decoded = json_decode($data, true);
+            if ($decoded === null && json_last_error() !== JSON_ERROR_NONE) {
+                break;
+            }
+            $data = $decoded;
+        }
+        return is_array($data) ? $data : null;
+    }
+
+    public function setUomDataAttribute($value)
+    {
+        if (empty($value)) {
+            $this->attributes['uom_data'] = null;
+            return;
+        }
+        $data = $value;
+        for ($i = 0; $i < 3 && is_string($data); $i++) {
+            $decoded = json_decode($data, true);
+            if (!is_array($decoded) && !is_string($decoded)) {
+                break;
+            }
+            $data = $decoded;
+        }
+        $this->attributes['uom_data'] = is_array($data) ? json_encode($data) : (is_string($value) ? $value : null);
+    }
+
     public function getAttributesDataAttribute($value)
     {
         if (empty($value)) {
@@ -75,6 +108,7 @@ class Product extends Model
         $baseName = $this->unit ? $this->unit->name : 'Pcs';
         $basePrice = (float)($this->sale_price_per_piece ?: ($this->retail_price ?: 0));
         $baseCost = (float)($this->purchase_price_per_piece ?: 0);
+        $baseWholesale = (float)($this->wholesale_price ?: 0);
 
         $uom = is_string($this->uom_data) ? json_decode($this->uom_data, true) : $this->uom_data;
 
@@ -94,6 +128,7 @@ class Product extends Model
                     'is_base' => true,
                     'price' => $basePrice,
                     'cost' => $baseCost,
+                    'wholesale' => $baseWholesale,
                     'upc' => $this->item_code ?? '',
                     'barcode' => $this->item_code ?? '',
                     'alu' => '',
@@ -114,6 +149,7 @@ class Product extends Model
                     'is_base' => false,
                     'price' => $cartonPrice,
                     'cost' => $cartonCost,
+                    'wholesale' => round($baseWholesale * $ppb, 4),
                     'upc' => ($this->item_code ? $this->item_code . '-CTN' : ''),
                     'barcode' => ($this->item_code ? $this->item_code . '-CTN' : ''),
                     'alu' => '',
@@ -136,6 +172,10 @@ class Product extends Model
         $actualBaseCost = (is_array($uom['base_unit'] ?? null) && isset($uom['base_unit']['cost']) && (float)$uom['base_unit']['cost'] > 0) 
             ? (float)$uom['base_unit']['cost'] 
             : $baseCost;
+
+        $actualBaseWholesale = (is_array($uom['base_unit'] ?? null) && isset($uom['base_unit']['wholesale']) && (float)$uom['base_unit']['wholesale'] > 0)
+            ? (float)$uom['base_unit']['wholesale']
+            : $baseWholesale;
 
         $baseUpc = is_array($uom['base_unit'] ?? null) 
             ? ($uom['base_unit']['upc'] ?? ($uom['base_unit']['barcode'] ?? null)) 
@@ -175,6 +215,7 @@ class Product extends Model
                 'is_base' => true,
                 'price' => $actualBasePrice,
                 'cost' => $actualBaseCost,
+                'wholesale' => $actualBaseWholesale,
                 'upc' => $baseUpc,
                 'barcode' => $baseUpc,
                 'alu' => $baseAlu,
@@ -192,6 +233,7 @@ class Product extends Model
 
                 $unitPrice = isset($u['price']) && (float)$u['price'] > 0 ? (float)$u['price'] : ($actualBasePrice * $ratio);
                 $unitCost = isset($u['cost']) && (float)$u['cost'] > 0 ? (float)$u['cost'] : ($actualBaseCost * $ratio);
+                $unitWholesale = isset($u['wholesale']) && (float)$u['wholesale'] > 0 ? (float)$u['wholesale'] : round($actualBaseWholesale * $ratio, 4);
 
                 $list[] = [
                     'name' => $u['name'],
@@ -199,6 +241,7 @@ class Product extends Model
                     'is_base' => false,
                     'price' => $unitPrice,
                     'cost' => $unitCost,
+                    'wholesale' => $unitWholesale,
                     'upc' => $u['upc'] ?? ($u['barcode'] ?? ''),
                     'barcode' => $u['upc'] ?? ($u['barcode'] ?? ''),
                     'alu' => $u['alu'] ?? ($u['alt_lookup'] ?? ''),
@@ -316,13 +359,7 @@ class Product extends Model
 
     protected static function booted()
     {
-        static::saved(function ($product) {
-            if (!is_null($product->alert_quantity)) {
-                $totalPieces = \App\Models\WarehouseStock::where('product_id', $product->id)->sum('total_pieces');
-                if ($totalPieces < $product->alert_quantity) {
-                    \App\Models\SystemNotification::createStockAlertNotification($product, $totalPieces);
-                }
-            }
-        });
+        // Stock alerts are evaluated when WarehouseStock rows are saved/updated
+        // rather than on initial Product::create() before opening stock exists.
     }
 }

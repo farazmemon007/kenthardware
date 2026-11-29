@@ -83,10 +83,10 @@ class CustomerController extends Controller
     // Add this in CustomerController
     public function getCustomerLedger($id)
     {
-        $ledger = CustomerLedger::where('customer_id', $id)->latest()->first();
+        $balance = app(\App\Services\BalanceService::class)->getCustomerBalance((int) $id);
 
         return response()->json([
-            'closing_balance' => $ledger->closing_balance,
+            'closing_balance' => (float) $balance,
         ]);
     }
 

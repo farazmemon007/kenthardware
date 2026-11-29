@@ -14920,6 +14920,8 @@
 
                 // Submit Button Spinner on ALL save buttons
 
+                if (window.__prodSubmitting) return;
+                window.__prodSubmitting = true;
                 const allSaveBtns = document.querySelectorAll('#topSaveProductBtn, #desktopSubmitBtn, #mobileSubmitBtn, button[type="submit"]');
 
                 allSaveBtns.forEach(btn => {
@@ -15052,6 +15054,7 @@
 
                 .finally(() => {
 
+                    window.__prodSubmitting = false;
                     allSaveBtns.forEach(btn => {
 
                         btn.innerHTML = btn.dataset.origHtml || '<i class="fas fa-save"></i> Save Product';

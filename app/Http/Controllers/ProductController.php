@@ -66,6 +66,26 @@ class ProductController extends Controller
         return response()->json($products);
     }
 
+    private function resolveMasterUnit($unitInput, ?string $fallbackName = null): ?Unit
+    {
+        if (!empty($unitInput)) {
+            if (is_numeric($unitInput)) {
+                return Unit::find((int) $unitInput);
+            }
+            $name = trim((string) $unitInput);
+            if ($name !== '') {
+                return Unit::whereRaw('LOWER(TRIM(name)) = ?', [strtolower($name)])->first()
+                    ?? Unit::create(['name' => $name]);
+            }
+        }
+        $fallbackName = trim((string) ($fallbackName ?? ''));
+        if ($fallbackName !== '') {
+            return Unit::whereRaw('LOWER(TRIM(name)) = ?', [strtolower($fallbackName)])->first()
+                ?? Unit::create(['name' => $fallbackName]);
+        }
+        return null;
+    }
+
     private function upsertStocks(int $productId, float $qtyDelta, int $branchId = 1, int $warehouseId = 1): void
     {
         // Fallback to first warehouse if the requested one doesn't exist
@@ -74,22 +94,18 @@ class ProductController extends Controller
             $warehouseId = $firstWh ? $firstWh->id : (\App\Models\Warehouse::create(['warehouse_name' => 'Main Warehouse', 'location' => 'Main'])->id);
         }
 
-        $stock = \App\Models\WarehouseStock::where('warehouse_id', $warehouseId)
-            ->where('product_id', $productId)
-            ->lockForUpdate()
-            ->first();
-
-        if ($stock) {
-            $stock->quantity += $qtyDelta;
-            $stock->save();
-        } else {
-            \App\Models\WarehouseStock::create([
-                'warehouse_id' => $warehouseId,
-                'product_id' => $productId,
-                'quantity' => $qtyDelta,
-                'price' => 0,
-            ]);
-        }
+        app(\App\Services\StockService::class)->adjustStock(
+            (int) $warehouseId,
+            (int) $productId,
+            (float) $qtyDelta,
+            null,
+            null,
+            null,
+            'ADJ',
+            (int) $productId,
+            'Stock Adjustment',
+            false
+        );
     }
 
     // ===== High Performance Select2 Search (Ajax) =====
@@ -110,7 +126,7 @@ class ProductController extends Controller
 
         $query = Product::query()
             ->select('id', 'item_name', 'item_code', 'item_number', 'barcode_path', 'size_mode', 'unit_id', 'height', 'width', 'pieces_per_box', 'purchase_price_per_box', 'purchase_price_per_m2', 'purchase_price_per_piece', 'pieces_per_m2', 'purchase_discount_percent', 'sale_discount_percent', 'color', 'sale_price_per_piece', 'wholesale_price', 'p_code', 'rot_p_code', 'uom_data', 'image', 'web_main_image', 'can_be_sold', 'can_be_purchased')
-            ->with(['unit'])
+            ->with(['unit', 'warehouseStocks'])
             ->withSum('warehouseStocks', 'total_pieces') /* Sum PIECES, not boxes */
             ->where('is_active', true); /* Only active products */
 
@@ -196,67 +212,11 @@ class ProductController extends Controller
             }
 
             if (count($variants) > 0) {
-                // Fetch all sales and returns for this product to distribute
-                $salesList = DB::table('sale_items')
-                    ->where('product_id', $p->id)
-                    ->select('total_pieces', 'color')
-                    ->get();
-
-                // Fetch confirmed web sales
-                $webSalesList = DB::table('ecommerce_order_items as eoi')
-                    ->join('ecommerce_orders as eo', 'eo.id', '=', 'eoi.ecommerce_order_id')
-                    ->where('eoi.product_id', $p->id)
-                    ->where('eo.is_stock_deducted', 1)
-                    ->select('eoi.quantity as total_pieces', 'eoi.color', 'eoi.size')
-                    ->get();
-
-                $salesListArray = $salesList->toArray();
-                foreach ($webSalesList as $wItem) {
-                    $salesListArray[] = (object) [
-                        'total_pieces' => $wItem->total_pieces,
-                        'color' => json_encode([
-                            'color' => $wItem->color ?: '-',
-                            'size' => $wItem->size ?: '-'
-                        ])
-                    ];
-                }
-                $salesList = collect($salesListArray);
-
-                $returnsList = DB::table('sale_return_items as sri')
-                    ->join('sale_returns as sr', 'sr.id', '=', 'sri.sale_return_id')
-                    ->where('sri.product_id', $p->id)
-                    ->select('sri.qty', 'sri.color', 'sr.sale_id')
-                    ->get();
-
-                $saleIds = $returnsList->pluck('sale_id')->unique()->toArray();
-                $saleItemsMap = [];
-                if (!empty($saleIds)) {
-                    $siList = DB::table('sale_items')
-                        ->whereIn('sale_id', $saleIds)
-                        ->where('product_id', $p->id)
-                        ->select('sale_id', 'color')
-                        ->get();
-                    foreach ($siList as $si) {
-                        $saleItemsMap[$si->sale_id][] = $si->color;
-                    }
-                }
-
-                // Fetch all approved/returned purchases
-                $purchasesList = DB::table('purchase_items as pi')
-                    ->join('purchases as pur', 'pur.id', '=', 'pi.purchase_id')
-                    ->where('pi.product_id', $p->id)
-                    ->whereIn('pur.status_purchase', ['approved', 'Returned', 'Partial'])
-                    ->select('pi.qty', 'pi.unit', 'pi.pieces_per_box', 'pi.boxes_qty', 'pi.loose_qty', 'pi.color')
-                    ->get();
-
-                // Fetch all purchase returns
-                $purchaseReturnsList = DB::table('purchase_return_items as pri')
-                    ->where('pri.product_id', $p->id)
-                    ->select('pri.qty', 'pri.color')
-                    ->get();
+                $stockService = app(\App\Services\StockService::class);
+                $hasSplitRows = $p->warehouseStocks->whereNotNull('variant_key')->isNotEmpty();
 
                 $expanded = [];
-                foreach ($variants as $v) {
+                foreach ($variants as $vIdx => $v) {
                     $vSize = (isset($v['size']) && $v['size'] !== '-') ? trim($v['size']) : '';
                     $vColor = (isset($v['color']) && $v['color'] !== '-') ? trim($v['color']) : '';
                     $vBaseName = trim($v['name'] ?? $p->item_name);
@@ -295,93 +255,31 @@ class ProductController extends Controller
                     }
                     if ($vPpb <= 0) $vPpb = 1;
 
-                    $vBalance = 0;
-
-                    if (isset($v['conv_factor']) && $p->size_mode === 'by_kg') {
-                        // Weight Unit: Calculate integer pieces based on total Kg divided by conversion factor
+                    $vKey = $stockService->buildVariantKey($v, $vIdx);
+                    $vWhRows = $p->warehouseStocks->where('variant_key', $vKey);
+                    if ($vWhRows->isNotEmpty()) {
+                        $vBalance = max(0, (float) $vWhRows->sum('total_pieces'));
+                    } elseif (!$hasSplitRows && isset($v['conv_factor']) && $p->size_mode === 'by_kg') {
                         $factor = (float) $v['conv_factor'];
                         $factor = $factor > 0 ? $factor : 1;
-                        if ($factor == 1) {
-                            $vBalance = max(0, $stockPieces);
-                        } else {
-                            $vBalance = (int) floor(max(0, $stockPieces) / $factor);
-                        }
+                        $vBalance = ($factor == 1)
+                            ? max(0, $stockPieces)
+                            : (int) floor(max(0, $stockPieces) / $factor);
                     } else {
-                        // Initial Stock in Pieces
                         $vRawStock = (string) ($v['stock'] ?? '0');
-                        if ($isCartonMode && $vPpb >= 1) {
-                            if (strpos($vRawStock, '.') !== false) {
-                                $parts = explode('.', $vRawStock);
-                                $boxes = (int) ($parts[0] ?? 0);
-                                $looseP = (int) ($parts[1] ?? 0);
-                                $initial = ($boxes * $vPpb) + $looseP;
-                            } else {
-                                $initial = (float) $vRawStock * $vPpb;
-                            }
+                        if ($isCartonMode && $vPpb >= 1 && strpos($vRawStock, '.') !== false) {
+                            $parts = explode('.', $vRawStock);
+                            $boxes = (int) ($parts[0] ?? 0);
+                            $looseP = (int) ($parts[1] ?? 0);
+                            $vBalance = max(0, ($boxes * $vPpb) + $looseP);
                         } else {
-                            $initial = (float) $vRawStock;
+                            $vConv = (float) ($v['conv_factor'] ?? ($isCartonMode ? $vPpb : 1));
+                            $vBalance = max(0, (float) $vRawStock * ($vConv > 0 ? $vConv : 1));
                         }
-
-                        // Calculate Purchased variant qty
-                        $purchased = 0;
-                        foreach ($purchasesList as $pItem) {
-                            if ($this->matchSaleItemToVariant($pItem, $v)) {
-                                $pUnit = strtolower(trim($pItem->unit ?? ''));
-                                $itemPPB = (float) ($pItem->pieces_per_box > 0 ? $pItem->pieces_per_box : $vPpb);
-                                if ($itemPPB <= 0) $itemPPB = 1;
-
-                                if (in_array($pUnit, ['carton', 'ctn', 'box'])) {
-                                    if (isset($pItem->boxes_qty) && ($pItem->boxes_qty > 0 || $pItem->loose_qty > 0)) {
-                                        $pPieces = (((int) $pItem->boxes_qty) * $itemPPB) + ((int) $pItem->loose_qty);
-                                    } else {
-                                        [$b, $l] = \App\Http\Controllers\PurchaseController::parseCartonQty($pItem->qty);
-                                        $pPieces = ($b * $itemPPB) + $l;
-                                    }
-                                } elseif (in_array($pUnit, ['gm', 'g'])) {
-                                    $pPieces = ((float) $pItem->qty) / 1000.0;
-                                } else {
-                                    $pPieces = (float) $pItem->qty;
-                                }
-
-                                $purchased += $pPieces;
-                            }
-                        }
-
-                        // Calculate Purchase Returned variant qty
-                        $pReturned = 0;
-                        foreach ($purchaseReturnsList as $prItem) {
-                            if ($this->matchSaleItemToVariant($prItem, $v)) {
-                                $pReturned += (float) $prItem->qty;
-                            }
-                        }
-                        
-                        // Calculate Sold variant qty
-                        $sold = 0;
-                        foreach ($salesList as $sItem) {
-                            if ($this->matchSaleItemToVariant($sItem, $v)) {
-                                $sold += (float) $sItem->total_pieces;
-                            }
-                        }
-
-                        // Calculate Returned variant qty
-                        $returnedQty = 0;
-                        foreach ($returnsList as $rItem) {
-                            $rColor = $rItem->color;
-                            if (empty($rColor)) {
-                                $saleColors = $saleItemsMap[$rItem->sale_id] ?? [];
-                                $rColor = !empty($saleColors) ? $saleColors[0] : '';
-                            }
-                            $rItemCopy = (object)[
-                                'qty' => $rItem->qty,
-                                'color' => $rColor
-                            ];
-                            if ($this->matchSaleItemToVariant($rItemCopy, $v)) {
-                                $returnedQty += (float) $rItem->qty;
-                            }
-                        }
-
-                        $vBalance = max(0, $initial + $purchased - $sold + $returnedQty - $pReturned);
                     }
+
+                    $v['variant_key'] = $vKey;
+                    $v['variant_index'] = $vIdx;
 
                     $vStockDisplay = $vBalance;
 
@@ -486,6 +384,8 @@ class ProductController extends Controller
                             !empty($v['sky_p_code']) ? $v['sky_p_code'] : (!empty($v['p_code']) ? $v['p_code'] : PCodeService::encode($v['sale_price'] ?? 0)),
                             !empty($v['rot_p_code']) ? $v['rot_p_code'] : PCodeService::encode($v['wholesale_price'] ?? 0)
                         ),
+                        'variant_key' => $vKey,
+                        'variant_index' => $vIdx,
                         'uom_units' => $p->getUomUnitsList(),
                         'uom_sell_unit' => $p->getUomSellUnit(),
                         'base_unit_name' => $unitName,
@@ -594,13 +494,15 @@ class ProductController extends Controller
         }
 
         $products = $query->when($term, function ($query) use ($term) {
-                $query->where('item_name', 'like', "%{$term}%")
-                    ->orWhere('item_code', 'like', "%{$term}%")
-                    ->orWhere('item_number', 'like', "%{$term}%")
-                    ->orWhere('color', 'like', "%{$term}%")
-                    ->orWhereHas('category_relation', fn ($q) => $q->where('name', 'like', "%{$term}%"))
-                    ->orWhereHas('sub_category_relation', fn ($q) => $q->where('name', 'like', "%{$term}%"))
-                    ->orWhereHas('brand', fn ($q) => $q->where('name', 'like', "%{$term}%"));
+                $query->where(function ($sub) use ($term) {
+                    $sub->where('item_name', 'like', "%{$term}%")
+                        ->orWhere('item_code', 'like', "%{$term}%")
+                        ->orWhere('item_number', 'like', "%{$term}%")
+                        ->orWhere('color', 'like', "%{$term}%")
+                        ->orWhereHas('category_relation', fn ($q) => $q->where('name', 'like', "%{$term}%"))
+                        ->orWhereHas('sub_category_relation', fn ($q) => $q->where('name', 'like', "%{$term}%"))
+                        ->orWhereHas('brand', fn ($q) => $q->where('name', 'like', "%{$term}%"));
+                });
             })
             ->limit(500) // limit for performance
             ->get();
@@ -1117,12 +1019,14 @@ class ProductController extends Controller
 
         } else {
             // Treat by_pieces, by_kg, by_meter, by_gm as piece-based mode
-            $pieceQuantity = (int) $request->piece_quantity;
+            $pieceQuantity = (float) $request->piece_quantity;
             $piecesPerBox = 1;
             $boxesQuantity = $pieceQuantity;
             $totalStockQty = $pieceQuantity;
 
-            $inputSalePc = (float) $request->sale_price_per_box;
+            $inputSalePc = $request->filled('sale_price_per_piece')
+                ? (float) $request->sale_price_per_piece
+                : (float) $request->sale_price_per_box;
             $inputPurchPc = (float) $request->purchase_price_per_piece;
 
             $salePricePerPiece = $inputSalePc;
@@ -1168,9 +1072,13 @@ class ProductController extends Controller
         }
 
         // Master Unit & Packaging Resolution
-        $masterUnitId = $request->unit_id ?? $request->unit;
-        $masterUnit = $masterUnitId ? Unit::find($masterUnitId) : null;
-        $masterUnitName = $masterUnit ? $masterUnit->name : 'Pcs';
+        $uomPayload = app(\App\Services\StockService::class)->normalizeUomData($request->uom_data);
+        $uomBaseName = is_array($uomPayload['base_unit'] ?? null)
+            ? ($uomPayload['base_unit']['name'] ?? null)
+            : ($uomPayload['base_unit_name'] ?? null);
+        $masterUnit = $this->resolveMasterUnit($request->unit_id ?? $request->unit, $uomBaseName);
+        $masterUnitId = $masterUnit ? $masterUnit->id : null;
+        $masterUnitName = $masterUnit ? $masterUnit->name : ($uomBaseName ?: 'Pcs');
 
         $packingType = $request->packing_type ?? 'standard';
         $packingName = null;
@@ -1338,17 +1246,23 @@ class ProductController extends Controller
                         $boxesQuantity = $piecesPerBox > 0 ? $totalStockQty / $piecesPerBox : $totalStockQty;
 
                         $baseVariant = collect($variants)->firstWhere('is_base_variant', 1) ?? $variants[0];
-                        if ($baseVariant && ($mode === 'by_cartons' || strtolower($baseVariant['unit'] ?? '') === 'carton')) {
-                            $salePricePerPiece = (float)($baseVariant['sale_price'] ?? 0);
-                            $purchasePricePerPiece = (float)($baseVariant['purch_price'] ?? 0);
-                            $purchasePricePerBox = round($purchasePricePerPiece * $piecesPerBox, 2);
-                            $salePricePerBox = round($salePricePerPiece * $piecesPerBox, 2);
+                        if ($baseVariant) {
+                            if ((float) ($baseVariant['sale_price'] ?? 0) > 0 && ($salePricePerPiece <= 0 || $mode === 'by_cartons' || strtolower($baseVariant['unit'] ?? '') === 'carton')) {
+                                $salePricePerPiece = (float) ($baseVariant['sale_price'] ?? 0);
+                            }
+                            if ((float) ($baseVariant['purch_price'] ?? 0) > 0 && ($purchasePricePerPiece <= 0 || $mode === 'by_cartons' || strtolower($baseVariant['unit'] ?? '') === 'carton')) {
+                                $purchasePricePerPiece = (float) ($baseVariant['purch_price'] ?? 0);
+                            }
+                            if ($mode === 'by_cartons' || strtolower($baseVariant['unit'] ?? '') === 'carton') {
+                                $purchasePricePerBox = round($purchasePricePerPiece * $piecesPerBox, 2);
+                                $salePricePerBox = round($salePricePerPiece * $piecesPerBox, 2);
+                            }
                         }
                     }
                 }
 
                 $skyPrice = $salePricePerPiece > 0 ? $salePricePerPiece : (float)($request->retail_price ?? ($request->sale_price_per_piece ?? 0));
-                $rotPrice = (float)($request->wholesale_price ?? 0);
+                $rotPrice = (float)($request->wholesale_price ?: (!empty($variants) ? ($baseVariant['wholesale_price'] ?? 0) : 0));
                 $productSkyPCode = PCodeService::encode($skyPrice);
                 $productRotPCode = PCodeService::encode($rotPrice);
 
@@ -1383,7 +1297,7 @@ class ProductController extends Controller
                 'image' => $imagePath,
                 'color' => count($variants) > 0 ? json_encode($variants) : ($request->color ? json_encode($request->color) : null),
                 'attributes_data' => $cleanAttributesData,
-                'uom_data' => $request->filled('uom_data') ? (is_array($request->uom_data) ? json_encode($request->uom_data) : $request->uom_data) : null,
+                'uom_data' => app(\App\Services\StockService::class)->normalizeUomData($request->uom_data),
                 'purchase_discount_percent' => $request->purchase_discount_percent ?? 0,
                 'sale_discount_percent' => $request->sale_discount_percent ?? 0,
                 'alert_quantity' => $request->alert_quantity,
@@ -1411,7 +1325,7 @@ class ProductController extends Controller
 
                 'sale_price_per_box' => $salePricePerBox,
                 'sale_price_per_piece' => $salePricePerPiece,
-                'wholesale_price' => $request->wholesale_price ?? 0,
+                'wholesale_price' => $rotPrice,
                 'weight_per_piece' => $request->weight_per_piece ?? 0,
                 'purchase_price_per_piece' => $purchasePricePerPiece,
                 'purchase_price_per_box' => $purchasePricePerBox,
@@ -1433,10 +1347,7 @@ class ProductController extends Controller
                 $this->syncAttributesPayloadToMaster($request->attributes_data);
             }
 
-            if ($request->filled('attributes_data')) {
-                $this->syncAttributesPayloadToMaster($request->attributes_data);
-            }
-
+            $stockService = app(\App\Services\StockService::class);
             $targetWh = null;
             if ($request->filled('warehouse_id')) {
                 $targetWh = \App\Models\Warehouse::find($request->warehouse_id);
@@ -1448,25 +1359,75 @@ class ProductController extends Controller
                 ]);
             }
 
-            // Create Warehouse Stock
-            WarehouseStock::create([
-                'warehouse_id' => $targetWh->id,
-                'product_id' => $product->id,
-                'quantity' => $boxesQuantity ?? 0,
-                'total_pieces' => $totalStockQty,
-                'remarks' => $request->filled('remarks') ? $request->remarks : 'Initial Stock',
-            ]);
+            if (count($variants) > 0) {
+                $createdAnyVariantStock = false;
+                foreach ($variants as $vIdx => $v) {
+                    $vCf = (float) ($v['conv_factor'] ?? ($mode === 'by_cartons' ? $piecesPerBox : 1));
+                    if ($vCf <= 0) $vCf = 1.0;
 
-            // Log Stock Movement (Initial)
-            if ($totalStockQty > 0) {
-                StockMovement::create([
-                    'product_id' => $product->id,
-                    'type' => 'adjustment',
-                    'qty' => $totalStockQty,
-                    'ref_type' => 'INIT',
-                    'note' => 'Initial Stock',
+                    $vRaw = (string) ($v['stock'] ?? '0');
+                    $vPieces = 0.0;
+                    if (!in_array($mode, ['by_kg', 'by_gm', 'by_ton']) || (int) ($v['is_base_variant'] ?? 0) === 1 || $vCf == 1.0) {
+                        if ($mode === 'by_cartons' && $vCf > 1 && strpos($vRaw, '.') !== false) {
+                            [$b, $l] = array_pad(explode('.', $vRaw, 2), 2, 0);
+                            $vPieces = ((int) $b * $vCf) + (int) $l;
+                        } else {
+                            $vPieces = (float) $vRaw * ($mode === 'by_cartons' ? $vCf : 1.0);
+                        }
+                    }
+
+                    $vLoc = trim((string) ($v['location'] ?? ($request->remarks ?? '')));
+                    if ($vPieces > 0 || $vLoc !== '') {
+                        $stockService->setStock(
+                            (int) $targetWh->id,
+                            (int) $product->id,
+                            (float) $vPieces,
+                            null,
+                            (int) $vIdx,
+                            $vLoc ?: null,
+                            'INIT',
+                            (int) $product->id,
+                            'Initial Stock',
+                            'adjustment'
+                        );
+                        $createdAnyVariantStock = true;
+                    }
+                }
+
+                if (!$createdAnyVariantStock) {
+                    WarehouseStock::create([
+                        'warehouse_id'        => $targetWh->id,
+                        'product_id'          => $product->id,
+                        'quantity'            => $boxesQuantity ?? 0,
+                        'total_pieces'        => $totalStockQty,
+                        'storage_location_id' => $stockService->resolveStorageLocationId($request->remarks, $targetWh->id),
+                        'remarks'             => $request->filled('remarks') ? $request->remarks : 'Initial Stock',
+                    ]);
+                }
+            } else {
+                // Non-variant Warehouse Stock
+                WarehouseStock::create([
+                    'warehouse_id'        => $targetWh->id,
+                    'product_id'          => $product->id,
+                    'quantity'            => $boxesQuantity ?? 0,
+                    'total_pieces'        => $totalStockQty,
+                    'storage_location_id' => $stockService->resolveStorageLocationId($request->remarks, $targetWh->id),
+                    'remarks'             => $request->filled('remarks') ? $request->remarks : 'Initial Stock',
                 ]);
+
+                // Log Stock Movement (Initial)
+                if ($totalStockQty > 0) {
+                    StockMovement::create([
+                        'product_id' => $product->id,
+                        'type'       => 'adjustment',
+                        'qty'        => $totalStockQty,
+                        'ref_type'   => 'INIT',
+                        'note'       => 'Initial Stock',
+                    ]);
+                }
             }
+
+            $stockService->syncProductTotals($product);
 
             // Upload Website Gallery Images
             if ($request->hasFile('web_images')) {
@@ -1585,7 +1546,6 @@ class ProductController extends Controller
 
             // Calculate pieces per m²
             $piecesPerM2 = $m2PerPiece > 0 ? (1 / $m2PerPiece) : 0;
-            $piecesPerM2 = $m2PerPiece > 0 ? (1 / $m2PerPiece) : 0;
 
             // Logic validation
             if ($totalM2 <= 0) {
@@ -1599,15 +1559,15 @@ class ProductController extends Controller
             $totalPrice = $totalM2 * $pricePerM2;
             $totalPurchasePrice = $totalM2 * $purchasePricePerM2;
 
-            // Set total stock qty for by_size
-            $totalStockQty = $boxesQuantity;
+            // Set total stock qty for by_size (stored in pieces)
+            $totalStockQty = $boxesQuantity * $piecesPerBox;
 
             $salePricePerPiece = $salePricePerBox; // as salePricePerBox is piece price input
             $salePricePerBox = $salePricePerPiece * $piecesPerBox;
             $purchasePricePerPiece = $purchasePricePerPiece;
             $purchasePricePerBox = $purchasePricePerPiece * $piecesPerBox;
 
-            $totalPrice = $totalStockQty * $salePricePerBox;
+            $totalPrice = $totalStockQty * $salePricePerPiece;
             $totalPurchasePrice = $totalStockQty * $purchasePricePerPiece;
 
         } elseif ($mode === 'by_cartons') {
@@ -1642,11 +1602,13 @@ class ProductController extends Controller
 
         } else {
             // Treat by_pieces, by_kg, by_meter, by_gm, by_feet, by_ton as piece-based mode
-            $pieceQuantity = (int) $request->piece_quantity;
+            $pieceQuantity = (float) $request->piece_quantity;
             $piecesPerBox = 1;
 
             // Pricing
-            $salePricePerBox = (float) $request->sale_price_per_box;
+            $salePricePerBox = $request->filled('sale_price_per_piece')
+                ? (float) $request->sale_price_per_piece
+                : (float) $request->sale_price_per_box;
             $purchasePricePerPiece = (float) $request->purchase_price_per_piece;
 
             $totalStockQty = $pieceQuantity;
@@ -1713,9 +1675,13 @@ class ProductController extends Controller
         }
 
         // Master Unit & Packaging Resolution
-        $masterUnitId = $request->unit_id ?? $request->unit ?? Product::where('id', $id)->value('unit_id');
-        $masterUnit = $masterUnitId ? Unit::find($masterUnitId) : null;
-        $masterUnitName = $masterUnit ? $masterUnit->name : 'Pcs';
+        $uomPayload = app(\App\Services\StockService::class)->normalizeUomData($request->uom_data);
+        $uomBaseName = is_array($uomPayload['base_unit'] ?? null)
+            ? ($uomPayload['base_unit']['name'] ?? null)
+            : ($uomPayload['base_unit_name'] ?? null);
+        $masterUnit = $this->resolveMasterUnit($request->unit_id ?? $request->unit ?? Product::where('id', $id)->value('unit_id'), $uomBaseName);
+        $masterUnitId = $masterUnit ? $masterUnit->id : null;
+        $masterUnitName = $masterUnit ? $masterUnit->name : ($uomBaseName ?: 'Pcs');
 
         $packingType = $request->packing_type ?? (Product::where('id', $id)->value('packing_type') ?? 'standard');
         $packingName = null;
@@ -1884,11 +1850,17 @@ class ProductController extends Controller
                         $boxesQuantity = $piecesPerBox > 0 ? $totalStockQty / $piecesPerBox : $totalStockQty;
 
                         $baseVariant = collect($variants)->firstWhere('is_base_variant', 1) ?? $variants[0];
-                        if ($baseVariant && ($mode === 'by_cartons' || strtolower($baseVariant['unit'] ?? '') === 'carton')) {
-                            $salePricePerPiece = (float)($baseVariant['sale_price'] ?? 0);
-                            $purchasePricePerPiece = (float)($baseVariant['purch_price'] ?? 0);
-                            $purchasePricePerBox = round($purchasePricePerPiece * $piecesPerBox, 2);
-                            $salePricePerBox = round($salePricePerPiece * $piecesPerBox, 2);
+                        if ($baseVariant) {
+                            if ((float) ($baseVariant['sale_price'] ?? 0) > 0 && ($salePricePerPiece <= 0 || $mode === 'by_cartons' || strtolower($baseVariant['unit'] ?? '') === 'carton')) {
+                                $salePricePerPiece = (float) ($baseVariant['sale_price'] ?? 0);
+                            }
+                            if ((float) ($baseVariant['purch_price'] ?? 0) > 0 && ($purchasePricePerPiece <= 0 || $mode === 'by_cartons' || strtolower($baseVariant['unit'] ?? '') === 'carton')) {
+                                $purchasePricePerPiece = (float) ($baseVariant['purch_price'] ?? 0);
+                            }
+                            if ($mode === 'by_cartons' || strtolower($baseVariant['unit'] ?? '') === 'carton') {
+                                $purchasePricePerBox = round($purchasePricePerPiece * $piecesPerBox, 2);
+                                $salePricePerBox = round($salePricePerPiece * $piecesPerBox, 2);
+                            }
                         }
                     }
                 }
@@ -1905,7 +1877,7 @@ class ProductController extends Controller
                 }
 
                 $skyPrice = $salePricePerPiece > 0 ? $salePricePerPiece : (float)($request->retail_price ?? ($request->sale_price_per_piece ?? 0));
-                $rotPrice = (float)($request->wholesale_price ?? 0);
+                $rotPrice = (float)($request->wholesale_price ?: (!empty($variants) ? ($baseVariant['wholesale_price'] ?? 0) : (Product::where('id', $id)->value('wholesale_price') ?? 0)));
                 $productSkyPCode = PCodeService::encode($skyPrice);
                 $productRotPCode = PCodeService::encode($rotPrice);
 
@@ -1918,6 +1890,11 @@ class ProductController extends Controller
                     }
                     $cleanAttributesData = (is_array($rawAttr) && !empty($rawAttr)) ? json_encode($rawAttr) : null;
                 }
+
+                $stockServiceForUom = app(\App\Services\StockService::class);
+                $normalizedUomUpdate = $request->filled('uom_data')
+                    ? $stockServiceForUom->normalizeUomData($request->uom_data)
+                    : $stockServiceForUom->normalizeUomData(Product::where('id', $id)->value('uom_data'));
 
                 Product::where('id', $id)->update([
                     'creater_id' => $userId,
@@ -1940,7 +1917,7 @@ class ProductController extends Controller
                 'image' => $imagePath,
                 'color' => $final_color,
                 'attributes_data' => $cleanAttributesData,
-                'uom_data' => $request->filled('uom_data') ? (is_array($request->uom_data) ? json_encode($request->uom_data) : $request->uom_data) : Product::where('id', $id)->value('uom_data'),
+                'uom_data' => is_array($normalizedUomUpdate) ? json_encode($normalizedUomUpdate) : null,
                 'purchase_discount_percent' => $request->purchase_discount_percent ?? 0,
                 'sale_discount_percent' => $request->sale_discount_percent ?? 0,
                 'alert_quantity' => $request->alert_quantity,
@@ -1965,7 +1942,7 @@ class ProductController extends Controller
 
                 'sale_price_per_box' => $salePricePerBox,
                 'sale_price_per_piece' => $salePricePerPiece,
-                'wholesale_price' => $request->wholesale_price ?? 0,
+                'wholesale_price' => $rotPrice,
                 'weight_per_piece' => $request->weight_per_piece ?? 0,
                 'purchase_price_per_piece' => $purchasePricePerPiece,
                 'purchase_price_per_box' => $purchasePricePerBox,
@@ -2023,68 +2000,86 @@ class ProductController extends Controller
                 }
             }
 
-            // ✅ Update WarehouseStock based on initial stock changes (or new pieces_per_box)
+            $stockService = app(\App\Services\StockService::class);
+            $updatedProduct = Product::find($id);
+            $targetWh = \App\Models\Warehouse::first() ?? \App\Models\Warehouse::create([
+                'warehouse_name' => 'Main Warehouse',
+                'location' => 'Main',
+            ]);
             $warehouseStock = \App\Models\WarehouseStock::where('product_id', $id)->first();
-            
-            $ppb = $piecesPerBox > 0 ? $piecesPerBox : 1;
+            $whId = $warehouseStock ? (int) $warehouseStock->warehouse_id : (int) $targetWh->id;
 
-            if ($warehouseStock) {
-                $currentTotalPieces = (float) $warehouseStock->total_pieces;
-                $newTotalPieces = (float) $totalStockQty;
-                
-                $qtyDelta = $newTotalPieces - $currentTotalPieces;
-                
-                if (abs($qtyDelta) > 0.0001) {
-                    $warehouseStock->total_pieces = $newTotalPieces;
-                    $warehouseStock->quantity = round($newTotalPieces / $ppb, 2);
-                    $warehouseStock->save();
-                    
-                    StockMovement::create([
-                        'product_id' => $id,
-                        'type'       => 'adjustment',
-                        'qty'        => $qtyDelta,
-                        'ref_type'   => 'EDIT_INIT',
-                        'note'       => 'Initial stock changed via product edit',
-                    ]);
-                } else {
-                    // Keep the actual pieces we have, just update the box display approximation
-                    $warehouseStock->quantity = round($warehouseStock->total_pieces / $ppb, 2);
-                    $warehouseStock->save();
+            if (count($variants) > 0) {
+                foreach ($variants as $vIdx => $v) {
+                    $vCf = (float) ($v['conv_factor'] ?? ($mode === 'by_cartons' ? $piecesPerBox : 1));
+                    if ($vCf <= 0) $vCf = 1.0;
+
+                    $vRaw = (string) ($v['stock'] ?? '0');
+                    $vPieces = 0.0;
+                    if (!in_array($mode, ['by_kg', 'by_gm', 'by_ton']) || (int) ($v['is_base_variant'] ?? 0) === 1 || $vCf == 1.0) {
+                        if ($mode === 'by_cartons' && $vCf > 1 && strpos($vRaw, '.') !== false) {
+                            [$b, $l] = array_pad(explode('.', $vRaw, 2), 2, 0);
+                            $vPieces = ((int) $b * $vCf) + (int) $l;
+                        } else {
+                            $vPieces = (float) $vRaw * ($mode === 'by_cartons' ? $vCf : 1.0);
+                        }
+                    }
+
+                    $vKey = $stockService->buildVariantKey($v, $vIdx);
+                    $existingVRow = \App\Models\WarehouseStock::where('warehouse_id', $whId)
+                        ->where('product_id', $id)
+                        ->where('variant_key', $vKey)
+                        ->first();
+                    $vLoc = trim((string) ($v['location'] ?? ''));
+
+                    if ($existingVRow || $vPieces > 0 || $vLoc !== '') {
+                        $stockService->setStock(
+                            $whId,
+                            (int) $id,
+                            (float) $vPieces,
+                            null,
+                            (int) $vIdx,
+                            $vLoc ?: null,
+                            'EDIT_INIT',
+                            (int) $id,
+                            'Initial stock changed via product edit',
+                            'adjustment'
+                        );
+                    }
                 }
-            } else if ($totalStockQty > 0) {
-                $targetWh = \App\Models\Warehouse::first() ?? \App\Models\Warehouse::create([
-                    'warehouse_name' => 'Main Warehouse',
-                    'location' => 'Main',
-                ]);
-                WarehouseStock::create([
-                    'warehouse_id' => $targetWh->id,
-                    'product_id' => $id,
-                    'quantity' => round($totalStockQty / $ppb, 2),
-                    'total_pieces' => $totalStockQty,
-                    'remarks' => 'Initial Stock',
-                ]);
-                StockMovement::create([
-                    'product_id' => $id,
-                    'type' => 'adjustment',
-                    'qty' => $totalStockQty,
-                    'ref_type' => 'INIT',
-                    'note' => 'Initial Stock',
-                ]);
+            } else {
+                $stockService->setStock(
+                    $whId,
+                    (int) $id,
+                    (float) $totalStockQty,
+                    null,
+                    null,
+                    $request->filled('remarks') ? $request->remarks : null,
+                    'EDIT_INIT',
+                    (int) $id,
+                    'Initial stock changed via product edit',
+                    'adjustment'
+                );
             }
 
             // Manual stock adjustment (extra on top)
             if ($request->filled('stock_adjust') && (float) $request->stock_adjust != 0) {
                 $adjQty = (float) $request->stock_adjust;
-
-                StockMovement::create([
-                    'product_id' => $id,
-                    'type'       => 'adjustment',
-                    'qty'        => $adjQty,
-                    'ref_type'   => 'ADJ',
-                    'note'       => 'Manual stock adjustment',
-                ]);
-
-                $this->upsertStocks($id, $adjQty, 1, 1);
+                $stockService->adjustStock(
+                    $whId,
+                    (int) $id,
+                    $adjQty,
+                    null,
+                    null,
+                    null,
+                    'ADJ',
+                    (int) $id,
+                    'Manual stock adjustment',
+                    true,
+                    'adjustment'
+                );
+            } elseif ($updatedProduct) {
+                $stockService->syncProductTotals($updatedProduct);
             }
         });
 

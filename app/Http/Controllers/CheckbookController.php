@@ -13,8 +13,7 @@ class CheckbookController extends Controller
     public function index(Request $request)
     {
         // 1. Get all Cash and Bank Accounts
-        $cashAndBankHeads = AccountHead::whereIn('name', ['Cash', 'Bank'])->pluck('id');
-        $validAccountIds = Account::whereIn('head_id', $cashAndBankHeads)->where('status', 1)->pluck('id');
+        $validAccountIds = \App\Services\BalanceService::getCashAndBankAccounts()->pluck('id');
 
         // Day/Shift Closing Calculations
         $activeShift = \App\Models\DayClosing::where('status', 'open')->first();
@@ -79,8 +78,7 @@ class CheckbookController extends Controller
         }
 
         // 1. Get all Cash and Bank Accounts
-        $cashAndBankHeads = AccountHead::whereIn('name', ['Cash', 'Bank'])->pluck('id');
-        $validAccountIds = Account::whereIn('head_id', $cashAndBankHeads)->where('status', 1)->pluck('id');
+        $validAccountIds = \App\Services\BalanceService::getCashAndBankAccounts()->pluck('id');
         $accounts = Account::whereIn('id', $validAccountIds)->get();
 
         // 2. Fetch all Day Closings (shifts) to populate filter dropdown
@@ -277,8 +275,7 @@ class CheckbookController extends Controller
         }
 
         // Get Cash/Bank accounts
-        $cashAndBankHeads = AccountHead::whereIn('name', ['Cash', 'Bank'])->pluck('id');
-        $validAccountIds = Account::whereIn('head_id', $cashAndBankHeads)->where('status', 1)->pluck('id');
+        $validAccountIds = \App\Services\BalanceService::getCashAndBankAccounts()->pluck('id');
 
         $inflow = JournalEntry::whereIn('account_id', $validAccountIds)
             ->where('created_at', '>=', $activeShift->opened_at)

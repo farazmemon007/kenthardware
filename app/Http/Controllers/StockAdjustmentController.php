@@ -147,8 +147,7 @@ class StockAdjustmentController extends Controller
 
         $stockPieces = 0;
         if ($warehouseId) {
-            $whStock = WarehouseStock::where('warehouse_id', $warehouseId)->where('product_id', $productId)->first();
-            $stockPieces = (float) ($whStock->total_pieces ?? 0);
+            $stockPieces = (float) WarehouseStock::where('warehouse_id', $warehouseId)->where('product_id', $productId)->sum('total_pieces');
         } else {
             $stockPieces = (float) WarehouseStock::where('product_id', $productId)->sum('total_pieces');
         }
@@ -324,80 +323,41 @@ class StockAdjustmentController extends Controller
      */
     private function processSingleAdjustment(array $data)
     {
-        $product = Product::where('id', $data['product_id'])->lockForUpdate()->first();
+        $stockService = app(\App\Services\StockService::class);
+        $product = Product::where('id', $data['product_id'])->lockForUpdate()->firstOrFail();
 
-        $warehouseStock = WarehouseStock::firstOrCreate(
-            [
-                'warehouse_id' => $data['warehouse_id'],
-                'product_id'   => $data['product_id'],
-            ],
-            [
-                'quantity'     => 0,
-                'total_pieces' => 0,
-            ]
+        $variantKey  = $data['variant_key'] ?? null;
+        $variantName = $data['variant_name'] ?? null;
+
+        $warehouseStock = $stockService->resolveOrCreateStockRow(
+            (int) $data['warehouse_id'],
+            $product,
+            $variantKey ?: $variantName
         );
-
-        $variantKey  = $data['variant_key'];
-        $variantName = $data['variant_name'];
 
         $oldStock = (float) $warehouseStock->total_pieces;
         $inputQty = (float) $data['qty'];
-        $deltaQty = 0;
 
         if ($data['type'] === 'add') {
-            $deltaQty = $inputQty;
-            $newStock = $oldStock + $deltaQty;
+            $newStock = $oldStock + $inputQty;
         } elseif ($data['type'] === 'subtract') {
-            $deltaQty = -1 * min($oldStock, $inputQty);
-            $newStock = max(0, $oldStock + $deltaQty);
+            $newStock = max(0, $oldStock - $inputQty);
         } else { // 'set'
-            $deltaQty = $inputQty - $oldStock;
             $newStock = max(0, $inputQty);
         }
 
-        // Adjust variant stock in product JSON if variant selected
-        if ($variantKey && $product->color) {
-            try {
-                $parsed = is_string($product->color) ? json_decode($product->color, true) : $product->color;
-                if (is_array($parsed)) {
-                    foreach ($parsed as &$v) {
-                        $vKey = ($v['name'] ?? $product->item_name) . '|' . ($v['size'] ?? '-') . '|' . ($v['color'] ?? '-');
-                        if ($vKey === $variantKey || ($variantName && ($v['name'] ?? '') === $variantName)) {
-                            $vOld = (float)($v['stock'] ?? 0);
-                            $v['stock'] = max(0, $vOld + $deltaQty);
-                            break;
-                        }
-                    }
-                    unset($v);
-                    $product->color = json_encode($parsed);
-                    $product->save();
-                }
-            } catch (\Exception $e) {}
-        }
-
-        // Update WarehouseStock
-        $warehouseStock->total_pieces = max(0, $oldStock + $deltaQty);
-        $ppb = $product->pieces_per_box > 0 ? $product->pieces_per_box : 1;
-        if ($ppb > 1 && in_array($product->size_mode, ['by_cartons', 'by_size'])) {
-            $warehouseStock->boxes_quantity = floor($warehouseStock->total_pieces / $ppb);
-            $warehouseStock->quantity       = $warehouseStock->boxes_quantity;
-        } else {
-            $warehouseStock->quantity       = $warehouseStock->total_pieces;
-        }
-        $warehouseStock->remarks = 'Adjusted via Stock Adjustment module';
-        $warehouseStock->save();
-
-        // Log Stock Movement
-        DB::table('stock_movements')->insert([
-            'product_id'   => $product->id,
-            'type'         => 'adjustment',
-            'qty'          => $deltaQty,
-            'ref_type'     => 'STOCK_ADJUSTMENT',
-            'ref_id'       => null,
-            'note'         => "Warehouse #{$data['warehouse_id']} | " . ($variantName ? "Variant: {$variantName} | " : '') . "Reason: " . $data['reason'],
-            'created_at'   => now(),
-            'updated_at'   => now(),
-        ]);
+        $stockService->setStock(
+            (int) $data['warehouse_id'],
+            (int) $product->id,
+            $newStock,
+            $variantKey ?: $variantName,
+            null,
+            null,
+            'STOCK_ADJUSTMENT',
+            null,
+            "Warehouse #{$data['warehouse_id']} | " . ($variantName ? "Variant: {$variantName} | " : '') . "Reason: " . $data['reason'],
+            'adjustment'
+        );
 
         // Create StockAdjustment audit record
         StockAdjustment::create([

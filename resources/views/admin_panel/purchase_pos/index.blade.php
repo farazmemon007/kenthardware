@@ -695,6 +695,7 @@
                                  data-stock="{{ $product['stock'] }}"
                                  data-pieces-per-box="{{ $product['pieces_per_box'] }}"
                                  data-size-mode="{{ $product['size_mode'] }}"
+                                 data-uom-units="{{ json_encode($product['uom_units'] ?? []) }}"
                                  data-has-variants="{{ $hasVariants ? '1' : '0' }}"
                                  data-variants="{{ json_encode($product['variants']) }}">
                                  
@@ -1395,11 +1396,13 @@
                 let stockPieces = parseFloat($(this).data('stock-pieces'));
                 let sizeMode = $(this).data('size-mode');
                 let piecesPerBox = parseFloat($(this).data('pieces-per-box')) || 1;
+                let uomUnits = $(this).data('uom-units') || [];
+                if (typeof uomUnits === 'string') { try { uomUnits = JSON.parse(uomUnits); } catch(e) { uomUnits = []; } }
                 
                 let activePriceMode = $('input[name="pos_price_mode"]:checked').val() || 'retail';
                 let price = (activePriceMode === 'wholesale' && wholesalePrice > 0) ? wholesalePrice : retailPrice;
                 
-                addToCart(id, name, price, stockPieces, 1, sizeMode, piecesPerBox, '', retailPrice, wholesalePrice, weightPerPiece);
+                addToCart(id, name, price, stockPieces, 1, sizeMode, piecesPerBox, '', retailPrice, wholesalePrice, weightPerPiece, uomUnits);
             }
         });
 
@@ -1646,16 +1649,20 @@
         });
 
         // Core addToCart Helper
-        function addToCart(id, name, price, stockPieces, qty, sizeMode, piecesPerBox, variantData, retailPrice = 0, wholesalePrice = 0, weightPerPiece = 0) {
+        function addToCart(id, name, price, stockPieces, qty, sizeMode, piecesPerBox, variantData, retailPrice = 0, wholesalePrice = 0, weightPerPiece = 0, uomUnits = []) {
             let cartItem = cart.find(item => item.id === id);
             if (cartItem) {
                 cartItem.qty += qty;
             } else {
+                let defUom = (Array.isArray(uomUnits) && uomUnits.length > 0) ? uomUnits[0] : null;
+                let defRatio = defUom ? (parseFloat(defUom.ratio) || 1) : 1;
+                let defCost = (defUom && parseFloat(defUom.cost) > 0) ? parseFloat(defUom.cost) : price;
                 cart.push({
                     id: id,
                     product_id: id.toString().split('|')[0],
                     name: name,
-                    price: price,
+                    price: defCost,
+                    baseCost: retailPrice || price,
                     retailPrice: retailPrice || price,
                     wholesalePrice: wholesalePrice,
                     weightPerPiece: weightPerPiece,
@@ -1663,7 +1670,10 @@
                     stock: stockPieces,
                     sizeMode: sizeMode,
                     piecesPerBox: piecesPerBox,
-                    variantData: variantData
+                    variantData: variantData,
+                    uomUnits: Array.isArray(uomUnits) ? uomUnits : [],
+                    uomName: defUom ? defUom.name : '',
+                    uomRatio: defRatio
                 });
             }
             renderCart();
@@ -1713,6 +1723,11 @@
                                 <input type="number" class="qty-input cart-qty-val" value="${item.qty}" min="0.01" step="any">
                                 <button type="button" class="qty-btn btn-qty-plus">+</button>
                             </div>
+                            ${(!isRet && Array.isArray(item.uomUnits) && item.uomUnits.length > 1) ? `
+                                <select class="form-select form-select-sm cart-uom-select" style="width: 82px; font-size: 11px; padding: 2px 4px; height: 26px;">
+                                    ${item.uomUnits.map(u => `<option value="${u.name}" data-ratio="${u.ratio}" data-cost="${u.cost || 0}" ${(item.uomName === u.name) ? 'selected' : ''}>${u.name}</option>`).join('')}
+                                </select>
+                            ` : ''}
                             <div class="d-flex flex-column align-items-end gap-1">
                                 <div class="d-flex align-items-center">
                                     <span class="me-1" style="font-size: 13.5px; font-weight: 800; color: #111827;">Rs</span>
@@ -1739,6 +1754,8 @@
                             <input type="hidden" name="product_id[]" value="${item.product_id}">
                             <input type="hidden" name="qty[]" value="${item.qty}">
                             <input type="hidden" name="total_pieces[]" value="${totalPieces}">
+                            <input type="hidden" name="uom_name[]" value="${item.uomName || ''}">
+                            <input type="hidden" name="uom_ratio[]" value="${item.uomRatio || 1}">
                             <input type="hidden" name="color[]" value="${item.variantData}">
                             <input type="hidden" name="is_manual[]" value="${item.is_manual ? 1 : 0}">
                             <input type="hidden" name="manual_vendor_id[]" value="${item.vendor_id || ''}">
@@ -1756,6 +1773,25 @@
             $('#btnPOSSubmit').prop('disabled', false);
             updateBillSummary();
         }
+
+        // Multi-UOM selector change in Purchase POS cart
+        $(document).on('change', '.cart-uom-select', function() {
+            let idx = $(this).closest('.cart-item').data('index');
+            let item = cart[idx];
+            if (!item) return;
+            let $opt = $(this).find('option:selected');
+            let newName = $(this).val();
+            let newRatio = parseFloat($opt.data('ratio')) || 1;
+            let newCost = parseFloat($opt.data('cost')) || 0;
+            item.uomName = newName;
+            item.uomRatio = newRatio;
+            if (newCost > 0) {
+                item.price = newCost;
+            } else if (item.baseCost > 0) {
+                item.price = parseFloat((item.baseCost * newRatio).toFixed(2));
+            }
+            renderCart();
+        });
 
         // POS Price Mode change handler
         $(document).on('change', 'input[name="pos_price_mode"]', function() {

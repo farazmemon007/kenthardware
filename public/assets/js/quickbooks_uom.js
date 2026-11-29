@@ -193,8 +193,8 @@
             if (!$gen.length || !Array.isArray(units)) return;
             units.forEach(u => {
                 const name = typeof u === 'string' ? u.trim() : (u && u.name ? u.name.trim() : '');
-                const id = typeof u === 'object' && u ? (u.id || name) : name;
-                if (!name) return;
+                const id = typeof u === 'object' && u && u.id ? u.id : null;
+                if (!name || !id) return;
                 const exists = $gen.find('option').filter(function() {
                     return $(this).text().trim().toLowerCase() === name.toLowerCase();
                 }).length > 0;
@@ -861,6 +861,21 @@
 
             if (hasError) return;
 
+            // Validate Order Unit & Sell Unit have defined conversion ratios if different from Base Unit
+            const definedNamesLower = [self.baseUnitName.toLowerCase()];
+            unitsList.forEach(u => definedNamesLower.push(u.name.toLowerCase()));
+
+            if (orderUnit && !definedNamesLower.includes(orderUnit.toLowerCase())) {
+                const msg = `You selected "${orderUnit}" as Default Order/Purchase Unit, which differs from Base Unit "${self.baseUnitName}". Please add "${orderUnit}" under Related Units with its conversion ratio (e.g., 1 ${orderUnit} = X ${self.baseUnitName}).`;
+                if (typeof Swal !== 'undefined') { Swal.fire('Conversion Ratio Missing', msg, 'warning'); } else { alert(msg); }
+                return;
+            }
+            if (sellUnit && !definedNamesLower.includes(sellUnit.toLowerCase())) {
+                const msg = `You selected "${sellUnit}" as Default Sell Unit, which differs from Base Unit "${self.baseUnitName}". Please add "${sellUnit}" under Related Units with its conversion ratio (e.g., 1 ${sellUnit} = X ${self.baseUnitName}).`;
+                if (typeof Swal !== 'undefined') { Swal.fire('Conversion Ratio Missing', msg, 'warning'); } else { alert(msg); }
+                return;
+            }
+
             const uomPayload = {
                 base_unit_name: self.baseUnitName,
                 order_unit: orderUnit,
@@ -872,19 +887,23 @@
             self.currentUomData = uomPayload;
             $('#product_uom_data').val(JSON.stringify(uomPayload)).trigger('change');
 
-            // Synchronize with main form #general_unit_id
+            // Synchronize with main form #general_unit_id using NUMERIC unit ID (never store string unit name into unit_id)
             const $gen = $('#general_unit_id');
             if ($gen.length) {
                 let matched = false;
                 $gen.find('option').each(function() {
-                    if ($(this).text().trim().toLowerCase() === self.baseUnitName.toLowerCase()) {
+                    if ($(this).text().trim().toLowerCase() === self.baseUnitName.toLowerCase() && /^\d+$/.test($(this).val())) {
                         $gen.val($(this).val()).trigger('change');
                         matched = true;
                         return false;
                     }
                 });
-                if (!matched) {
-                    $gen.append(new Option(self.baseUnitName, self.baseUnitName, true, true)).trigger('change');
+                if (!matched && Array.isArray(window.allUomSets)) {
+                    const srvUnit = window.allUomSets.find(u => u && u.name && u.name.trim().toLowerCase() === self.baseUnitName.toLowerCase());
+                    if (srvUnit && srvUnit.id) {
+                        $gen.append(new Option(srvUnit.name, srvUnit.id, true, true)).trigger('change');
+                        matched = true;
+                    }
                 }
             }
 

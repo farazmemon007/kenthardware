@@ -266,39 +266,73 @@ class BalanceService
      */
     public function getFinancialSummary(string $startDate, string $endDate): array
     {
-        // 1. Sales Revenue (Credit entries in Sales Account)
-        // Assuming Sales Account ID is 4 (Standard) or fetch by code
-        $salesHeadId = 4; // Income
-        $sales = JournalEntry::whereHas('account', function ($q) use ($salesHeadId) {
-            $q->where('head_id', $salesHeadId);
+        $salesHeadIds = \App\Models\AccountHead::where(function ($q) {
+            $q->whereRaw('LOWER(name) IN (?, ?, ?)', ['income', 'sales', 'revenue']);
+        })->pluck('id')->toArray();
+
+        $sales = JournalEntry::whereHas('account', function ($q) use ($salesHeadIds) {
+            if (!empty($salesHeadIds)) {
+                $q->whereIn('head_id', $salesHeadIds);
+            } else {
+                $q->where('account_code', 'SALES')->orWhere('title', 'like', '%Sales%');
+            }
         })
             ->whereBetween('entry_date', [$startDate, $endDate])
             ->sum('credit');
 
-        // 2. Purchase Expense (Debit entries in Expense Account)
-        $expenseHeadId = 3; // Expense
-        $purchases = JournalEntry::whereHas('account', function ($q) use ($expenseHeadId) {
-            $q->where('head_id', $expenseHeadId);
+        $expenseHeadIds = \App\Models\AccountHead::where(function ($q) {
+            $q->whereRaw('LOWER(name) IN (?, ?)', ['expense', 'expenses']);
+        })->pluck('id')->toArray();
+
+        $purchases = JournalEntry::whereHas('account', function ($q) use ($expenseHeadIds) {
+            if (!empty($expenseHeadIds)) {
+                $q->whereIn('head_id', $expenseHeadIds);
+            } else {
+                $q->whereIn('account_code', ['PURCHASE', 'COGS'])->orWhere('title', 'like', '%Purchase%');
+            }
         })
             ->whereBetween('entry_date', [$startDate, $endDate])
             ->sum('debit');
 
-        // 3. Total Receivables (Money people owe us)
-        $receivables = \App\Models\CustomerLedger::sum('closing_balance'); // Use legacy for now or calculate from journals
+        $receivables = (float) (JournalEntry::where('party_type', Customer::class)
+            ->selectRaw('COALESCE(SUM(debit) - SUM(credit), 0) as balance')
+            ->value('balance') ?? 0);
 
-        // 4. Total Payables (Money we owe vendors)
-        // Calculate from Journal Entries since we just implemented it
-        $payables = JournalEntry::where('party_type', \App\Models\Vendor::class)
-            ->selectRaw('SUM(credit) - SUM(debit) as balance')
-            ->value('balance') ?? 0;
+        $payables = (float) (JournalEntry::where('party_type', \App\Models\Vendor::class)
+            ->selectRaw('COALESCE(SUM(credit) - SUM(debit), 0) as balance')
+            ->value('balance') ?? 0);
 
         return [
             'sales' => $sales,
             'purchases' => $purchases,
             'receivables' => $receivables,
             'payables' => $payables,
-            'net_cash_flow' => $sales - $purchases, // Rough estimate
+            'net_cash_flow' => $sales - $purchases,
         ];
+    }
+
+    /**
+     * Reliable Cash & Bank accounts list for POS / Purchase / Vouchers / Reports.
+     */
+    public static function getCashAndBankAccounts()
+    {
+        $excludedCodes = ['AR', 'AP', 'SALES', 'PURCHASE', 'GEN-EXP', 'GIFT'];
+        $cashBankHeadIds = \App\Models\AccountHead::whereIn('name', ['Cash', 'Bank'])->pluck('id')->toArray();
+
+        return Account::where('status', 1)
+            ->where(function ($q) use ($cashBankHeadIds) {
+                if (!empty($cashBankHeadIds)) {
+                    $q->whereIn('head_id', $cashBankHeadIds);
+                } else {
+                    $q->where('title', 'like', '%Cash%')
+                      ->orWhere('title', 'like', '%Bank%');
+                }
+            })
+            ->where(function ($q) use ($excludedCodes) {
+                $q->whereNull('account_code')->orWhereNotIn('account_code', $excludedCodes);
+            })
+            ->orderBy('title')
+            ->get();
     }
 
     /**

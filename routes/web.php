@@ -102,14 +102,33 @@ Route::get('/test-log', function () {
 
 Route::get('/dashboard', function () {
     $lowStockProducts = \App\Models\Product::withSum('warehouseStocks', 'total_pieces')
-        ->whereNotNull('alert_carton_quantity')
+        ->where(function ($q) {
+            $q->where('alert_carton_quantity', '>', 0)
+              ->orWhere('alert_quantity', '>', 0);
+        })
+        ->where('is_active', 1)
         ->get()
         ->filter(function ($product) {
-            $totalPieces = (float)($product->warehouse_stocks_sum_total_pieces ?? 0);
+            $totalPieces = (float) ($product->warehouse_stocks_sum_total_pieces ?? 0);
             $ppb = $product->pieces_per_box > 0 ? $product->pieces_per_box : 1;
             $cartons = floor($totalPieces / $ppb);
-            $product->current_cartons = $cartons;
-            return $cartons < $product->alert_carton_quantity;
+            $hasCartonAlert = (float) ($product->alert_carton_quantity ?? 0) > 0;
+            $hasPieceAlert = (float) ($product->alert_quantity ?? 0) > 0;
+
+            if ($hasCartonAlert) {
+                $product->current_cartons = $cartons;
+                if ($cartons < $product->alert_carton_quantity) {
+                    return true;
+                }
+            }
+            if ($hasPieceAlert && $totalPieces <= (float) $product->alert_quantity) {
+                if (!$hasCartonAlert) {
+                    $product->current_cartons = $totalPieces;
+                    $product->alert_carton_quantity = (float) $product->alert_quantity;
+                }
+                return true;
+            }
+            return false;
         })->values();
 
     return view('dashboard', compact('lowStockProducts'));
@@ -484,7 +503,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:warehouse.stock.view')
         ->name('warehouse_stock.edit-data');
 
-    Route::resource('stock_transfers', StockTransferController::class)->middleware(['permission:stock.transfer.view']);
+    Route::resource('stock_transfers', StockTransferController::class)->except(['show', 'edit', 'update'])->middleware(['permission:stock.transfer.view']);
     
     // Stock Adjustments
     Route::get('/stock-adjustments', [StockAdjustmentController::class, 'index'])->name('stock_adjustments.index');

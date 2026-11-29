@@ -99,6 +99,7 @@ class ReportingController extends Controller
         $paginator = $productsQuery->orderByRaw("CAST(SUBSTRING_INDEX(item_code, '-', -1) AS UNSIGNED) ASC, item_code ASC")->paginate($perPage);
         $products = $paginator->items();
 
+        $stockService = app(\App\Services\StockService::class);
         $rows = [];
         $grandTotalValue   = 0;
         $totalCurrentStock = 0;
@@ -132,160 +133,123 @@ class ReportingController extends Controller
             }
 
             if (count($parsedVariants) > 0) {
-                if ($product->size_mode === 'by_kg') {
-                    // Fetch parent level weight stock and transactions
-                    if ($warehouseId && $warehouseId !== 'all') {
-                        $parentClosing = (float) $product->warehouseStocks->where('warehouse_id', $warehouseId)->sum('total_pieces');
-                    } else {
-                        $parentClosing = (float) $product->warehouseStocks->sum('total_pieces');
-                    }
+                $wsCollection = ($warehouseId && $warehouseId !== 'all')
+                    ? $product->warehouseStocks->where('warehouse_id', $warehouseId)
+                    : $product->warehouseStocks;
 
-                    [$parentPurchased, $parentPurchaseAmount] = $this->getPurchasedQtyAndNetAmount($product->id, ['from' => $dateFrom, 'to' => $dateTo], $warehouseId);
+                // Fetch all sales and returns for this product to distribute per variant
+                $salesQuery = DB::table('sale_items')->where('product_id', $product->id);
+                if ($warehouseId && $warehouseId !== 'all') {
+                    $salesQuery->where('warehouse_id', $warehouseId);
+                }
+                if ($dateFrom) $salesQuery->whereDate('created_at', '>=', $dateFrom);
+                if ($dateTo)   $salesQuery->whereDate('created_at', '<=', $dateTo);
+                $salesList = $salesQuery->select('total_pieces', 'total', 'color')->get();
 
-                    // Parent Sold qty & amount
-                    $saleStatsQuery = DB::table('sale_items')->where('product_id', $product->id);
-                    if ($warehouseId && $warehouseId !== 'all') $saleStatsQuery->where('warehouse_id', $warehouseId);
-                    if ($dateFrom) $saleStatsQuery->whereDate('created_at', '>=', $dateFrom);
-                    if ($dateTo)   $saleStatsQuery->whereDate('created_at', '<=', $dateTo);
-                    $saleStats = $saleStatsQuery->selectRaw('COALESCE(SUM(total_pieces),0) as total_qty, COALESCE(SUM(total),0) as total_amount')->first();
-                    $parentSold       = (float) $saleStats->total_qty;
-                    $parentSaleAmount = (float) $saleStats->total_amount;
+                // Fetch confirmed web sales
+                $webSalesQuery = DB::table('ecommerce_order_items as eoi')
+                    ->join('ecommerce_orders as eo', 'eo.id', '=', 'eoi.ecommerce_order_id')
+                    ->where('eoi.product_id', $product->id)
+                    ->where('eo.is_stock_deducted', 1);
 
-                    // Parent Returned qty
-                    $retQuery = DB::table('stock_movements')
+                if ($warehouseId && $warehouseId !== 'all' && $warehouseId != 1) {
+                    $webSalesQuery->whereRaw('1 = 0');
+                }
+                if ($dateFrom) $webSalesQuery->whereDate('eo.created_at', '>=', $dateFrom);
+                if ($dateTo)   $webSalesQuery->whereDate('eo.created_at', '<=', $dateTo);
+
+                $webSalesList = $webSalesQuery->select('eoi.quantity as total_pieces', 'eoi.total', 'eoi.color', 'eoi.size')->get();
+
+                $salesListArray = $salesList->toArray();
+                foreach ($webSalesList as $wItem) {
+                    $salesListArray[] = (object) [
+                        'total_pieces' => $wItem->total_pieces,
+                        'total' => $wItem->total,
+                        'color' => json_encode([
+                            'color' => $wItem->color ?: '-',
+                            'size' => $wItem->size ?: '-'
+                        ])
+                    ];
+                }
+                $salesList = collect($salesListArray);
+
+                $returnsQuery = DB::table('sale_return_items as sri')
+                    ->join('sale_returns as sr', 'sr.id', '=', 'sri.sale_return_id')
+                    ->where('sri.product_id', $product->id);
+                if ($warehouseId && $warehouseId !== 'all') {
+                    $returnsQuery->where('sri.warehouse_id', $warehouseId);
+                }
+                if ($dateFrom) $returnsQuery->whereDate('sr.created_at', '>=', $dateFrom);
+                if ($dateTo)   $returnsQuery->whereDate('sr.created_at', '<=', $dateTo);
+                $returnsList = $returnsQuery->select('sri.qty', 'sri.uom_ratio', 'sri.color', 'sr.sale_id', 'sri.sale_return_id')->get();
+                $itemizedReturnIds = $returnsList->pluck('sale_return_id')->filter()->unique()->toArray();
+
+                $retMoveQuery = DB::table('stock_movements')
+                    ->where('product_id', $product->id)
+                    ->where(function ($q) {
+                        $q->where('type', 'sale_return')->orWhere('ref_type', 'SALE_RETURN');
+                    });
+                if (!empty($itemizedReturnIds)) {
+                    $retMoveQuery->whereNotIn('ref_id', $itemizedReturnIds);
+                }
+                if ($warehouseId && $warehouseId !== 'all') {
+                    $retMoveQuery->where('note', 'like', "%Warehouse #{$warehouseId}%");
+                }
+                if ($dateFrom) $retMoveQuery->whereDate('created_at', '>=', $dateFrom);
+                if ($dateTo)   $retMoveQuery->whereDate('created_at', '<=', $dateTo);
+                $retMoveList = $retMoveQuery->select('qty', 'variant_key', 'note')->get();
+
+                // Fetch all approved/returned purchases
+                $purchasesQuery = DB::table('purchase_items as pi')
+                    ->join('purchases as pur', 'pur.id', '=', 'pi.purchase_id')
+                    ->where('pi.product_id', $product->id)
+                    ->whereIn('pur.status_purchase', ['approved', 'posted', 'Returned', 'Partial']);
+                if ($warehouseId && $warehouseId !== 'all') {
+                    $purchasesQuery->where('pur.warehouse_id', $warehouseId);
+                }
+                if ($dateFrom) $purchasesQuery->whereDate('pur.created_at', '>=', $dateFrom);
+                if ($dateTo)   $purchasesQuery->whereDate('pur.created_at', '<=', $dateTo);
+                $purchasesList = $purchasesQuery->select('pi.qty', 'pi.unit', 'pi.uom_name', 'pi.uom_ratio', 'pi.pieces_per_box', 'pi.boxes_qty', 'pi.loose_qty', 'pi.line_total', 'pi.color')->get();
+
+                // Fetch all purchase returns
+                $pReturnsQuery = DB::table('purchase_return_items as pri')->where('pri.product_id', $product->id);
+                if ($dateFrom) $pReturnsQuery->whereDate('pri.created_at', '>=', $dateFrom);
+                if ($dateTo)   $pReturnsQuery->whereDate('pri.created_at', '<=', $dateTo);
+                $purchaseReturnsList = $pReturnsQuery->select('pri.qty', 'pri.line_total', 'pri.color')->get();
+
+                // Fetch Stock Adjustments
+                $adjQuery = DB::table('stock_movements')
+                    ->where('product_id', $product->id)
+                    ->where('type', 'adjustment')
+                    ->where(function ($q) {
+                        $q->whereNull('ref_type')->orWhere('ref_type', '!=', 'INIT');
+                    });
+                if ($warehouseId && $warehouseId !== 'all') {
+                    $adjQuery->where('note', 'like', "%Warehouse #{$warehouseId}%");
+                }
+                if ($dateFrom) $adjQuery->whereDate('created_at', '>=', $dateFrom);
+                if ($dateTo)   $adjQuery->whereDate('created_at', '<=', $dateTo);
+                $adjList = $adjQuery->select('qty', 'note', 'ref_type', 'variant_key')->get();
+
+                $saleIds = $returnsList->pluck('sale_id')->unique()->toArray();
+                $saleItemsMap = [];
+                if (!empty($saleIds)) {
+                    $siList = DB::table('sale_items')
+                        ->whereIn('sale_id', $saleIds)
                         ->where('product_id', $product->id)
-                        ->where('type', 'sale_return');
-                    if ($warehouseId && $warehouseId !== 'all') {
-                        $retQuery->where('note', 'like', "%Warehouse #{$warehouseId}%");
-                    }
-                    if ($dateFrom) $retQuery->whereDate('created_at', '>=', $dateFrom);
-                    if ($dateTo)   $retQuery->whereDate('created_at', '<=', $dateTo);
-                    $parentReturnedQty = (float) $retQuery->sum('qty');
-
-                    // Parent Purchase Returned qty
-                    $pRetQuery = DB::table('purchase_return_items as pri')
-                        ->join('purchase_returns as pr', 'pr.id', '=', 'pri.purchase_return_id')
-                        ->where('pri.product_id', $product->id);
-                    if ($warehouseId && $warehouseId !== 'all') {
-                        $pRetQuery->where('pr.warehouse_id', $warehouseId);
-                    }
-                    if ($dateFrom) $pRetQuery->whereDate('pr.created_at', '>=', $dateFrom);
-                    if ($dateTo)   $pRetQuery->whereDate('pr.created_at', '<=', $dateTo);
-                    $parentPReturned = (float) $pRetQuery->sum('pri.qty');
-
-                    // Parent Adjustments
-                    $adjQuery = DB::table('stock_movements')
-                        ->where('product_id', $product->id)
-                        ->where('type', 'adjustment')
-                        ->where(function($q) {
-                            $q->whereNull('ref_type')->orWhere('ref_type', '!=', 'INIT');
-                        });
-                    if ($warehouseId && $warehouseId !== 'all') {
-                        $adjQuery->where('note', 'like', "%Warehouse #{$warehouseId}%");
-                    }
-                    if ($dateFrom) $adjQuery->whereDate('created_at', '>=', $dateFrom);
-                    if ($dateTo)   $adjQuery->whereDate('created_at', '<=', $dateTo);
-                    $parentAdjustments = (float) $adjQuery->sum('qty');
-
-                    // Parent Opening stock
-                    $parentOpening = max(0, $parentClosing - $parentPurchased + $parentSold - $parentReturnedQty + $parentPReturned - $parentAdjustments);
-                } else {
-                    // Fetch all sales and returns for this product to distribute
-                    $salesQuery = DB::table('sale_items')->where('product_id', $product->id);
-                    if ($warehouseId && $warehouseId !== 'all') {
-                        $salesQuery->where('warehouse_id', $warehouseId);
-                    }
-                    if ($dateFrom) $salesQuery->whereDate('created_at', '>=', $dateFrom);
-                    if ($dateTo)   $salesQuery->whereDate('created_at', '<=', $dateTo);
-                    $salesList = $salesQuery->select('total_pieces', 'total', 'color')->get();
-
-                    // Fetch confirmed web sales
-                    $webSalesQuery = DB::table('ecommerce_order_items as eoi')
-                        ->join('ecommerce_orders as eo', 'eo.id', '=', 'eoi.ecommerce_order_id')
-                        ->where('eoi.product_id', $product->id)
-                        ->where('eo.is_stock_deducted', 1);
-
-                    if ($warehouseId && $warehouseId !== 'all' && $warehouseId != 1) {
-                        $webSalesQuery->whereRaw('1 = 0');
-                    }
-                    if ($dateFrom) $webSalesQuery->whereDate('eo.created_at', '>=', $dateFrom);
-                    if ($dateTo)   $webSalesQuery->whereDate('eo.created_at', '<=', $dateTo);
-
-                    $webSalesList = $webSalesQuery->select('eoi.quantity as total_pieces', 'eoi.total', 'eoi.color', 'eoi.size')->get();
-
-                    $salesListArray = $salesList->toArray();
-                    foreach ($webSalesList as $wItem) {
-                        $salesListArray[] = (object) [
-                            'total_pieces' => $wItem->total_pieces,
-                            'total' => $wItem->total,
-                            'color' => json_encode([
-                                'color' => $wItem->color ?: '-',
-                                'size' => $wItem->size ?: '-'
-                            ])
-                        ];
-                    }
-                    $salesList = collect($salesListArray);
-
-                    $returnsQuery = DB::table('sale_return_items as sri')
-                        ->join('sale_returns as sr', 'sr.id', '=', 'sri.sale_return_id')
-                        ->where('sri.product_id', $product->id);
-                    if ($warehouseId && $warehouseId !== 'all') {
-                        $returnsQuery->where('sri.warehouse_id', $warehouseId);
-                    }
-                    if ($dateFrom) $returnsQuery->whereDate('sr.created_at', '>=', $dateFrom);
-                    if ($dateTo)   $returnsQuery->whereDate('sr.created_at', '<=', $dateTo);
-                    $returnsList = $returnsQuery->select('sri.qty', 'sri.color', 'sr.sale_id')->get();
-
-                    // Fetch all approved/returned purchases
-                    $purchasesQuery = DB::table('purchase_items as pi')
-                        ->join('purchases as pur', 'pur.id', '=', 'pi.purchase_id')
-                        ->where('pi.product_id', $product->id)
-                        ->whereIn('pur.status_purchase', ['approved', 'Returned', 'Partial']);
-                    if ($warehouseId && $warehouseId !== 'all') {
-                        $purchasesQuery->where('pur.warehouse_id', $warehouseId);
-                    }
-                    if ($dateFrom) $purchasesQuery->whereDate('pur.created_at', '>=', $dateFrom);
-                    if ($dateTo)   $purchasesQuery->whereDate('pur.created_at', '<=', $dateTo);
-                    $purchasesList = $purchasesQuery->select('pi.qty', 'pi.unit', 'pi.pieces_per_box', 'pi.boxes_qty', 'pi.loose_qty', 'pi.line_total', 'pi.color')->get();
-
-                    // Fetch all purchase returns
-                    $pReturnsQuery = DB::table('purchase_return_items as pri')->where('pri.product_id', $product->id);
-                    if ($dateFrom) $pReturnsQuery->whereDate('pri.created_at', '>=', $dateFrom);
-                    if ($dateTo)   $pReturnsQuery->whereDate('pri.created_at', '<=', $dateTo);
-                    $purchaseReturnsList = $pReturnsQuery->select('pri.qty', 'pri.line_total', 'pri.color')->get();
-
-                    // Fetch Stock Adjustments
-                    $adjQuery = DB::table('stock_movements')
-                        ->where('product_id', $product->id)
-                        ->where('type', 'adjustment')
-                        ->where(function($q) {
-                            $q->whereNull('ref_type')->orWhere('ref_type', '!=', 'INIT');
-                        });
-                    if ($warehouseId && $warehouseId !== 'all') {
-                        $adjQuery->where('note', 'like', "%Warehouse #{$warehouseId}%");
-                    }
-                    if ($dateFrom) $adjQuery->whereDate('created_at', '>=', $dateFrom);
-                    if ($dateTo)   $adjQuery->whereDate('created_at', '<=', $dateTo);
-                    $adjList = $adjQuery->select('qty', 'note', 'ref_type')->get();
-
-                    $saleIds = $returnsList->pluck('sale_id')->unique()->toArray();
-                    $saleItemsMap = [];
-                    if (!empty($saleIds)) {
-                        $siList = DB::table('sale_items')
-                            ->whereIn('sale_id', $saleIds)
-                            ->where('product_id', $product->id)
-                            ->select('sale_id', 'color')
-                            ->get();
-                        foreach ($siList as $si) {
-                            $saleItemsMap[$si->sale_id][] = $si->color;
-                        }
+                        ->select('sale_id', 'color')
+                        ->get();
+                    foreach ($siList as $si) {
+                        $saleItemsMap[$si->sale_id][] = $si->color;
                     }
                 }
-                foreach ($parsedVariants as $v) {
+
+                foreach ($parsedVariants as $vIdx => $v) {
                     $vName = $v['name'] ?? $product->item_name;
                     $vSize = $v['size'] ?? '-';
                     $vColor = $v['color'] ?? '-';
                     $vKey = trim($vName) . '|' . trim($vSize) . '|' . trim($vColor);
+                    $stockKey = $stockService->buildVariantKey($v, $vIdx);
 
                     $vItemNumber = trim((string)($v['item_number'] ?? ($v['item_no'] ?? '')));
                     if ($vItemNumber === '') {
@@ -297,7 +261,7 @@ class ReportingController extends Controller
                     }
 
                     if ($variantKey && $variantKey !== 'all' && $variantKey !== '') {
-                        if ($vKey !== trim($variantKey) && trim($v['name'] ?? '') !== trim($variantKey)) {
+                        if ($vKey !== trim($variantKey) && trim($v['name'] ?? '') !== trim($variantKey) && $stockKey !== trim($variantKey)) {
                             continue;
                         }
                     }
@@ -313,21 +277,96 @@ class ReportingController extends Controller
                         if ($vConv > 0) $ppb = $vConv;
                     }
 
-                    if ($product->size_mode === 'by_kg') {
-                        $factor = isset($v['conv_factor']) ? (float)$v['conv_factor'] : 1.0;
-                        $factor = $factor > 0 ? $factor : 1.0;
+                    // Purchased for variant (with Multi-UOM ratio support)
+                    $purchased = 0; $purchaseAmount = 0;
+                    foreach ($purchasesList as $pItem) {
+                        if ($this->matchSaleItemToVariant($pItem, $v)) {
+                            $pRatio = (float) ($pItem->uom_ratio ?? 1);
+                            $pUnit = strtolower(trim($pItem->unit ?? ''));
+                            $pPPB = (float) ($pItem->pieces_per_box > 0 ? $pItem->pieces_per_box : $ppb);
+                            if ($pPPB <= 0) $pPPB = 1;
 
-                        $initial        = $parentOpening / $factor;
-                        $purchased      = $parentPurchased / $factor;
-                        $purchaseAmount = $parentPurchaseAmount;
-                        $sold           = $parentSold / $factor;
-                        $saleAmount     = $parentSaleAmount;
-                        $returnedQty    = $parentReturnedQty / $factor;
-                        $pReturned      = $parentPReturned / $factor;
-                        $adjustments    = $parentAdjustments / $factor;
-                        $balance        = $parentClosing / $factor;
+                            if ($pRatio > 0 && abs($pRatio - 1.0) > 0.00001) {
+                                $pPieces = (float) $pItem->qty * $pRatio;
+                            } elseif (in_array($pUnit, ['carton', 'ctn', 'box'])) {
+                                if (isset($pItem->boxes_qty) && ($pItem->boxes_qty > 0 || $pItem->loose_qty > 0)) {
+                                    $pPieces = (((int) $pItem->boxes_qty) * $pPPB) + ((int) $pItem->loose_qty);
+                                } else {
+                                    [$b, $l] = \App\Http\Controllers\PurchaseController::parseCartonQty($pItem->qty);
+                                    $pPieces = ($b * $pPPB) + $l;
+                                }
+                            } elseif (in_array($pUnit, ['gm', 'g'])) {
+                                $pPieces = ((float) $pItem->qty) / 1000.0;
+                            } else {
+                                $pPieces = (float) $pItem->qty;
+                            }
+
+                            $purchased += $pPieces;
+                            $purchaseAmount += (float) $pItem->line_total;
+                        }
+                    }
+
+                    // Purchase Returned for variant
+                    $pReturned = 0;
+                    foreach ($purchaseReturnsList as $prItem) {
+                        if ($this->matchSaleItemToVariant($prItem, $v)) {
+                            $pReturned += (float) $prItem->qty;
+                        }
+                    }
+
+                    // Sold for variant
+                    $sold = 0; $saleAmount = 0;
+                    foreach ($salesList as $sItem) {
+                        if ($this->matchSaleItemToVariant($sItem, $v)) {
+                            $sold += (float) $sItem->total_pieces;
+                            $saleAmount += (float) $sItem->total;
+                        }
+                    }
+
+                    // Returned for variant (itemized returns with uom_ratio + SaleReturn movement fallback)
+                    $returnedQty = 0;
+                    foreach ($returnsList as $rItem) {
+                        $rColor = $rItem->color;
+                        if (empty($rColor)) {
+                            $saleColors = $saleItemsMap[$rItem->sale_id] ?? [];
+                            $rColor = !empty($saleColors) ? $saleColors[0] : '';
+                        }
+                        $rItemCopy = (object)['qty' => $rItem->qty, 'color' => $rColor];
+                        if ($this->matchSaleItemToVariant($rItemCopy, $v)) {
+                            $rRatio = (float) ($rItem->uom_ratio ?? 1);
+                            $rQtyBase = ($rRatio > 0 && abs($rRatio - 1.0) > 0.00001)
+                                ? ((float) $rItem->qty * $rRatio)
+                                : (float) $rItem->qty;
+                            $returnedQty += $rQtyBase;
+                        }
+                    }
+                    foreach ($retMoveList as $rmItem) {
+                        if (!empty($rmItem->variant_key) && $rmItem->variant_key === $stockKey) {
+                            $returnedQty += (float) $rmItem->qty;
+                        }
+                    }
+
+                    // Adjustments for variant (prefer exact variant_key, fallback to note regex)
+                    $adjustments = 0;
+                    foreach ($adjList as $adjItem) {
+                        if (!empty($adjItem->variant_key)) {
+                            if ($adjItem->variant_key === $stockKey) {
+                                $adjustments += (float) $adjItem->qty;
+                            }
+                        } elseif ($this->matchAdjustmentToVariant($adjItem, $v)) {
+                            $adjustments += (float) $adjItem->qty;
+                        }
+                    }
+
+                    // Read authoritative live closing stock from unified warehouse_stocks per variant_key
+                    $variantWs = $wsCollection->where('variant_key', $stockKey);
+                    if ($variantWs->count() > 0) {
+                        $balance = (float) $variantWs->sum('total_pieces');
+                        $initial = max(0, $balance - $purchased + $sold - $returnedQty + $pReturned - $adjustments);
+                    } elseif (count($parsedVariants) === 1 && $wsCollection->count() > 0) {
+                        $balance = (float) $wsCollection->sum('total_pieces');
+                        $initial = max(0, $balance - $purchased + $sold - $returnedQty + $pReturned - $adjustments);
                     } else {
-                        // Initial Stock in Pieces
                         $vRawStock = (string) ($v['stock'] ?? '0');
                         if ($isCartonMode && $ppb > 1) {
                             if (strpos($vRawStock, '.') !== false) {
@@ -341,74 +380,6 @@ class ReportingController extends Controller
                         } else {
                             $initial = (float) $vRawStock;
                         }
-
-                        // Purchased for variant
-                        $purchased = 0; $purchaseAmount = 0;
-                        foreach ($purchasesList as $pItem) {
-                            if ($this->matchSaleItemToVariant($pItem, $v)) {
-                                $pUnit = strtolower(trim($pItem->unit ?? ''));
-                                $pPPB = (float) ($pItem->pieces_per_box > 0 ? $pItem->pieces_per_box : $ppb);
-                                if ($pPPB <= 0) $pPPB = 1;
-
-                                if (in_array($pUnit, ['carton', 'ctn', 'box'])) {
-                                    if (isset($pItem->boxes_qty) && ($pItem->boxes_qty > 0 || $pItem->loose_qty > 0)) {
-                                        $pPieces = (((int) $pItem->boxes_qty) * $pPPB) + ((int) $pItem->loose_qty);
-                                    } else {
-                                        [$b, $l] = \App\Http\Controllers\PurchaseController::parseCartonQty($pItem->qty);
-                                        $pPieces = ($b * $pPPB) + $l;
-                                    }
-                                } elseif (in_array($pUnit, ['gm', 'g'])) {
-                                    $pPieces = ((float) $pItem->qty) / 1000.0;
-                                } else {
-                                    $pPieces = (float) $pItem->qty;
-                                }
-
-                                $purchased += $pPieces;
-                                $purchaseAmount += (float) $pItem->line_total;
-                            }
-                        }
-
-                        // Purchase Returned for variant
-                        $pReturned = 0; $pReturnAmount = 0;
-                        foreach ($purchaseReturnsList as $prItem) {
-                            if ($this->matchSaleItemToVariant($prItem, $v)) {
-                                $pReturned += (float) $prItem->qty;
-                                $pReturnAmount += (float) $prItem->line_total;
-                            }
-                        }
-
-                        // Sold for variant
-                        $sold = 0; $saleAmount = 0;
-                        foreach ($salesList as $sItem) {
-                            if ($this->matchSaleItemToVariant($sItem, $v)) {
-                                $sold += (float) $sItem->total_pieces;
-                                $saleAmount += (float) $sItem->total;
-                            }
-                        }
-
-                        // Returned for variant
-                        $returnedQty = 0;
-                        foreach ($returnsList as $rItem) {
-                            $rColor = $rItem->color;
-                            if (empty($rColor)) {
-                                $saleColors = $saleItemsMap[$rItem->sale_id] ?? [];
-                                $rColor = !empty($saleColors) ? $saleColors[0] : '';
-                            }
-                            $rItemCopy = (object)['qty' => $rItem->qty, 'color' => $rColor];
-                            if ($this->matchSaleItemToVariant($rItemCopy, $v)) {
-                                $returnedQty += (float) $rItem->qty;
-                            }
-                        }
-
-                        // Adjustments for variant
-                        $adjustments = 0;
-                        foreach ($adjList as $adjItem) {
-                            if ($this->matchAdjustmentToVariant($adjItem, $v)) {
-                                $adjustments += (float) $adjItem->qty;
-                            }
-                        }
-
-                        // Balance in Total Pieces = Initial + Purchased - Sold + Returned - Purchased Returned + Adjustments
                         $balance = max(0, $initial + $purchased - $sold + $returnedQty - $pReturned + $adjustments);
                     }
 
@@ -438,7 +409,10 @@ class ReportingController extends Controller
                     } else {
                         $cartons = '-';
                         $loose   = $balance;
-                        $formattedStock = number_format($balance, (in_array($product->size_mode, ['by_kg','by_gm','by_ton','by_meter','by_feet']) ? 2 : 0)) . " {$vUnitName}";
+                        $balFmt  = (abs(fmod((float) $balance, 1.0)) > 0.00001)
+                            ? (rtrim(rtrim(number_format((float) $balance, 4, '.', ''), '0'), '.') ?: '0')
+                            : number_format((float) $balance, (in_array($product->size_mode, ['by_kg','by_gm','by_ton','by_meter','by_feet']) ? 2 : 0));
+                        $formattedStock = $balFmt . " {$vUnitName}";
                         $cartonDisplay = '—';
                     }
 
@@ -502,10 +476,13 @@ class ReportingController extends Controller
                 $sold       = (float) $saleStats->total_qty;
                 $saleAmount = (float) $saleStats->total_amount;
 
-                // Returned qty
+                // Returned qty (supports both sale_return_items and StockService SALE_RETURN movements)
                 $retQuery = DB::table('stock_movements')
                     ->where('product_id', $product->id)
-                    ->where('type', 'sale_return');
+                    ->where(function ($q) {
+                        $q->where('type', 'sale_return')
+                          ->orWhere('ref_type', 'SALE_RETURN');
+                    });
                 if ($warehouseId && $warehouseId !== 'all') {
                     $retQuery->where('note', 'like', "%Warehouse #{$warehouseId}%");
                 }
@@ -570,7 +547,10 @@ class ReportingController extends Controller
                 } else {
                     $cartons = '-';
                     $loose   = $balance;
-                    $formattedStock = number_format($balance, (in_array($product->size_mode, ['by_kg','by_gm','by_ton','by_meter','by_feet']) ? 2 : 0)) . " {$unitName}";
+                    $balFmt  = (abs(fmod((float) $balance, 1.0)) > 0.00001)
+                        ? (rtrim(rtrim(number_format((float) $balance, 4, '.', ''), '0'), '.') ?: '0')
+                        : number_format((float) $balance, (in_array($product->size_mode, ['by_kg','by_gm','by_ton','by_meter','by_feet']) ? 2 : 0));
+                    $formattedStock = $balFmt . " {$unitName}";
                     $cartonDisplay = '—';
                 }
 
@@ -858,7 +838,7 @@ class ReportingController extends Controller
                 if ($start && $end) {
                     $returnQuery->whereBetween('sr.created_at', [$start, $end]);
                 }
-                $returnsList = $returnQuery->select('sri.qty', 'sri.color', 'sr.sale_id', 'sri.line_total')
+                $returnsList = $returnQuery->select('sri.qty', 'sri.uom_ratio', 'sri.color', 'sr.sale_id', 'sri.line_total')
                     ->get();
 
                 $saleIds = $returnsList->pluck('sale_id')->unique()->toArray();
@@ -938,7 +918,11 @@ class ReportingController extends Controller
                             'color' => $rColor
                         ];
                         if ($this->matchSaleItemToVariant($rItemCopy, $v)) {
-                            $returnedQtyPieces += (float) $rItem->qty;
+                            $rRatio = (float) ($rItem->uom_ratio ?? 1);
+                            $rQtyBase = ($rRatio > 0 && abs($rRatio - 1.0) > 0.00001)
+                                ? ((float) $rItem->qty * $rRatio)
+                                : (float) $rItem->qty;
+                            $returnedQtyPieces += $rQtyBase;
                             $returnedAmount += (float) $rItem->line_total;
                         }
                     }
@@ -995,8 +979,10 @@ class ReportingController extends Controller
                             $soldQtyDisplay = number_format($soldQty, 2) . " {$uom}";
                             $retQtyDisplay = ($returnedQtyPieces > 0) ? (number_format($returnedQtyPieces, 2) . " {$uom}") : "0";
                         } else {
-                            $soldQtyDisplay = ((int)$soldQtyPieces) . " Pcs";
-                            $retQtyDisplay = ($returnedQtyPieces > 0) ? (((int)$returnedQtyPieces) . " Pcs") : "0";
+                            $soldFmt = rtrim(rtrim(number_format((float)$soldQtyPieces, 4, '.', ''), '0'), '.') ?: '0';
+                            $retFmt = rtrim(rtrim(number_format((float)$returnedQtyPieces, 4, '.', ''), '0'), '.') ?: '0';
+                            $soldQtyDisplay = $soldFmt . " Pcs";
+                            $retQtyDisplay = ($returnedQtyPieces > 0) ? ($retFmt . " Pcs") : "0";
                         }
 
                         // Format Item Display Name
@@ -1070,12 +1056,16 @@ class ReportingController extends Controller
                 if ($start && $end) {
                     $returnQuery->whereBetween('sr.created_at', [$start, $end]);
                 }
-                $returnsList = $returnQuery->select('sri.qty', 'sri.line_total')->get();
+                $returnsList = $returnQuery->select('sri.qty', 'sri.uom_ratio', 'sri.line_total')->get();
 
                 $returnedQtyPieces = 0;
                 $returnedAmount = 0;
                 foreach ($returnsList as $rItem) {
-                    $returnedQtyPieces += (float) $rItem->qty;
+                    $rRatio = (float) ($rItem->uom_ratio ?? 1);
+                    $rQtyBase = ($rRatio > 0 && abs($rRatio - 1.0) > 0.00001)
+                        ? ((float) $rItem->qty * $rRatio)
+                        : (float) $rItem->qty;
+                    $returnedQtyPieces += $rQtyBase;
                     $returnedAmount += (float) $rItem->line_total;
                 }
 
@@ -1394,13 +1384,15 @@ class ReportingController extends Controller
             ->join('vendors', 'purchases.vendor_id', '=', 'vendors.id') // join vendor table
             ->leftJoin('units', 'products.unit_id', '=', 'units.id')
             ->select(
+                'purchases.id as purchase_id',
+                'purchase_items.product_id',
                 'purchases.purchase_date',
                 'purchases.invoice_no',
                 'vendors.name as vendor_name', // vendor name
                 'products.item_code',
                 'products.item_name',
                 'purchase_items.qty',
-                DB::raw('COALESCE(units.name, purchase_items.unit, "-") as unit'), // Fix null unit
+                DB::raw("COALESCE(NULLIF(purchase_items.uom_name, ''), NULLIF(purchase_items.unit, ''), units.name, '-') as unit"),
                 'purchase_items.price',
                 'purchase_items.item_discount',
                 'purchase_items.line_total',
@@ -1424,17 +1416,28 @@ class ReportingController extends Controller
 
         $results = $query->orderBy('purchases.purchase_date', 'asc')->get();
 
-        // Attach returns to each row
-        $rows = $results->map(function ($row) {
-            $returns = DB::table('purchase_return_items')
+        // Batch-load returns to eliminate N+1 queries inside row mapping
+        $purchaseIds = $results->pluck('purchase_id')->unique()->filter()->values()->toArray();
+        $returnsGrouped = collect();
+        if (!empty($purchaseIds)) {
+            $returnsGrouped = DB::table('purchase_return_items')
                 ->join('purchase_returns', 'purchase_returns.id', '=', 'purchase_return_items.purchase_return_id')
                 ->join('products', 'products.id', '=', 'purchase_return_items.product_id')
-                ->where('purchase_returns.purchase_id', DB::table('purchases')->where('invoice_no', $row->invoice_no)->value('id'))
-                ->where('purchase_return_items.product_id', DB::table('products')->where('item_code', $row->item_code)->value('id'))
-                ->select('products.item_name', 'purchase_return_items.qty', 'purchase_return_items.line_total')
-                ->get();
+                ->whereIn('purchase_returns.purchase_id', $purchaseIds)
+                ->select(
+                    'purchase_returns.purchase_id',
+                    'purchase_return_items.product_id',
+                    'products.item_name',
+                    'purchase_return_items.qty',
+                    'purchase_return_items.line_total'
+                )
+                ->get()
+                ->groupBy(fn($r) => $r->purchase_id . '_' . $r->product_id);
+        }
 
-            $row->returns = $returns;
+        // Attach returns to each row
+        $rows = $results->map(function ($row) use ($returnsGrouped) {
+            $row->returns = $returnsGrouped->get($row->purchase_id . '_' . $row->product_id, collect())->values();
             return $row;
         });
 
@@ -1579,26 +1582,56 @@ class ReportingController extends Controller
                     return $item->product ? $item->product->item_code : ($item->is_manual ? 'MANUAL' : '-');
                 })->implode(',');
 
-                // Use formatted string for display, and decimal for calculation
-                $qtys = $sale->items->map(function ($item) {
-                    $ppb = $item->product && $item->product->pieces_per_box > 0 ? (int) $item->product->pieces_per_box : 1;
-                    $tp = (int) $item->total_pieces;
+                $fmtDec = fn($val) => rtrim(rtrim(number_format((float)$val, 4, '.', ''), '0'), '.') ?: '0';
+
+                // Use formatted string for display (Multi-UOM + decimal-safe), and decimal for calculation
+                $qtys = $sale->items->map(function ($item) use ($fmtDec) {
+                    $ppb = $item->product && $item->product->pieces_per_box > 0 ? (float) $item->product->pieces_per_box : 1;
+                    $tp = (float) $item->total_pieces;
+                    $rawQty = (float) ($item->qty ?? $tp);
                     $mode = $item->product ? $item->product->size_mode : 'by_pieces';
-                    
-                    if ($mode == 'by_pieces') {
-                        return $tp . ' Pcs';
+
+                    if (!empty($item->uom_name)) {
+                        $uomRatio = (float) ($item->uom_ratio ?? 1);
+                        if ($uomRatio > 0 && abs($uomRatio - 1.0) > 0.00001) {
+                            $baseLabel = ($item->product && $item->product->unit) ? $item->product->unit->name : ($mode === 'by_kg' ? 'Kg' : 'Base');
+                            return $fmtDec($rawQty) . ' ' . $item->uom_name . ' (' . $fmtDec($tp) . ' ' . $baseLabel . ')';
+                        }
+                        return $fmtDec($rawQty) . ' ' . $item->uom_name;
+                    }
+
+                    if ($mode === 'by_pieces') {
+                        return $fmtDec($tp) . ' Pcs';
+                    } elseif ($mode === 'by_kg') {
+                        return $fmtDec($tp) . ' Kg';
+                    } elseif ($mode === 'by_gm') {
+                        return $fmtDec($tp) . ' Gm';
+                    } elseif ($mode === 'by_feet') {
+                        return $fmtDec($tp) . ' Ft';
+                    } elseif ($mode === 'by_meter') {
+                        return $fmtDec($tp) . ' Mtr';
                     } else {
                         $b = floor($tp / $ppb);
-                        $l = $tp % $ppb;
-                        $uom = $mode == 'by_cartons' ? 'Ctn' : 'Box';
+                        $l = round($tp - ($b * $ppb), 4);
+                        $uom = $mode === 'by_cartons' ? 'Ctn' : 'Box';
                         if ($b > 0 && $l > 0) {
-                            return $b . ' ' . $uom . ' + ' . $l . ' Pcs';
+                            return $b . ' ' . $uom . ' + ' . $fmtDec($l) . ' Pcs';
                         } elseif ($b > 0) {
                             return $b . ' ' . $uom;
                         } else {
-                            return $l . ' Pcs';
+                            return $fmtDec($l) . ' Pcs';
                         }
                     }
+                })->implode(',');
+
+                $units = $sale->items->map(function ($item) {
+                    if (!empty($item->uom_name)) {
+                        return $item->uom_name;
+                    }
+                    if (!empty($item->unit)) {
+                        return $item->unit;
+                    }
+                    return ($item->product && $item->product->unit) ? $item->product->unit->name : 'Pcs';
                 })->implode(',');
                 
                 $qty_decimals = $sale->items->pluck('qty')->implode(',');
@@ -1629,7 +1662,7 @@ class ReportingController extends Controller
                     'product' => $productNames,      // Names
                     'product_code' => $productCodes, // Codes
                     'brand' => '-',                  // Could extract from items if needed
-                    'unit' => '-',                   // Could extract
+                    'unit' => $units,
                     'per_price' => $prices,
                     'per_discount' => 0,             
                     'qty' => $qtys,
@@ -2098,10 +2131,11 @@ class ReportingController extends Controller
 
         $balanceService = app(\App\Services\BalanceService::class);
 
-        // 1. Current Assets
-        // Cash in Hand (head_id = 1)
-        // Cash at Bank (Usually head_id = 1, we can split them if we can identify them, but we'll show all assets)
-        $assetAccounts = DB::table('accounts')->whereIn('head_id', [1, 2])->get();
+        // 1. Current Assets (Cash & Bank via BalanceService head names instead of hardcoded IDs)
+        $assetAccounts = \App\Services\BalanceService::getCashAndBankAccounts();
+        if ($assetAccounts->isEmpty()) {
+            $assetAccounts = \App\Models\Account::whereIn('head_id', [1, 2])->get();
+        }
         $cashAccounts = [];
         $totalCashBank = 0;
 
@@ -2131,9 +2165,12 @@ class ReportingController extends Controller
             $totalReceivables += $bal;
         }
 
-        // Stock in Trade
-        // Current Stock = Initial + Purchased - Sold
+        // Stock in Trade (Unified live warehouse stock for today, or historical movement balance using base total_pieces)
+        $isTodayOrFuture = ($date >= date('Y-m-d'));
         $products = DB::table('products')->get();
+        $liveStockByProduct = $isTodayOrFuture
+            ? DB::table('warehouse_stocks')->groupBy('product_id')->selectRaw('product_id, COALESCE(SUM(total_pieces), 0) as total_qty')->pluck('total_qty', 'product_id')
+            : collect();
         $totalInventory = 0;
         foreach ($products as $p) {
             // Initial
@@ -2146,17 +2183,38 @@ class ReportingController extends Controller
             // Purchased
             [$purchased, $purchaseAmount] = $this->getPurchasedQtyAndNetAmount($p->id, ['before' => $dateEnd]);
 
-            // Sold
-            $saleStats = DB::table('sale_items')
-                ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
-                ->where('sale_items.product_id', $p->id)
-                ->where('sales.created_at', '<=', $dateEnd)
-                ->selectRaw('COALESCE(SUM(sale_items.qty),0) as total_qty')
-                ->first();
+            if ($isTodayOrFuture && isset($liveStockByProduct[$p->id])) {
+                $balance = (float) $liveStockByProduct[$p->id];
+            } else {
+                // Sold in base units (total_pieces respects Multi-UOM ratio & cartons)
+                $saleStats = DB::table('sale_items')
+                    ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+                    ->where('sale_items.product_id', $p->id)
+                    ->where('sales.created_at', '<=', $dateEnd)
+                    ->selectRaw('COALESCE(SUM(sale_items.total_pieces),0) as total_qty')
+                    ->first();
 
-            $sold = (float) $saleStats->total_qty;
+                $sold = (float) $saleStats->total_qty;
 
-            $balance = $initial + $purchased - $sold;
+                $returned = (float) DB::table('stock_movements')
+                    ->where('product_id', $p->id)
+                    ->where(function ($q) {
+                        $q->where('type', 'sale_return')->orWhere('ref_type', 'SALE_RETURN');
+                    })
+                    ->where('created_at', '<=', $dateEnd)
+                    ->sum('qty');
+
+                $adjustments = (float) DB::table('stock_movements')
+                    ->where('product_id', $p->id)
+                    ->where('type', 'adjustment')
+                    ->where(function ($q) {
+                        $q->whereNull('ref_type')->orWhere('ref_type', '!=', 'INIT');
+                    })
+                    ->where('created_at', '<=', $dateEnd)
+                    ->sum('qty');
+
+                $balance = $initial + $purchased - $sold + $returned + $adjustments;
+            }
 
             // Average Cost
             $productPurchPrice = 0;
@@ -2728,10 +2786,10 @@ class ReportingController extends Controller
                 ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
                 ->join('products', 'products.id', '=', 'sale_items.product_id')
                 ->where('sales.customer_id', $c->id)
-                ->selectRaw('
+                ->selectRaw("
                     SUM(sale_items.total) as revenue, 
-                    SUM(sale_items.total_pieces * products.purchase_price_per_piece) as cogs
-                ')
+                    SUM(CASE WHEN products.size_mode IN ('by_size', 'by_m2') THEN sale_items.total_pieces * COALESCE(products.pieces_per_m2, 0) * COALESCE(products.purchase_price_per_m2, 0) ELSE sale_items.total_pieces * COALESCE(products.purchase_price_per_piece, 0) END) as cogs
+                ")
                 ->first();
 
             $revenue = (float) ($saleStats->revenue ?? 0);
@@ -2802,6 +2860,8 @@ class ReportingController extends Controller
         $result = $query->select(DB::raw("
             COALESCE(SUM(
                 CASE
+                    WHEN COALESCE(purchase_items.uom_ratio, 0) > 0 AND ABS(purchase_items.uom_ratio - 1.0) > 0.00001
+                    THEN purchase_items.qty * purchase_items.uom_ratio
                     WHEN LOWER(purchase_items.unit) IN ('carton', 'ctn', 'box')
                     THEN purchase_items.qty * COALESCE(NULLIF(purchase_items.pieces_per_box, 0), 1)
                     WHEN LOWER(purchase_items.unit) IN ('gm', 'g')

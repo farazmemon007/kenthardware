@@ -930,7 +930,10 @@
                     </td>
                     <td class="text-center align-middle">
                         <button type="button" class="btn btn-sm btn-outline-info fw-bold unit-toggle-btn py-0 px-2" data-unit="Pcs" title="Click to toggle unit (Carton ↔ Pcs / Kg ↔ Gm)" style="font-size:0.75rem; min-width: 55px; cursor: pointer;">Pcs</button>
+                        <select class="form-select form-select-sm purchase-uom-select d-none fw-bold" style="font-size:0.75rem; min-width: 90px; padding: 2px 4px;"></select>
                         <input type="hidden" name="unit[]" class="unit-input-val" value="Pcs">
+                        <input type="hidden" name="uom_name[]" class="hidden-uom-name" value="">
+                        <input type="hidden" name="uom_ratio[]" class="hidden-uom-ratio" value="1">
                     </td>
                     <td>
                         <input type="number" step="any" min="0.01" name="qty[]" class="form-control text-center main-qty-input" value="1" placeholder="Qty">
@@ -1075,23 +1078,66 @@
                     // Discount
                     $row.find('.item-disc-percent').val(data.purchase_discount_percent || 0);
 
-                    // Determine initial price based on selected unit mode
-                    let finalPrice = pPiece;
-                    if (sizeMode === 'by_size') {
-                        finalPrice = pM2;
-                    } else if (isCartonMode) {
-                        finalPrice = pBox > 0 ? pBox : (pPiece * ppb);
+                    // Multi-UOM Support (e.g. Kg <-> Ft)
+                    const uomUnits = Array.isArray(data.uom_units) ? data.uom_units : [];
+                    const $uomSel = $row.find('.purchase-uom-select').empty();
+                    const $toggleBtn = $row.find('.unit-toggle-btn');
+                    if (uomUnits.length > 1) {
+                        uomUnits.forEach((u, idx) => {
+                            const r = parseFloat(u.ratio) || 1;
+                            const c = (u.cost && parseFloat(u.cost) > 0) ? parseFloat(u.cost) : (pPiece * r);
+                            const label = (idx === 0 || r === 1) ? `${u.name} (Base)` : `${u.name} (${r} Base)`;
+                            $uomSel.append(`<option value="${u.name}" data-ratio="${r}" data-cost="${c}">${label}</option>`);
+                        });
+                        $uomSel.removeClass('d-none');
+                        $toggleBtn.addClass('d-none');
+                        const firstUom = uomUnits[0];
+                        const firstRatio = parseFloat(firstUom.ratio) || 1;
+                        const firstCost = (firstUom.cost && parseFloat(firstUom.cost) > 0) ? parseFloat(firstUom.cost) : (pPiece * firstRatio);
+                        $row.find('.unit-input-val').val(firstUom.name);
+                        $row.find('.hidden-uom-name').val(firstUom.name);
+                        $row.find('.hidden-uom-ratio').val(firstRatio);
+                        $row.find('.price').val(firstCost % 1 === 0 ? firstCost : firstCost.toFixed(2));
                     } else {
-                        finalPrice = pPiece;
-                    }
+                        $uomSel.addClass('d-none');
+                        $toggleBtn.removeClass('d-none');
+                        $row.find('.hidden-uom-name').val('');
+                        $row.find('.hidden-uom-ratio').val('1');
 
-                    $row.find('.price').val(finalPrice % 1 === 0 ? finalPrice : finalPrice.toFixed(2));
+                        // Determine initial price based on selected unit mode
+                        let finalPrice = pPiece;
+                        if (sizeMode === 'by_size') {
+                            finalPrice = pM2;
+                        } else if (isCartonMode) {
+                            finalPrice = pBox > 0 ? pBox : (pPiece * ppb);
+                        } else {
+                            finalPrice = pPiece;
+                        }
+                        $row.find('.price').val(finalPrice % 1 === 0 ? finalPrice : finalPrice.toFixed(2));
+                    }
                     $row.find('.main-qty-input').focus().select();
 
                     recalcRow($row);
                     recalcAll();
                 });
             }
+
+            $(document).on('change', '.purchase-uom-select', function() {
+                const $sel = $(this);
+                const $row = $sel.closest('tr');
+                const $opt = $sel.find('option:selected');
+                const uName = $sel.val() || '';
+                const uRatio = parseFloat($opt.data('ratio')) || 1;
+                const uCost = parseFloat($opt.data('cost')) || 0;
+                $row.find('.unit-input-val').val(uName);
+                $row.find('.hidden-uom-name').val(uName);
+                $row.find('.hidden-uom-ratio').val(uRatio);
+                if (uCost > 0) {
+                    $row.find('.price').val(uCost % 1 === 0 ? uCost : uCost.toFixed(2));
+                }
+                recalcRow($row);
+                recalcAll();
+            });
 
             function formatProduct(repo) {
                 if (repo.loading) return repo.text;
@@ -1217,10 +1263,13 @@
                 const pieces_per_m2 = parseFloat($row.data('pieces_per_m2')) || 0;
                 const ppb = parseFloat($row.find('.hidden-pieces-per-box').val()) || parseFloat($row.data('pieces_per_box')) || 1;
 
+                const uomNameActive = ($row.find('.hidden-uom-name').val() || '').trim();
                 let gross = 0;
-                const isCarton = (unitVal === 'carton' || unitVal === 'ctn' || unitVal === 'box' || sizeMode === 'by_cartons');
+                const isCarton = !uomNameActive && (unitVal === 'carton' || unitVal === 'ctn' || unitVal === 'box' || sizeMode === 'by_cartons');
 
-                if (sizeMode === 'by_size') {
+                if (uomNameActive) {
+                    gross = qty * price;
+                } else if (sizeMode === 'by_size') {
                     gross = (pieces_per_m2 || 1) * qty * price;
                 } else if (unitVal === 'gm' || unitVal === 'g') {
                     gross = (qty / 1000.0) * price;

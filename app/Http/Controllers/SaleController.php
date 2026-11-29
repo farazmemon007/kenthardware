@@ -178,11 +178,7 @@ class SaleController extends Controller
         $carpenters = \App\Models\Carpenter::active()->orderBy('name')->get();
 
         // Filter accounts (Cash/Bank) for Payment Voucher
-        $accounts = \App\Models\Account::whereHas('head', function($q) {
-            $q->whereIn('name', ['Cash', 'Bank']);
-        })->where('status', 1)
-            ->orderBy('title')
-            ->get();
+        $accounts = \App\Services\BalanceService::getCashAndBankAccounts();
 
         $balanceService = app(\App\Services\BalanceService::class);
         $defaultCashAccountId = $balanceService->getCashAccountId();
@@ -323,11 +319,7 @@ class SaleController extends Controller
         $items = $this->_getSaleItems($sale);
 
         // Get Cash/Bank accounts for payment voucher
-        $accounts = \App\Models\Account::whereHas('head', function($q) {
-            $q->whereIn('name', ['Cash', 'Bank']);
-        })->where('status', 1)
-            ->orderBy('title')
-            ->get();
+        $accounts = \App\Services\BalanceService::getCashAndBankAccounts();
 
         // Calculate return deadline from database settings
         $returnDeadlineDays = \App\Models\SystemSetting::get('return_deadline_days', 30);
@@ -451,12 +443,18 @@ class SaleController extends Controller
                 }
             }
 
-            $maxReturnable = $saleItem->total_pieces - $previouslyReturned;
+            $rUomRatio = (float) ($request->return_uom_ratio[$index] ?? ($saleItem->uom_ratio ?? 1));
+            if ($rUomRatio <= 0) $rUomRatio = 1.0;
+            $rUomName = $request->return_uom_name[$index] ?? ($units[$index] ?? ($saleItem->uom_name ?? null));
+            $hasUomRatio = (!empty($rUomName) || abs($rUomRatio - 1.0) > 0.00001) && (float) ($saleItem->uom_ratio ?? 1) != 1.0;
+            $returnBaseQty = $hasUomRatio ? ($returnQty * $rUomRatio) : $returnQty;
 
-            if ($returnQty > $maxReturnable) {
+            $maxReturnable = (float) $saleItem->total_pieces - $previouslyReturned;
+
+            if ($returnBaseQty > $maxReturnable + 0.0001) {
                 $productName = $saleItem->product_name ?? "Product #{$product_id}";
 
-                return back()->with('error', "Cannot return {$returnQty} pieces of '{$productName}'. Maximum returnable: {$maxReturnable} pieces (Sold: {$saleItem->total_pieces}, Already Returned: {$previouslyReturned}).");
+                return back()->with('error', "Cannot return {$returnQty} ({$returnBaseQty} base) of '{$productName}'. Maximum returnable: {$maxReturnable} (Sold: {$saleItem->total_pieces}, Already Returned: {$previouslyReturned}).");
             }
         }
 
@@ -489,11 +487,15 @@ class SaleController extends Controller
                     continue;
                 }
 
+                $saleItemForJson = $sale->items->where('product_id', $product_id)->first();
                 // Add to JSON structure for later processing
                 $jsonItems[] = [
                     'product_id' => $product_id,
-                    'qty' => $qty,
-                    'price' => $price,
+                    'qty'        => $qty,
+                    'price'      => $price,
+                    'uom_name'   => $request->return_uom_name[$index] ?? ($units[$index] ?? ($saleItemForJson->uom_name ?? null)),
+                    'uom_ratio'  => (float) ($request->return_uom_ratio[$index] ?? ($saleItemForJson->uom_ratio ?? 1)),
+                    'color'      => $colors[$index] ?? ($saleItemForJson->color ?? null),
                 ];
 
                 $combined_products[] = $product_names[$index] ?? '';
@@ -679,6 +681,7 @@ class SaleController extends Controller
         // 1. Update Stock & Original Sale Items
         $sale = Sale::find($saleReturn->sale_id);
 
+        $stockService = app(\App\Services\StockService::class);
         foreach ($items as $item) {
             $productId = $item['product_id'];
             $qty = (float) $item['qty'];
@@ -687,20 +690,20 @@ class SaleController extends Controller
                 continue;
             }
 
-            // Update Warehouse Stock
-            $stock = \App\Models\WarehouseStock::where('product_id', $productId)
-                ->where('warehouse_id', $warehouseId)
-                ->first();
-
-            // Find variant color from SaleItem
-            $saleColor = null;
-            if ($sale && $sale->items) {
-                $sItem = $sale->items->where('product_id', $productId)->first();
-                if ($sItem) $saleColor = $sItem->color;
+            // Find variant color from SaleItem or snapshot
+            $saleColor = $item['color'] ?? null;
+            $sItem = ($sale && $sale->items) ? $sale->items->where('product_id', $productId)->first() : null;
+            if (empty($saleColor) && $sItem) {
+                $saleColor = $sItem->color;
             }
 
+            $itemUomRatio = (float) ($item['uom_ratio'] ?? ($sItem->uom_ratio ?? 1));
+            $itemUomName = $item['uom_name'] ?? ($sItem->uom_name ?? null);
             $stockQty = $qty;
-            if (!empty($saleColor)) {
+
+            if ($itemUomRatio > 0 && abs($itemUomRatio - 1.0) > 0.00001) {
+                $stockQty = $qty * $itemUomRatio;
+            } elseif (!empty($saleColor)) {
                 try {
                     $b64Decoded = base64_decode($saleColor, true);
                     $variantData = $b64Decoded !== false ? json_decode($b64Decoded, true) : null;
@@ -709,12 +712,8 @@ class SaleController extends Controller
                     }
                     if (is_array($variantData) && isset($variantData['conv_factor'])) {
                         $sizeMode = $item['size_mode'] ?? ($sItem->size_mode ?? '');
-                        // Only carton/size products convert boxes->pieces via conv_factor.
-                        // For kg/gm products total_pieces/qty are already in KG — use as-is.
-                        if (in_array($sizeMode, ['by_kg', 'by_gm', 'by_feet', 'by_meter', 'by_pieces'])) {
-                            $stockQty = $qty;
-                        } else {
-                            $factor = (float)$variantData['conv_factor'];
+                        if (!in_array($sizeMode, ['by_kg', 'by_gm', 'by_feet', 'by_meter', 'by_pieces'])) {
+                            $factor = (float) $variantData['conv_factor'];
                             if ($factor > 0) {
                                 $stockQty = $qty * $factor;
                             }
@@ -723,25 +722,19 @@ class SaleController extends Controller
                 } catch (\Exception $e) {}
             }
 
-            if ($stock) {
-                $stock->total_pieces += $stockQty;
-                $prod = Product::find($productId);
-                $ppb = $prod->pieces_per_box > 0 ? $prod->pieces_per_box : 1;
-                $stock->quantity += ($stockQty / $ppb);
-                $stock->save();
-            }
-
-            // Prepare Stock Movement
-            $srMovements[] = [
-                'product_id' => $productId,
-                'type' => 'in',
-                'qty' => $stockQty,
-                'ref_type' => 'SR',
-                'ref_id' => $saleReturn->id,
-                'note' => 'Sale return approved',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
+            $stockService->adjustStock(
+                (int) $warehouseId,
+                (int) $productId,
+                (float) $stockQty,
+                $saleColor,
+                null,
+                null,
+                'SR',
+                (int) $saleReturn->id,
+                'Sale return approved',
+                true,
+                'in'
+            );
 
             // Update Sales Item (Decrement sold quantity and revenue)
             if ($sale && $sale->items) {
@@ -750,24 +743,29 @@ class SaleController extends Controller
                     $returnPrice = (float) ($saleItem->price ?? 0);
                     // Calculate discount per piece to ensure net total is correctly reduced
                     $discountPerPiece = $saleItem->total_pieces > 0 ? ($saleItem->discount_amount / $saleItem->total_pieces) : 0;
-                    
-                    $saleItem->total_pieces = max(0, $saleItem->total_pieces - $qty);
+
+                    $saleItem->total_pieces = max(0, (float) $saleItem->total_pieces - $stockQty);
                     $prod = Product::find($productId);
-                    $ppb = $prod->pieces_per_box > 0 ? $prod->pieces_per_box : 1;
+                    $ppb = $prod && $prod->pieces_per_box > 0 ? $prod->pieces_per_box : 1;
                     if (in_array($saleItem->size_mode, ['by_cartons', 'by_size'])) {
                         $saleItem->qty = $saleItem->total_pieces / $ppb;
                         $saleItem->loose_pieces = fmod((float)$saleItem->total_pieces, (float)$ppb);
+                    } elseif (abs((float) ($saleItem->uom_ratio ?? 1) - 1.0) > 0.00001) {
+                        $saleItem->qty = max(0, (float) $saleItem->qty - $qty);
+                        $saleItem->loose_pieces = 0;
                     } else {
                         $saleItem->qty = $saleItem->total_pieces;
                         $saleItem->loose_pieces = 0;
                     }
-                    
+
                     // Recalculate item total after return
-                    $newGross = $saleItem->total_pieces * $saleItem->price;
+                    $lineUnitPrice = ($saleItem->uom_ratio > 0 && abs((float)$saleItem->uom_ratio - 1.0) > 0.00001)
+                        ? ((float) $saleItem->qty * (float) $saleItem->price)
+                        : ($saleItem->total_pieces * (float) $saleItem->price);
                     $newDiscount = $saleItem->total_pieces * $discountPerPiece;
                     $saleItem->discount_amount = $newDiscount;
-                    $saleItem->total = max(0, $newGross - $newDiscount);
-                    
+                    $saleItem->total = max(0, $lineUnitPrice - $newDiscount);
+
                     $saleItem->save();
                 }
             }
@@ -1069,11 +1067,7 @@ class SaleController extends Controller
         $carpenters = \App\Models\Carpenter::active()->orderBy('name')->get();
 
         // Filter accounts (Cash/Bank) for Receipt Voucher
-        $accounts = \App\Models\Account::whereHas('head', function($q) {
-            $q->whereIn('name', ['Cash', 'Bank']);
-        })->where('status', 1)
-            ->orderBy('title')
-            ->get();
+        $accounts = \App\Services\BalanceService::getCashAndBankAccounts();
 
         // Find existing receipt voucher details to pre-populate payment rows accurately
         $receiptVoucher = \App\Models\VoucherMaster::where('remarks', 'like', "%#{$sale->invoice_no}%")
@@ -1428,11 +1422,22 @@ class SaleController extends Controller
                 } else {
                     $product = Product::findOrFail($pid);
 
-                    // USE INPUT PRICE (User might have changed it manually)
-                    $inputPrice = (float) ($request->price_per_piece[$index] ?? 0);
-                    $dbPrice = $inputPrice > 0 ? $inputPrice : ($product->sale_price_per_piece > 0 ? $product->sale_price_per_piece : 0);
+                    // QuickBooks POS Multi-UOM Price & Ratio resolution
+                    $uomRatioReq = isset($request->uom_ratio[$index]) && (float) $request->uom_ratio[$index] > 0 ? (float) $request->uom_ratio[$index] : 1.0;
+                    $uomNameReq = $request->uom_name[$index] ?? ($request->unit[$index] ?? null);
+                    $uomResolved = app(\App\Services\StockService::class)->resolveUomDetails($product, $uomNameReq, $uomRatioReq);
 
-                    \Log::info("SaleItem #{$index}: Product {$product->item_name}, InputPrice: {$inputPrice}, FinalPrice: {$dbPrice}");
+                    // USE INPUT PRICE (User override) else Priority 1 UOM tier price else base price * ratio
+                    $inputPrice = (float) ($request->price_per_piece[$index] ?? 0);
+                    if ($inputPrice > 0) {
+                        $dbPrice = $inputPrice;
+                    } elseif (!empty($uomNameReq) || abs($uomRatioReq - 1.0) > 0.00001) {
+                        $dbPrice = (float) ($uomResolved['price'] ?? 0);
+                    } else {
+                        $dbPrice = $product->sale_price_per_piece > 0 ? (float) $product->sale_price_per_piece : 0;
+                    }
+
+                    \Log::info("SaleItem #{$index}: Product {$product->item_name}, UOM: " . ($uomNameReq ?: '-') . ", InputPrice: {$inputPrice}, FinalPrice: {$dbPrice}");
 
                     $vData = [];
                     if (!empty($request->color[$index])) {
@@ -1539,10 +1544,13 @@ class SaleController extends Controller
                 // 'pkr' means fixed PKR amount;  anything else ('percent' or missing) = percentage
                 $discType = $request->discount_type[$index] ?? 'percent';
 
-                // QuickBooks POS UOM Multiplier & Unit Name
+                // QuickBooks POS UOM Multiplier & Unit Name (supports both >1 and <1 ratios e.g. 0.1)
                 $uomRatio = isset($request->uom_ratio[$index]) && (float)$request->uom_ratio[$index] > 0 ? (float)$request->uom_ratio[$index] : 1.0;
                 $uomName = $request->uom_name[$index] ?? ($request->unit[$index] ?? null);
-                if ($uomRatio > 1 || !empty($uomName)) {
+                if (isset($uomResolved) && $uomResolved['matched'] && abs($uomRatio - 1.0) < 0.00001) {
+                    $uomRatio = (float) $uomResolved['ratio'];
+                }
+                if (abs($uomRatio - 1.0) > 0.00001 || !empty($uomName)) {
                     $totalPieces = $qtyInput * $uomRatio;
                     $storedQtyBox = $qtyInput;
                 }
@@ -1552,7 +1560,7 @@ class SaleController extends Controller
                 $frontendNet   = (float) ($request->total[$index] ?? 0);
 
                 $calculatedGross = 0;
-                if ($uomRatio > 1 || !empty($uomName)) {
+                if (abs($uomRatio - 1.0) > 0.00001 || !empty($uomName)) {
                     $calculatedGross = round($qtyInput * $dbPrice, 2);
                 } elseif ($sizeMode === 'by_cartons') {
                     $subUnit = $request->sub_unit_mode[$index] ?? 'main';
@@ -1755,6 +1763,25 @@ class SaleController extends Controller
                 } else {
                     $inputCash = (float)($request->cash ?? 0);
                     $inputCard = (float)($request->card ?? 0);
+
+                    // If dynamic Multi-Account rows were submitted (receipt_account_id / payment_account_id) without top-level cash/card totals
+                    $multiAccIds = $request->input('receipt_account_id', $request->input('payment_account_id', []));
+                    $multiAmts = $request->input('receipt_amount', $request->input('payment_amount', []));
+                    if (($inputCash + $inputCard) <= 0.009 && is_array($multiAccIds) && is_array($multiAmts)) {
+                        $accModels = \App\Models\Account::with('head')->whereIn('id', array_filter($multiAccIds))->get()->keyBy('id');
+                        foreach ($multiAccIds as $idx => $accId) {
+                            $amt = (float) ($multiAmts[$idx] ?? 0);
+                            if ($amt > 0.009 && $accId && isset($accModels[$accId])) {
+                                $headName = strtolower($accModels[$accId]->head->name ?? '');
+                                $code = strtoupper($accModels[$accId]->account_code ?? '');
+                                if ($headName === 'cash' || $code === 'CASH') {
+                                    $inputCash += $amt;
+                                } else {
+                                    $inputCard += $amt;
+                                }
+                            }
+                        }
+                    }
                     $totalPaid = $inputCash + $inputCard;
 
                     // 100% Credit / Ledger / Account (No upfront cash or card)
@@ -1922,11 +1949,19 @@ class SaleController extends Controller
                                 $origSaleItem = $origSale->items->where('product_id', $rPid)->first();
                             }
 
-                            if (!$origSaleItem || $rQty > $origSaleItem->total_pieces) {
+                            $rUomRatio = (float) ($request->return_uom_ratio[$idx] ?? ($origSaleItem->uom_ratio ?? 1));
+                            if ($rUomRatio <= 0) $rUomRatio = 1.0;
+                            $rUomName = $request->return_uom_name[$idx] ?? ($origSaleItem->uom_name ?? null);
+                            $hasRUom = !empty($rUomName) || abs($rUomRatio - 1.0) > 0.00001;
+                            $rBaseQty = ($hasRUom && abs((float)($origSaleItem->uom_ratio ?? 1) - 1.0) > 0.00001)
+                                ? ($rQty * $rUomRatio)
+                                : $rQty;
+
+                            if (!$origSaleItem || $rBaseQty > (float) $origSaleItem->total_pieces + 0.0001) {
                                 $productName = $origSaleItem->product_name ?? "Product #" . ($rIsManual ? $rSaleItemId : $rPid);
                                 $maxReturnable = $origSaleItem ? $origSaleItem->total_pieces : 0;
                                 throw \Illuminate\Validation\ValidationException::withMessages([
-                                    'return_qty' => "Cannot return {$rQty} pieces of '{$productName}'. Maximum returnable: {$maxReturnable} pieces.",
+                                    'return_qty' => "Cannot return {$rQty} of '{$productName}'. Maximum returnable: {$maxReturnable}.",
                                 ]);
                             }
 
@@ -1951,11 +1986,13 @@ class SaleController extends Controller
                                 'color' => $rColor,
                                 'warehouse_id' => 1,
                                 'qty' => $rQty,
-                                'boxes' => $rQty / $ppb,
-                                'loose_pieces' => $rQty % $ppb,
+                                'boxes' => $ppb > 0 ? ($rQty / $ppb) : $rQty,
+                                'loose_pieces' => $ppb > 1 ? fmod($rQty, $ppb) : 0,
                                 'price' => $rPrice,
                                 'item_discount' => 0,
-                                'unit' => 'pc',
+                                'unit' => $rUomName ?: 'pc',
+                                'uom_name' => $rUomName,
+                                'uom_ratio' => $rUomRatio,
                                 'line_total' => $lineTotal,
                             ]);
 
@@ -1964,14 +2001,11 @@ class SaleController extends Controller
                                     'vendor_id' => $origSaleItem->vendor_id,
                                     'product_name' => $origSaleItem->product_name,
                                     'qty' => $rQty,
-                            // Normalize qty for stock based on variant conv_factor
                                     'purchase_price' => $origSaleItem->purchase_price,
                                 ];
                             } else {
-                                // Restore stock — preserve original conversion for carton/size (pieces × conv_factor).
-                                // For kg/gm products return_qty is already KG (max returnable = total_pieces = KG) — use as-is.
-                                $stockQty = $rQty;
-                                if (!empty($rColor)) {
+                                $stockQty = $rBaseQty;
+                                if (!$hasRUom && !empty($rColor)) {
                                     try {
                                         $b64Decoded = base64_decode($rColor, true);
                                         $variantData = $b64Decoded !== false ? json_decode($b64Decoded, true) : null;
@@ -1980,9 +2014,7 @@ class SaleController extends Controller
                                         }
                                         if (is_array($variantData) && isset($variantData['conv_factor'])) {
                                             $origSizeMode = $origSaleItem->size_mode ?? '';
-                                            if (in_array($origSizeMode, ['by_kg', 'by_gm'])) {
-                                                $stockQty = $rQty;
-                                            } else {
+                                            if (!in_array($origSizeMode, ['by_kg', 'by_gm'])) {
                                                 $factor = (float)$variantData['conv_factor'];
                                                 if ($factor > 0) {
                                                     $stockQty = $rQty * $factor;
@@ -1991,38 +2023,21 @@ class SaleController extends Controller
                                         }
                                     } catch (\Exception $e) {}
                                 }
-                                // Restore stock
-                                $stock = \App\Models\WarehouseStock::where('warehouse_id', 1)
-                                    ->where('product_id', $rPid)
-                                    ->lockForUpdate()
-                                    ->first();
 
-                                if ($stock) {
-                                    $newTotalPieces = $stock->total_pieces + $stockQty;
-                                    $stock->total_pieces = $newTotalPieces;
-                                    $stock->quantity = $newTotalPieces / $ppb;
-                                    $stock->save();
-                                } else {
-                                    \App\Models\WarehouseStock::create([
-                                        'warehouse_id' => 1,
-                                        'product_id' => $rPid,
-                                        'total_pieces' => $stockQty,
-                                        'quantity' => $stockQty / $ppb,
-                                        'price' => 0
-                                    ]);
-                                }
-
-                                // Movement
-                                $movements[] = [
-                                    'product_id' => $rPid,
-                                    'type' => 'in',
-                                    'qty' => $stockQty,
-                                    'ref_type' => 'SALE_RETURN',
-                                    'ref_id' => $returnHeader->id,
-                                    'note' => "Exchange Return #{$nextInvoice} on Sale #{$sale->invoice_no}",
-                                    'created_at' => now(),
-                                    'updated_at' => now(),
-                                ];
+                                $returnWhId = (int) ($origSaleItem->warehouse_id ?: 1);
+                                app(\App\Services\StockService::class)->adjustStock(
+                                    $returnWhId,
+                                    (int) $rPid,
+                                    (float) $stockQty,
+                                    $rColor,
+                                    null,
+                                    null,
+                                    'SALE_RETURN',
+                                    (int) $returnHeader->id,
+                                    "Exchange Return #{$nextInvoice} on Sale #{$sale->invoice_no}",
+                                    true,
+                                    'in'
+                                );
                             }
                             
                             // Note: We DO NOT decrement from the original Sale Item.
@@ -2356,8 +2371,8 @@ class SaleController extends Controller
                         }
 
                         // AUTO RECEIPT (ENTRY 2: THE PAYMENT & MULTI-ACCOUNT TENDER)
-                        $receiptAccIds = $request->input('receipt_account_id', []);
-                        $receiptAmts = $request->input('receipt_amount', []);
+                        $receiptAccIds = $request->input('receipt_account_id', $request->input('payment_account_id', []));
+                        $receiptAmts = $request->input('receipt_amount', $request->input('payment_amount', []));
 
                         $filteredAccIds = [];
                         $filteredAmts = [];
@@ -2516,68 +2531,77 @@ class SaleController extends Controller
     public function handleStockImpact(Sale $sale, $type = 'out', $allowNegative = false)
     {
         // Type: 'out' (Sale Posted), 'in' (Sale Cancelled), 'return' (Returned)
-
-        // Load items relationship if not already loaded
         $sale->load('items.product');
 
-        // Locate Primary Shop Location (Warehouse with location = 'Shop' or Warehouse #1)
         $shopWh = Warehouse::where('location', 'Shop')->first() ?: Warehouse::find(1);
-        $shopWhId = $shopWh ? (int)$shopWh->id : 1;
+        $shopWhId = $shopWh ? (int) $shopWh->id : 1;
+        $stockService = app(\App\Services\StockService::class);
 
         foreach ($sale->items as $item) {
-            // Outsourced / Manual products do not affect warehouse stock
             if ($item->is_manual || empty($item->product_id)) {
                 continue;
             }
 
-            // Calculate stock deduction quantity (for Kg products, total_pieces in WarehouseStock = total Kg)
-            $productMode = $item->product->size_mode ?? '';
-            $qtyPieces = (float)$item->total_pieces;
+            $product = $item->product;
+            $productMode = $product->size_mode ?? '';
+            $qtyPieces = (float) $item->total_pieces;
 
-            if ($productMode === 'by_kg' || $productMode === 'by_gm') {
-                $qtyPieces = (float) ($item->total_pieces > 0 ? $item->total_pieces : $item->qty);
+            if (($productMode === 'by_kg' || $productMode === 'by_gm') && $qtyPieces <= 0) {
+                $qtyPieces = (float) $item->qty;
             }
-
             if ($qtyPieces <= 0) {
                 continue;
             }
 
-            $ppb = ($item->product && $item->product->pieces_per_box > 0) ? $item->product->pieces_per_box : 1;
+            $variantMatch = $product ? $stockService->resolveVariant($product, $item->color) : null;
+            $vKey = $variantMatch['variant_key'] ?? null;
+            $vIdx = $variantMatch['index'] ?? null;
 
             if ($type === 'out') {
-                // Get or initialize Shop Stock
-                $shopStock = WarehouseStock::firstOrCreate(
-                    ['product_id' => $item->product_id, 'warehouse_id' => $shopWhId],
-                    ['total_pieces' => 0, 'quantity' => 0]
-                );
-                $shopStock = WarehouseStock::where('id', $shopStock->id)->lockForUpdate()->first();
+                // Ensure Shop row (per-variant when product has variants) exists cleanly
+                $shopStock = $stockService->resolveOrCreateStockRow($shopWhId, $product, $item->color, $vIdx);
+                $requestedWhId = $item->warehouse_id ? (int) $item->warehouse_id : $shopWhId;
 
-                // Target warehouse requested on sale line item
-                $requestedWhId = $item->warehouse_id ? (int)$item->warehouse_id : $shopWhId;
-
-                // RULE: If sale is sourced from a warehouse other than shop,
-                // FIRST transfer from that warehouse to shop, THEN sell from shop!
+                // RULE: Transfer from requested source warehouse to Shop first if requestedWh != shopWh
                 if ($requestedWhId !== $shopWhId) {
                     $srcStock = WarehouseStock::where('product_id', $item->product_id)
                         ->where('warehouse_id', $requestedWhId)
+                        ->when($vKey !== null, fn ($q) => $q->where('variant_key', $vKey))
+                        ->when($vKey === null, fn ($q) => $q->whereNull('variant_key'))
                         ->lockForUpdate()
                         ->first();
 
-                    $srcAvail = $srcStock ? (float)$srcStock->total_pieces : 0;
+                    $srcAvail = $srcStock ? (float) $srcStock->total_pieces : 0;
                     $transferQty = min($qtyPieces, $srcAvail);
 
                     if ($transferQty > 0) {
-                        // Deduct from Source Warehouse
-                        $srcStock->total_pieces -= $transferQty;
-                        $srcStock->quantity = round($srcStock->total_pieces / $ppb, 2);
-                        $srcStock->save();
+                        $stockService->adjustStock(
+                            $requestedWhId,
+                            (int) $item->product_id,
+                            -$transferQty,
+                            $item->color,
+                            $vIdx,
+                            null,
+                            'stock_transfer',
+                            $sale->id,
+                            "Transfer out to Shop (Wh #{$shopWhId}) for Sale #{$sale->invoice_no}",
+                            true,
+                            'out'
+                        );
+                        $shopStock = $stockService->adjustStock(
+                            $shopWhId,
+                            (int) $item->product_id,
+                            $transferQty,
+                            $item->color,
+                            $vIdx,
+                            null,
+                            'stock_transfer',
+                            $sale->id,
+                            "Transfer in from Warehouse #{$requestedWhId} to Shop for Sale #{$sale->invoice_no}",
+                            true,
+                            'in'
+                        );
 
-                        // Add to Shop Warehouse
-                        $shopStock->total_pieces += $transferQty;
-                        $shopStock->quantity = round($shopStock->total_pieces / $ppb, 2);
-                        $shopStock->save();
-
-                        // Record StockTransfer
                         \App\Models\StockTransfer::create([
                             'from_warehouse_id' => $requestedWhId,
                             'to_warehouse_id' => $shopWhId,
@@ -2586,37 +2610,17 @@ class SaleController extends Controller
                             'quantity' => $transferQty,
                             'remarks' => "Auto-transfer from Wh #{$requestedWhId} to Shop for POS Sale #{$sale->invoice_no}",
                         ]);
-
-                        // Record Movements
-                        DB::table('stock_movements')->insert([
-                            'product_id' => $item->product_id,
-                            'type' => 'out',
-                            'qty' => -$transferQty,
-                            'ref_type' => 'stock_transfer',
-                            'ref_id' => $sale->id,
-                            'note' => "Transfer out to Shop (Wh #{$shopWhId}) for Sale #{$sale->invoice_no}",
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ]);
-
-                        DB::table('stock_movements')->insert([
-                            'product_id' => $item->product_id,
-                            'type' => 'in',
-                            'qty' => $transferQty,
-                            'ref_type' => 'stock_transfer',
-                            'ref_id' => $sale->id,
-                            'note' => "Transfer in from Warehouse #{$requestedWhId} to Shop for Sale #{$sale->invoice_no}",
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ]);
                     }
                 }
 
-                // If Shop still has insufficient stock, auto-pull deficit from other warehouses into Shop
-                if ($shopStock->total_pieces < $qtyPieces) {
-                    $deficit = $qtyPieces - $shopStock->total_pieces;
+                // Refresh shop row balance & auto-pull deficit for THIS variant from other warehouses if needed
+                $shopStock->refresh();
+                if ((float) $shopStock->total_pieces < $qtyPieces) {
+                    $deficit = $qtyPieces - (float) $shopStock->total_pieces;
                     $otherStocks = WarehouseStock::where('product_id', $item->product_id)
                         ->where('warehouse_id', '!=', $shopWhId)
+                        ->when($vKey !== null, fn ($q) => $q->where('variant_key', $vKey))
+                        ->when($vKey === null, fn ($q) => $q->whereNull('variant_key'))
                         ->where('total_pieces', '>', 0)
                         ->orderByDesc('total_pieces')
                         ->lockForUpdate()
@@ -2624,17 +2628,36 @@ class SaleController extends Controller
 
                     foreach ($otherStocks as $oStock) {
                         if ($deficit <= 0) break;
-                        $avail = (float)$oStock->total_pieces;
+                        $avail = (float) $oStock->total_pieces;
                         if ($avail <= 0) continue;
                         $takeQty = min($deficit, $avail);
 
-                        $oStock->total_pieces -= $takeQty;
-                        $oStock->quantity = round($oStock->total_pieces / $ppb, 2);
-                        $oStock->save();
-
-                        $shopStock->total_pieces += $takeQty;
-                        $shopStock->quantity = round($shopStock->total_pieces / $ppb, 2);
-                        $shopStock->save();
+                        $stockService->adjustStock(
+                            (int) $oStock->warehouse_id,
+                            (int) $item->product_id,
+                            -$takeQty,
+                            $item->color,
+                            $vIdx,
+                            null,
+                            'stock_transfer',
+                            $sale->id,
+                            "Transfer out to Shop (Wh #{$shopWhId}) for Sale #{$sale->invoice_no}",
+                            true,
+                            'out'
+                        );
+                        $shopStock = $stockService->adjustStock(
+                            $shopWhId,
+                            (int) $item->product_id,
+                            $takeQty,
+                            $item->color,
+                            $vIdx,
+                            null,
+                            'stock_transfer',
+                            $sale->id,
+                            "Transfer in from Wh #{$oStock->warehouse_id} to Shop for Sale #{$sale->invoice_no}",
+                            true,
+                            'in'
+                        );
 
                         \App\Models\StockTransfer::create([
                             'from_warehouse_id' => $oStock->warehouse_id,
@@ -2645,85 +2668,47 @@ class SaleController extends Controller
                             'remarks' => "Auto-transfer deficit from Wh #{$oStock->warehouse_id} to Shop for POS Sale #{$sale->invoice_no}",
                         ]);
 
-                        DB::table('stock_movements')->insert([
-                            'product_id' => $item->product_id,
-                            'type' => 'out',
-                            'qty' => -$takeQty,
-                            'ref_type' => 'stock_transfer',
-                            'ref_id' => $sale->id,
-                            'note' => "Transfer out to Shop (Wh #{$shopWhId}) for Sale #{$sale->invoice_no}",
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ]);
-
-                        DB::table('stock_movements')->insert([
-                            'product_id' => $item->product_id,
-                            'type' => 'in',
-                            'qty' => $takeQty,
-                            'ref_type' => 'stock_transfer',
-                            'ref_id' => $sale->id,
-                            'note' => "Transfer in from Wh #{$oStock->warehouse_id} to Shop for Sale #{$sale->invoice_no}",
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ]);
-
                         $deficit -= $takeQty;
                     }
                 }
 
-                // Final check on Shop stock
-                if ($shopStock->total_pieces < $qtyPieces) {
-                    if (!$allowNegative) {
-                        $availFormatted = number_format(max(0, $shopStock->total_pieces), 3);
-                        $unitLabel = in_array($productMode, ['by_kg', 'by_gm']) ? 'Kg' : 'Pcs';
-                        throw new \Exception('Insufficient stock for '.$item->product_name.'. Available across all locations: '.$availFormatted.' '.$unitLabel);
-                    }
+                $shopStock->refresh();
+                if ((float) $shopStock->total_pieces < $qtyPieces && !$allowNegative) {
+                    $availFormatted = number_format(max(0, (float) $shopStock->total_pieces), 3);
+                    $unitLabel = in_array($productMode, ['by_kg', 'by_gm']) ? 'Kg' : ($product->unit->name ?? 'Pcs');
+                    throw new \Exception('Insufficient stock for ' . $item->product_name . '. Available across all locations: ' . $availFormatted . ' ' . $unitLabel);
                 }
 
-                // Deduct from Shop
-                $shopStock->total_pieces -= $qtyPieces;
-                $shopStock->quantity = round($shopStock->total_pieces / $ppb, 2);
-                $shopStock->save();
+                $stockService->adjustStock(
+                    $shopWhId,
+                    (int) $item->product_id,
+                    -$qtyPieces,
+                    $item->color,
+                    $vIdx,
+                    null,
+                    'sale',
+                    $sale->id,
+                    'Sale Posted #' . $sale->invoice_no . ' (Sold from Shop)',
+                    true,
+                    'out'
+                );
 
-                // Movement
-                DB::table('stock_movements')->insert([
-                    'product_id' => $item->product_id,
-                    'type' => 'out',
-                    'qty' => -$qtyPieces, // Negative for OUT
-                    'ref_type' => 'sale',
-                    'ref_id' => $sale->id,
-                    'note' => 'Sale Posted #'.$sale->invoice_no.' (Sold from Shop)',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-
-                // Update sale item to indicate it was dispensed from Shop
                 $item->warehouse_id = $shopWhId;
                 $item->save();
-
             } elseif ($type === 'in' || $type === 'return') {
-                // Restore directly to Shop (Warehouse #1)
-                $shopStock = WarehouseStock::firstOrCreate(
-                    ['product_id' => $item->product_id, 'warehouse_id' => $shopWhId],
-                    ['total_pieces' => 0, 'quantity' => 0]
+                $stockService->adjustStock(
+                    $shopWhId,
+                    (int) $item->product_id,
+                    $qtyPieces,
+                    $item->color,
+                    $vIdx,
+                    null,
+                    'sale_' . $type,
+                    $sale->id,
+                    'Sale ' . ucfirst($type) . ' #' . $sale->invoice_no . ' (Restored to Shop)',
+                    true,
+                    'in'
                 );
-                $shopStock = WarehouseStock::where('id', $shopStock->id)->lockForUpdate()->first();
-
-                $shopStock->total_pieces += $qtyPieces;
-                $shopStock->quantity = round($shopStock->total_pieces / $ppb, 2);
-                $shopStock->save();
-
-                // Movement
-                DB::table('stock_movements')->insert([
-                    'product_id' => $item->product_id,
-                    'type' => 'in',
-                    'qty' => $qtyPieces,
-                    'ref_type' => 'sale_'.$type, // sale_in (cancel), sale_return
-                    'ref_id' => $sale->id,
-                    'note' => 'Sale '.ucfirst($type).' #'.$sale->invoice_no.' (Restored to Shop)',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
             }
         }
     }
@@ -2882,9 +2867,9 @@ class SaleController extends Controller
                 'unit' => !empty($item->uom_name) ? $item->uom_name : ($item->product->unit->name ?? ''), // QuickBooks UOM or standard unit
                 'uom_name' => $item->uom_name ?? '',
                 'uom_ratio' => (float)($item->uom_ratio ?? 1),
-                'qty' => (!empty($item->uom_name) && (float)($item->uom_ratio ?? 1) > 1) ? (float)$item->qty : (int) $item->total_pieces,
+                'qty' => (!empty($item->uom_name) || abs((float)($item->uom_ratio ?? 1) - 1.0) > 0.00001) ? (float)$item->qty : (float)$item->total_pieces,
                 'qty_box' => (float) $item->qty, // Store Box Count separately
-                'total_pieces' => (int) $item->total_pieces,
+                'total_pieces' => (float) $item->total_pieces,
                 'loose_pieces' => (int) $item->loose_pieces,
                 'price' => (float) $item->price, // Price Per Piece / Unit
                 'discount' => (float) $item->discount_percent, // Legacy
