@@ -7579,8 +7579,8 @@ $(document).ready(function() {
                 Swal.fire({
                     title: 'Customer Required',
                     text: isNetRefund
-                        ? 'Walk-in customer ke ledger me refund add nahi ho sakta kyunki walk-in ka ledger nahi hota. Cash wapas karein ya bank se transfer karein, ya customer select karein.'
-                        : 'Account (Ledger) sale sirf registered / main customer ke liye hai. Walk-in customer ko pori payment karni hogi. Barah-e-karam pehle customer select karein.',
+                        ? 'Walk-in customer ledger refund is not possible because walk-in customers do not have a ledger. Please return cash or bank se transfer karein, ya customer select karein.'
+                        : 'Account (Ledger) sale is only for registered / main customers. Walk-in customer must pay full amount. Please-e-karam pehle customer select karein.',
                     icon: 'warning',
                     confirmButtonText: '<i class="fas fa-user-plus me-1"></i> Select Customer',
                     confirmButtonColor: '#2563eb'
@@ -7621,7 +7621,7 @@ $(document).ready(function() {
                 Swal.fire({
                     title: 'Customer Required for Credit',
                     text: isNetRefund
-                        ? 'Walk-in customer ka ledger nahi hota. Barah-e-karam Cash ya Bank refund select karein.'
+                        ? 'Walk-in customers do not have a ledger. Please select Cash or Bank refund.'
                         : 'Credit / Ledger sale sirf registered / main customer ke liye hai. Walk-in customer ko pori payment karni hogi.',
                     icon: 'warning',
                     confirmButtonText: '<i class="fas fa-user-plus me-1"></i> Select Customer',
@@ -9491,7 +9491,7 @@ $(document).ready(function() {
             if (!walkinName) {
                 Swal.fire({
                     title: 'Customer Name Required',
-                    text: 'Walk-in customer ka naam daalna zarori hai. Pehle "Edit Walk-in" se naam enter karein.',
+                    text: 'Walk-in customer name is required. Please enter the name via "Edit Walk-in" first.',
                     icon: 'warning',
                     confirmButtonText: '<i class="fas fa-user-edit me-1"></i> Enter Name',
                     confirmButtonColor: '#d97706'
@@ -9506,7 +9506,7 @@ $(document).ready(function() {
         if (actionType === 'sale' && isWalkin && (unpaidKhata > 0.05 || currentActivePaymentMethod === 'account')) {
             Swal.fire({
                 title: 'Customer Required',
-                text: 'Account / Ledger sale sirf registered / main customer ke liye hai. Walk-in customer ko pori payment karni hogi. Barah-e-karam pehle customer select karein.',
+                text: 'Account / Ledger sale is only for registered / main customers. Walk-in customer must pay in full. Parah-e-karam pehle customer select karein.',
                 icon: 'warning',
                 confirmButtonText: '<i class="fas fa-user-plus me-1"></i> Select Customer',
                 confirmButtonColor: '#2563eb'
@@ -9584,7 +9584,7 @@ $(document).ready(function() {
                                     Do you still want to sell?
                                 </div>
                                 <div class="text-muted small mt-2" style="font-size: 11px;">
-                                    Agar aap <strong>Yes, Sell Anyway</strong> karenge to negative stock record ho jayega aur sale confirm create ho jayegi.
+                                    If you click <strong>Yes, Sell Anyway</strong>, negative stock will be recorded and the sale will be confirmed.
                                 </div>
                             </div>
                         `,
@@ -9738,7 +9738,7 @@ $(document).ready(function() {
                             <p class="mb-2 text-success"><i class="fas fa-check-circle me-1"></i> Sales receipt posted to ledger and inventory deducted.</p>
                             <div class="alert alert-warning py-2 px-3 mb-0" style="font-size: 13px;">
                                 <i class="fas fa-shopping-basket me-1"></i> <strong>Local Market Items:</strong><br>
-                                Is sale mein shortage / out-of-stock items hain jo local market se mangwane hain. Kya aap <strong>Local Market Purchase Slip</strong> print karna chahte hain?
+                                This sale has shortage / out-of-stock items that need to be sourced from the local market. Do you want to also print a <strong>Local Market Purchase Slip</strong> print karna chahte hain?
                             </div>
                         </div>
                     `,
@@ -9795,7 +9795,7 @@ $(document).ready(function() {
                             <div class="text-start">
                                 <div class="alert alert-warning py-2 px-3 mb-0" style="font-size: 13px;">
                                     <i class="fas fa-shopping-basket me-1"></i> <strong>Local Market Items:</strong><br>
-                                    Is sale mein shortage items hain. Kya aap <strong>Local Market Purchase Slip</strong> bhi print karna chahte hain?
+                                    This sale has shortage items. Do you also want to print a <strong>Local Market Purchase Slip</strong>?
                                 </div>
                             </div>
                         `,

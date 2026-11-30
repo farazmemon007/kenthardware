@@ -745,7 +745,7 @@
                                         Do you still want to sell / update?
                                     </div>
                                     <div class="text-muted small mt-2" style="font-size: 11px;">
-                                        Agar aap <strong>Yes, Proceed Anyway</strong> karenge to negative stock update ho jayega aur invoice save ho jayegi.
+                                        If you click <strong>Yes, Proceed Anyway</strong>, negative stock will be updated and the invoice will be saved.
                                     </div>
                                 </div>
                             `,
@@ -915,7 +915,7 @@
                 }
                 ok = false;
                 if (!firstMessage) {
-                    firstMessage = 'Bara-e-karam sale mein item select karein (Row ' + (rowIndex + 1) + ')';
+                    firstMessage = 'Please select an item in the sale (Row ' + (rowIndex + 1) + ')';
                     firstEl = $prod;
                 }
                 markInvalid($prod);

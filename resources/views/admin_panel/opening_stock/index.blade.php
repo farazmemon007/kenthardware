@@ -27,7 +27,7 @@
 
     /* Container: strictly contained within viewport, ZERO whole-page vertical scroll */
     .opening-stock-wrapper {
-        height: calc(100vh - 60px);
+        height: calc(100vh - 52px);
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -37,14 +37,14 @@
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
-    /* ── Top Window Title Bar (Navy Blue Gradient) ── */
+    /* ── Top Window Title Bar (Navy Blue Gradient) — Compact Top Controls, Larger Table ── */
     .op-top-bar {
         flex-shrink: 0;
-        margin-bottom: 4px;
+        margin-bottom: 2px;
     }
     .qb-win-header {
-        height: 36px !important;
-        min-height: 36px !important;
+        min-height: 32px !important;
+        height: auto !important;
         background: linear-gradient(180deg, #18385e 0%, #102641 100%) !important;
         color: #ffffff !important;
         border-radius: 4px;
@@ -53,22 +53,24 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0 10px;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 2px 10px;
         box-shadow: 0 2px 4px rgba(0,0,0,0.25);
-        margin-bottom: 4px !important;
+        margin-bottom: 2px !important;
     }
     .qb-win-title {
         display: flex;
         align-items: center;
-        gap: 8px;
-        font-size: 13.5px;
+        gap: 7px;
+        font-size: 14.5px;
         font-weight: 800;
         letter-spacing: 0.3px;
         color: #ffffff;
     }
-    .qb-win-title i { color: #93c5fd; font-size: 14px; }
+    .qb-win-title i { color: #93c5fd; font-size: 15px; }
     .qb-win-sub {
-        font-size: 10.5px;
+        font-size: 11px;
         font-weight: 600;
         color: #93c5fd;
         text-transform: uppercase;
@@ -80,7 +82,7 @@
         background: rgba(255,255,255,0.15);
         border: 1px solid rgba(255,255,255,0.3);
         border-radius: 4px;
-        padding: 0 8px;
+        padding: 0 7px;
         height: 24px;
         display: inline-flex;
         align-items: center;
@@ -93,15 +95,15 @@
         border: none;
         outline: none;
         background: transparent;
-        font-size: 11.5px;
+        font-size: 12.5px;
         font-weight: 600;
         color: #ffffff;
         cursor: pointer;
         padding: 0 4px;
         min-width: 120px;
-        max-width: 190px;
+        max-width: 195px;
     }
-    .op-header-select option { color: #0f172a; background: #ffffff; }
+    .op-header-select option { color: #0f172a; background: #ffffff; font-size: 13.5px; }
 
     /* ── QuickBooks Glossy Buttons ── */
     .qb-btn-blue {
@@ -111,15 +113,17 @@
         box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 2px rgba(0,0,0,0.2) !important;
         color: #ffffff !important;
         font-weight: 700 !important;
-        font-size: 11.5px !important;
-        padding: 3px 10px !important;
-        height: 26px !important;
+        font-size: 12px !important;
+        padding: 2px 9px !important;
+        min-height: 24px !important;
+        height: 24px !important;
         display: inline-flex;
         align-items: center;
         gap: 5px;
         cursor: pointer;
         transition: filter 0.1s ease;
         text-decoration: none !important;
+        white-space: nowrap;
     }
     .qb-btn-blue:hover { filter: brightness(1.1); color: #ffffff !important; }
 
@@ -130,34 +134,38 @@
         box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.2) !important;
         color: #ffffff !important;
         font-weight: 700 !important;
-        font-size: 11.5px !important;
-        padding: 3px 12px !important;
-        height: 26px !important;
+        font-size: 12px !important;
+        padding: 2px 10px !important;
+        min-height: 24px !important;
+        height: 24px !important;
         display: inline-flex;
         align-items: center;
         gap: 5px;
         cursor: pointer;
         transition: filter 0.1s ease;
         text-decoration: none !important;
+        white-space: nowrap;
     }
     .qb-btn-green:hover { filter: brightness(1.1); color: #ffffff !important; }
 
     /* Action Button (white-to-lightblue) */
     .odoo-action-btn {
-        background: linear-gradient(180deg, #ffffff 0%, #edf3fa 100%) !important;
-        border: 1px solid #8ca4c3 !important;
-        color: #18385e !important;
+        background: linear-gradient(180deg, #ffffff 0%, #e4ecf6 100%) !important;
+        border: 1.5px solid #3f5c80 !important;
+        color: #0a192b !important;
         font-weight: 700 !important;
-        border-radius: 3px !important;
+        border-radius: 4px !important;
+        min-height: 24px !important;
         height: 24px !important;
-        padding: 0 8px !important;
-        font-size: 11px !important;
+        padding: 1px 9px !important;
+        font-size: 12px !important;
         display: inline-flex !important;
         align-items: center !important;
         gap: 4px;
         box-shadow: 0 1px 1px rgba(0,0,0,0.08);
         transition: all 0.12s ease;
         cursor: pointer;
+        white-space: nowrap;
     }
     .odoo-action-btn:hover {
         background: #dbeafe !important;
@@ -168,19 +176,19 @@
     /* ── Sub-Ribbon (Filter/Stat Bar) ── */
     .op-stat-ribbon {
         flex-shrink: 0;
-        margin-bottom: 4px;
+        margin-bottom: 2px;
     }
     .qb-sub-ribbon {
         background: linear-gradient(180deg, #edf3fa 0%, #d4e0ee 100%) !important;
         border: 1px solid #b2c5dc;
         border-radius: 4px;
-        padding: 4px 8px;
-        margin-bottom: 4px !important;
+        padding: 3px 8px;
+        margin-bottom: 2px !important;
         display: flex;
         align-items: center;
         justify-content: flex-start;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 5px;
         box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
     }
     .qb-kpi-group {
@@ -193,16 +201,17 @@
     /* Filter tabs styled as KPI chips */
     .op-filter-tab {
         background: #ffffff;
-        border: 1px solid #8ca4c3;
+        border: 1.5px solid #476282;
         border-radius: 4px;
-        padding: 2px 10px;
-        height: 26px;
+        padding: 1px 9px;
+        min-height: 24px;
+        height: 24px;
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
-        color: #193452;
+        color: #0a192b;
         cursor: pointer;
         transition: all 0.12s ease;
         box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 1px rgba(0,0,0,0.05);
@@ -221,9 +230,9 @@
     .op-filter-tab.active .op-tab-count { background: rgba(255,255,255,0.25); color: #fff; border-color: rgba(255,255,255,0.4); }
     .op-tab-label { font-weight: 700; letter-spacing: 0.1px; }
     .op-tab-count {
-        font-size: 10.5px;
+        font-size: 11px;
         font-weight: 800;
-        padding: 1px 6px;
+        padding: 0px 6px;
         border-radius: 8px;
         font-family: Consolas, monospace;
         background: rgba(255,255,255,0.9);
@@ -240,7 +249,7 @@
         flex: 1;
         min-height: 0;
         background: #ffffff;
-        border: 1px solid #aebfd4;
+        border: 1.5px solid #5c7899;
         border-radius: 4px;
         box-shadow: 0 1px 3px rgba(0,0,0,0.08);
         display: flex;
@@ -251,20 +260,51 @@
     /* ── Product Hero Bar ── */
     .op-product-hero {
         flex-shrink: 0;
-        background: linear-gradient(180deg, #edf3fa 0%, #d4e0ee 100%);
-        border-bottom: 1px solid #b2c5dc;
-        padding: 5px 10px;
+        background: linear-gradient(180deg, #e4ecf6 0%, #c7d6ea 100%);
+        border-bottom: 1.5px solid #5c7899;
+        padding: 3px 10px;
     }
 
     /* ── Bulk Action Toolbar ── */
     .op-bulk-toolbar {
         flex-shrink: 0;
-        background: #f7f9fc;
-        border-bottom: 1px solid #b2c5dc;
-        padding: 5px 10px;
+        background: #edf2f8;
+        border-bottom: 1.5px solid #5c7899;
+        padding: 3px 10px;
+    }
+    .op-bulk-toolbar .loc-segment-switch {
+        height: 24px;
+    }
+    .op-bulk-toolbar .loc-segment-switch label {
+        padding: 1px 6px !important;
+        font-size: 11px !important;
+    }
+    #bulkWarehouseSelect,
+    #bulkRackShelfSelect {
+        font-family: inherit !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        height: 25px !important;
+        padding: 1px 6px !important;
+        border: 1.5px solid #3f5c80 !important;
+        border-radius: 4px !important;
+        background-color: #ffffff !important;
+        color: #020617 !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    #bulkWarehouseSelect:hover,
+    #bulkRackShelfSelect:hover {
+        border-color: #102641 !important;
+    }
+    #bulkWarehouseSelect:focus,
+    #bulkRackShelfSelect:focus {
+        border-color: #1d4ed8 !important;
+        box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.18) !important;
+        outline: none;
     }
 
-    /* ── Matrix Table Container ── */
+    /* ── Matrix Table Container (Maximized Height + Expanded Row Controls) ── */
     .op-matrix-container {
         flex: 1;
         min-height: 0;
@@ -277,7 +317,7 @@
     /* ── Matrix Table ── */
     .op-matrix-table {
         margin-bottom: 0;
-        font-size: 11px;
+        font-size: 14.5px;
         border-collapse: separate;
         border-spacing: 0;
         width: 100%;
@@ -286,27 +326,27 @@
         position: sticky;
         top: 0;
         z-index: 10;
-        background: linear-gradient(180deg, #f7f9fc 0%, #e2eaf3 100%) !important;
-        color: #193452 !important;
-        font-weight: 700 !important;
-        font-size: 10px !important;
-        letter-spacing: 0.3px;
+        background: linear-gradient(180deg, #e8eff7 0%, #cfdceb 100%) !important;
+        color: #0a192b !important;
+        font-weight: 800 !important;
+        font-size: 11.5px !important;
+        letter-spacing: 0.2px;
         text-transform: uppercase;
-        padding: 4px 6px;
+        padding: 5px 5px;
         vertical-align: middle;
-        border-bottom: 2px solid #aebfd4 !important;
-        border-right: 1px solid #c9d7e5 !important;
+        border-bottom: 2px solid #5c7899 !important;
+        border-right: 1px solid #8fa6c2 !important;
         border-top: none;
         white-space: nowrap;
     }
     .op-matrix-table thead th:last-child { border-right: none !important; }
     .op-matrix-table th.col-select,
     .op-matrix-table td.col-select {
-        width: 36px !important;
-        min-width: 36px !important;
-        max-width: 36px !important;
+        width: 38px !important;
+        min-width: 38px !important;
+        max-width: 38px !important;
         text-align: center !important;
-        padding: 2px 2px !important;
+        padding: 3px 3px !important;
         vertical-align: middle !important;
     }
     .op-matrix-table .col-select input[type="checkbox"],
@@ -318,8 +358,8 @@
         display: inline-block !important;
         vertical-align: middle !important;
         cursor: pointer;
-        width: 15px !important;
-        height: 15px !important;
+        width: 18px !important;
+        height: 18px !important;
         accent-color: #18385e;
     }
     .op-matrix-table tbody tr {
@@ -332,7 +372,7 @@
     }
     .op-matrix-table tbody tr:hover td .odoo-input,
     .op-matrix-table tbody tr:hover td select {
-        border-color: #86efac;
+        border-color: #16a34a !important;
     }
     .op-matrix-table tbody tr.qb-active-row td {
         background-color: #d5eed7 !important;
@@ -351,65 +391,91 @@
         border-left: 3px solid #10b981 !important;
     }
     .op-matrix-table tbody td {
-        padding: 2px 4px;
+        padding: 7px 6px;
         vertical-align: middle;
-        border-bottom: 1px solid #e2e8f0;
-        border-right: 1px solid #edf2f7;
-        font-size: 11px;
-        color: #1a202c;
+        border-bottom: 1px solid #cbd5e1;
+        border-right: 1px solid #dbe4ef;
+        font-size: 14.5px;
+        color: #020617;
     }
     .op-matrix-table tbody td:last-child { border-right: none; }
 
     /* ── Odoo Cell Inputs ── */
     .odoo-input {
-        font-size: 11px !important;
-        font-weight: 600 !important;
-        height: 24px !important;
-        border-radius: 3px !important;
-        border: 1px solid #8ca4c3 !important;
-        padding: 1px 5px !important;
+        font-family: inherit !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        height: 35px !important;
+        border-radius: 4px !important;
+        border: 1.5px solid #3f5c80 !important;
+        padding: 3px 6px !important;
         background-color: #ffffff !important;
-        color: #0f172a !important;
+        color: #020617 !important;
         transition: all 0.15s ease;
         width: 100%;
         box-sizing: border-box;
     }
-    .odoo-input:hover { border-color: #5a87b8; }
+    .odoo-input[type="number"]::-webkit-outer-spin-button,
+    .odoo-input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    .odoo-input[type="number"] {
+        -moz-appearance: textfield;
+    }
+    .odoo-input:hover { border-color: #102641 !important; }
     .odoo-input:focus {
-        border-color: #2563eb !important;
-        box-shadow: 0 0 0 2px rgba(37,99,235,0.16) !important;
+        border-color: #1d4ed8 !important;
+        box-shadow: 0 0 0 2px rgba(29,78,216,0.18) !important;
         outline: none;
         background-color: #ffffff;
     }
 
     /* P-Code Encrypted Box */
     .odoo-pcode {
-        background-color: #f7f9fc !important;
-        border: 1px dashed #8ca4c3 !important;
-        color: #193452 !important;
+        background-color: #edf2f8 !important;
+        border: 1.5px dashed #476282 !important;
+        color: #0a192b !important;
         font-weight: 800 !important;
-        letter-spacing: 0.8px !important;
+        letter-spacing: 0.7px !important;
         text-align: center !important;
         font-family: Consolas, monospace !important;
-        height: 24px !important;
-        font-size: 11px !important;
-        border-radius: 3px !important;
-        padding: 1px 4px !important;
+        height: 35px !important;
+        font-size: 14.5px !important;
+        border-radius: 4px !important;
+        padding: 3px 4px !important;
         width: 100%;
+    }
+
+    /* Storage Mode & Rack/Shelf Column Widths (Prevent Overlap) */
+    .op-matrix-table th.col-storage-type,
+    .op-matrix-table td.col-storage-type {
+        width: 215px !important;
+        min-width: 215px !important;
+        max-width: 220px !important;
+        box-sizing: border-box !important;
+        padding: 5px 6px !important;
+    }
+    .op-matrix-table th.col-location,
+    .op-matrix-table td.col-location {
+        width: 165px !important;
+        min-width: 165px !important;
+        box-sizing: border-box !important;
+        padding: 5px 6px !important;
     }
 
     /* Odoo Style Segmented Switcher */
     .loc-segment-switch {
         display: inline-flex;
         align-items: center;
-        background: #edf3fa;
-        border: 1px solid #8ca4c3;
-        border-radius: 3px;
+        background: #e2ebf5;
+        border: 1.5px solid #3f5c80;
+        border-radius: 4px;
         padding: 1px;
         gap: 1px;
         flex-shrink: 0;
         user-select: none;
-        height: 22px;
+        height: 31px;
     }
     .loc-segment-switch input[type="radio"] {
         position: absolute !important;
@@ -421,14 +487,14 @@
     }
     .loc-segment-switch label {
         margin: 0 !important;
-        padding: 1px 6px !important;
-        font-size: 9.5px !important;
+        padding: 1px 7px !important;
+        font-size: 11.5px !important;
         font-weight: 700 !important;
-        border-radius: 2px !important;
-        color: #193452 !important;
+        border-radius: 3px !important;
+        color: #0a192b !important;
         cursor: pointer !important;
         transition: all 0.12s ease !important;
-        line-height: 1.4 !important;
+        line-height: 1.35 !important;
         display: inline-flex;
         align-items: center;
     }
@@ -439,38 +505,64 @@
     }
 
     /* Row Warehouse Dropdown */
+    .matrix-loc-cell {
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }
     .matrix-loc-cell .row-wh-select {
-        height: 24px !important;
-        font-size: 10.5px !important;
-        font-weight: 600 !important;
-        padding: 1px 16px 1px 5px !important;
-        border-radius: 3px !important;
-        border: 1px solid #8ca4c3 !important;
-        max-width: 100px !important;
+        font-family: inherit !important;
+        flex: 1 1 auto !important;
+        min-width: 70px !important;
+        max-width: 110px !important;
+        height: 33px !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        padding: 2px 16px 2px 6px !important;
+        border-radius: 4px !important;
+        border: 1.5px solid #3f5c80 !important;
         background-color: #ffffff !important;
-        color: #193452 !important;
+        color: #020617 !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+    }
+    .matrix-loc-cell .row-wh-select:hover {
+        border-color: #102641 !important;
+    }
+    .matrix-loc-cell .row-wh-select:focus {
+        border-color: #1d4ed8 !important;
+        box-shadow: 0 0 0 2px rgba(29,78,216,0.18) !important;
+        outline: none;
     }
     .matrix-loc-cell .row-shop-badge {
-        font-size: 10px !important;
-        height: 22px !important;
-        padding: 0 6px !important;
-        background: #edf3fa !important;
-        border: 1px solid #8ca4c3 !important;
-        color: #193452 !important;
+        flex: 1 1 auto !important;
+        font-size: 11.5px !important;
+        height: 31px !important;
+        padding: 0 8px !important;
+        background: #e2ebf5 !important;
+        border: 1.5px solid #3f5c80 !important;
+        color: #0a192b !important;
         font-weight: 700 !important;
-        border-radius: 3px !important;
+        border-radius: 4px !important;
         display: inline-flex;
         align-items: center;
+        justify-content: center !important;
+        white-space: nowrap !important;
     }
 
     /* Row Save Action Button */
     .odoo-btn-save {
-        width: 24px;
-        height: 24px;
-        border-radius: 3px;
-        border: 1px solid #8ca4c3;
-        background: linear-gradient(180deg, #ffffff 0%, #edf3fa 100%);
-        color: #18385e;
+        width: 35px;
+        height: 35px;
+        border-radius: 4px;
+        border: 1.5px solid #3f5c80;
+        background: linear-gradient(180deg, #ffffff 0%, #e4ecf6 100%);
+        color: #0a192b;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -495,16 +587,16 @@
         text-align: center;
     }
     .op-empty-icon {
-        width: 50px;
-        height: 50px;
+        width: 58px;
+        height: 58px;
         border-radius: 50%;
         background: #edf3fa;
         color: #18385e;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 22px;
-        margin-bottom: 10px;
+        font-size: 25px;
+        margin-bottom: 12px;
     }
 
     /* Column Visibility class */
@@ -513,13 +605,14 @@
     /* Sticky Footer Bar */
     .op-footer-bar {
         flex-shrink: 0;
-        background: linear-gradient(180deg, #edf3fa 0%, #d4e0ee 100%);
-        border-top: 1px solid #b2c5dc;
-        padding: 3px 8px;
+        background: linear-gradient(180deg, #e4ecf6 0%, #c7d6ea 100%);
+        border-top: 1.5px solid #5c7899;
+        padding: 2px 10px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        height: 28px;
+        min-height: 30px;
+        height: 30px;
     }
 
     /* Modal Close compatibility */
@@ -556,7 +649,7 @@
                         <input type="hidden" name="product_id" value="{{ $productId }}">
                     @endif
                     <div class="op-wh-pill">
-                        <i class="fas fa-warehouse me-1" style="font-size: 11px; color: #93c5fd;"></i>
+                        <i class="fas fa-warehouse me-1" style="font-size: 11.5px; color: #93c5fd;"></i>
                         <select name="warehouse_id" id="warehouseSelect" class="op-header-select" onchange="document.getElementById('whForm').submit();">
                             @foreach($warehouses as $wh)
                                 <option value="{{ $wh->id }}" {{ $selectedWarehouse->id == $wh->id ? 'selected' : '' }}>
@@ -573,7 +666,7 @@
                         data-bs-toggle="modal" data-bs-target="#productSelectModal"
                         onclick="openProductSelectModal();" title="Search and load product into matrix (F2)">
                     <i class="fas fa-search-plus"></i> Select Product
-                    <span class="font-monospace" style="background: rgba(255,255,255,0.2); border-radius: 3px; padding: 1px 5px; font-size: 9.5px;">F2</span>
+                    <span class="font-monospace" style="background: rgba(255,255,255,0.2); border-radius: 3px; padding: 0 4px; font-size: 10.5px;">F2</span>
                 </button>
 
                 {{-- Columns Button --}}
@@ -597,25 +690,25 @@
         <div class="qb-sub-ribbon">
             <div class="qb-kpi-group">
                 <button type="button" class="op-filter-tab {{ $filterType === 'all' ? 'active' : '' }}" onclick="applyFilterType('all');">
-                    <i class="fas fa-cubes" style="font-size: 11px;"></i>
+                    <i class="fas fa-cubes" style="font-size: 11.5px;"></i>
                     <span class="op-tab-label">All Variants</span>
                     <span class="op-tab-count op-count-primary">{{ $totalVariantsCount }}</span>
                 </button>
 
                 <button type="button" class="op-filter-tab {{ $filterType === 'missing_location' ? 'active' : '' }}" onclick="applyFilterType('missing_location');">
-                    <i class="fas fa-map-marker-alt" style="font-size: 11px;"></i>
+                    <i class="fas fa-map-marker-alt" style="font-size: 11.5px;"></i>
                     <span class="op-tab-label">Missing Rack/Shelf</span>
                     <span class="op-tab-count op-count-warning">{{ $missingLocationCount }}</span>
                 </button>
 
                 <button type="button" class="op-filter-tab {{ $filterType === 'missing_price' ? 'active' : '' }}" onclick="applyFilterType('missing_price');">
-                    <i class="fas fa-tags" style="font-size: 11px;"></i>
+                    <i class="fas fa-tags" style="font-size: 11.5px;"></i>
                     <span class="op-tab-label">Missing Sky/Rot</span>
                     <span class="op-tab-count op-count-danger">{{ $missingPriceCount }}</span>
                 </button>
 
                 <button type="button" class="op-filter-tab {{ $filterType === 'zero_stock' ? 'active' : '' }}" onclick="applyFilterType('zero_stock');">
-                    <i class="fas fa-box-open" style="font-size: 11px;"></i>
+                    <i class="fas fa-box-open" style="font-size: 11.5px;"></i>
                     <span class="op-tab-label">Zero Stock</span>
                     <span class="op-tab-count op-count-info">{{ $zeroStockCount }}</span>
                 </button>
@@ -629,41 +722,41 @@
         {{-- Active Product Hero Bar (QB Sub-Ribbon style) --}}
         <div class="op-product-hero d-flex flex-wrap justify-content-between align-items-center" id="productHeroBar" style="{{ empty($items) ? 'display: none !important;' : '' }}">
             <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
-                <span class="font-monospace" style="background: #102641; color: #93c5fd; font-size: 10.5px; border-radius: 3px; padding: 2px 7px; font-weight: 800; letter-spacing: 0.5px;" id="heroProductCode">
-                    {{ !empty($items[0]['product']->item_code) ? $items[0]['product']->item_code : 'NO-CODE' }}
-                </span>
-
                 {{-- Product Title --}}
-                <span class="fw-bold text-capitalize" style="font-size: 14px; font-weight: 800; color: #102641; line-height: 1.2; letter-spacing: -0.2px;" id="heroProductName">
+                <span class="text-capitalize" style="font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 23px !important; font-weight: 700 !important; color: #0f172a !important; line-height: 1.1; letter-spacing: -0.2px; -webkit-font-smoothing: antialiased;" id="heroProductName">
                     {{ !empty($items[0]['product']->item_name) ? $items[0]['product']->item_name : '' }}
                 </span>
 
-                <span class="badge text-capitalize" style="background: #edf3fa; color: #193452; border: 1px solid #8ca4c3; font-size: 10.5px; padding: 2px 8px; border-radius: 4px; font-weight: 600; display: inline-flex; align-items: center;" id="heroProductCategory">
-                    <i class="fas fa-folder" style="margin-right: 5px; font-size: 10px; color: #5a87b8;"></i>{{ !empty($items[0]['product']->category_relation->name) ? $items[0]['product']->category_relation->name : '-' }}
+                <span class="badge text-capitalize" style="background: #edf3fa; color: #0a192b; border: 1.5px solid #476282; font-size: 11px; padding: 2px 6px; border-radius: 3px; font-weight: 700; display: inline-flex; align-items: center;" id="heroProductCategory">
+                    <i class="fas fa-folder" style="margin-right: 4px; font-size: 10px; color: #2b4c73;"></i>{{ !empty($items[0]['product']->category_relation->name) ? $items[0]['product']->category_relation->name : '-' }}
                 </span>
 
                 @php
                     $bName = !empty($items[0]['product']->brand->name) ? trim($items[0]['product']->brand->name) : '';
                     $hasBrand = !empty($bName) && $bName !== '-' && strtolower($bName) !== 'no brand';
                 @endphp
-                <span class="badge text-capitalize" style="background: #edf3fa; color: #193452; border: 1px solid #8ca4c3; font-size: 10.5px; padding: 2px 8px; border-radius: 4px; font-weight: 600; display: {{ $hasBrand ? 'inline-flex' : 'none !important' }}; align-items: center;" id="heroProductBrand">
-                    <i class="fas fa-tag" style="margin-right: 5px; font-size: 10px; color: #5a87b8;"></i>{{ $bName }}
+                <span class="badge text-capitalize" style="background: #edf3fa; color: #0a192b; border: 1.5px solid #476282; font-size: 11px; padding: 2px 6px; border-radius: 3px; font-weight: 700; display: {{ $hasBrand ? 'inline-flex' : 'none !important' }}; align-items: center;" id="heroProductBrand">
+                    <i class="fas fa-tag" style="margin-right: 4px; font-size: 10px; color: #2b4c73;"></i>{{ $bName }}
                 </span>
 
-                <span class="font-monospace" style="background: #edf3fa; color: #193452; border: 1px solid #8ca4c3; font-size: 10.5px; padding: 2px 8px; border-radius: 4px; font-weight: 800; display: inline-flex; align-items: center;" id="heroVariantCountBadge">
-                    <i class="fas fa-layer-group" style="margin-right: 5px; font-size: 10px; opacity: 0.75;"></i><span id="heroVariantCount">{{ !empty($items[0]['matrix_rows']) ? count($items[0]['matrix_rows']) : 0 }}</span>&nbsp;Variants
-                </span>
-
-                <a href="{{ !empty($items[0]['product']->id) ? route('products.edit', $items[0]['product']->id) : '#' }}" id="heroEditLink" target="_blank" style="color: #5a87b8; font-size: 11px;" title="Open master product profile">
+                <a href="{{ !empty($items[0]['product']->id) ? route('products.edit', $items[0]['product']->id) : '#' }}" id="heroEditLink" target="_blank" style="display: none !important; color: #2b4c73; font-size: 12px; align-items: center;" title="Open master product profile">
                     <i class="fas fa-external-link-alt"></i>
                 </a>
             </div>
 
-            <div class="d-flex align-items-center" style="gap: 6px;">
-                <div class="d-inline-flex align-items-center" style="background: rgba(255,255,255,0.7); border: 1px solid #8ca4c3; border-radius: 4px; font-size: 11px; height: 24px; padding: 0 8px; gap: 4px;">
-                    <span style="color: #475569; font-weight: 600;">WH Stock:</span>
-                    <strong class="font-monospace" style="color: #102641; font-size: 12px;" id="heroStockPieces">{{ !empty($items[0]['wh_total_pieces']) ? $items[0]['wh_total_pieces'] : 0 }}</strong>
-                    <span style="color: #64748b;">Pcs</span>
+            <div class="d-flex align-items-center flex-wrap" style="gap: 5px;">
+                <span class="font-monospace d-inline-flex align-items-center" style="background: #102641; color: #93c5fd; font-size: 10.5px; border-radius: 4px; height: 24px; padding: 0 7px; font-weight: 700; letter-spacing: 0.25px;" id="heroProductCode">
+                    {{ !empty($items[0]['product']->item_code) ? $items[0]['product']->item_code : 'NO-CODE' }}
+                </span>
+                <span class="d-inline-flex align-items-center" style="background: rgba(255,255,255,0.85); border: 1.5px solid #476282; border-radius: 4px; font-size: 11.5px; height: 24px; padding: 0 7px; gap: 4px;" id="heroVariantCountBadge">
+                    <i class="fas fa-layer-group" style="font-size: 11px; color: #2b4c73;"></i>
+                    <strong class="font-monospace" style="color: #020617; font-size: 12.5px;" id="heroVariantCount">{{ !empty($items[0]['matrix_rows']) ? count($items[0]['matrix_rows']) : 0 }}</strong>
+                    <span style="color: #1e293b; font-weight: 700;">Variants</span>
+                </span>
+                <div class="d-inline-flex align-items-center" style="background: rgba(255,255,255,0.85); border: 1.5px solid #476282; border-radius: 4px; font-size: 11.5px; height: 24px; padding: 0 7px; gap: 4px;">
+                    <span style="color: #1e293b; font-weight: 700;">WH Stock:</span>
+                    <strong class="font-monospace" style="color: #020617; font-size: 12.5px;" id="heroStockPieces">{{ !empty($items[0]['wh_total_pieces']) ? $items[0]['wh_total_pieces'] : 0 }}</strong>
+                    <span style="color: #334155; font-weight: 600;">Pcs</span>
                 </div>
                 <button type="button" class="odoo-action-btn"
                         data-toggle="modal" data-target="#productSelectModal"
@@ -675,10 +768,10 @@
         </div>
 
         {{-- Bulk Action Bar for this Product --}}
-        <div class="op-bulk-toolbar d-flex flex-wrap justify-content-between align-items-center" id="productBulkBar" style="{{ empty($items) ? 'display: none !important;' : '' }}; gap: 8px;">
+        <div class="op-bulk-toolbar d-flex flex-wrap justify-content-between align-items-center" id="productBulkBar" style="{{ empty($items) ? 'display: none !important;' : '' }}; gap: 6px;">
             <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
-                <span class="fw-bold text-uppercase d-inline-flex align-items-center" style="font-size: 10.5px; letter-spacing: 0.5px; color: #193452;">
-                    <i class="fas fa-bolt" style="margin-right: 5px; color: #d97706;"></i>Bulk Assign:
+                <span class="font-weight-bold text-uppercase d-inline-flex align-items-center" style="font-size: 11px; letter-spacing: 0.4px; color: #0a192b; font-weight: 800;">
+                    <i class="fas fa-bolt" style="margin-right: 4px; color: #b45309;"></i>Bulk Assign:
                 </span>
 
                 {{-- Location Type Segment Switcher --}}
@@ -691,7 +784,7 @@
                 </div>
 
                 {{-- Warehouse Dropdown for Bulk --}}
-                <select id="bulkWarehouseSelect" class="form-select form-select-sm fw-semibold" style="font-size: 11px; width: 155px; min-width: 130px; height: 26px; border-color: #8ca4c3; border-radius: 3px; background-color: #fff; color: #193452;" onchange="onBulkWarehouseChange();">
+                <select id="bulkWarehouseSelect" class="form-select form-select-sm font-weight-bold" style="width: 155px; min-width: 130px;" onchange="onBulkWarehouseChange();">
                     @foreach($warehouses as $wh)
                         <option value="{{ $wh->id }}" {{ $selectedWarehouse->id == $wh->id ? 'selected' : '' }}>
                             {{ $wh->warehouse_name }}
@@ -700,7 +793,7 @@
                 </select>
 
                 {{-- Rack / Shelf Dropdown for Bulk --}}
-                <select id="bulkRackShelfSelect" class="form-select form-select-sm fw-semibold" style="font-size: 11px; width: 190px; min-width: 160px; height: 26px; border-color: #8ca4c3; border-radius: 3px; background-color: #fff; color: #193452;">
+                <select id="bulkRackShelfSelect" class="form-select form-select-sm font-weight-bold" style="width: 190px; min-width: 160px;">
                     <option value="">-- Select Target Rack --</option>
                 </select>
 
@@ -727,19 +820,18 @@
             <table class="op-matrix-table align-middle" id="openingStockTable">
                 <thead>
                     <tr>
-                        <th class="col-select text-center" style="width: 36px;"><input type="checkbox" class="row-checkbox" id="checkAllRows" title="Select All Variants"></th>
-                        <th class="col-product" style="min-width: 220px;">Variant Specifications</th>
-                        <th class="col-storage-type text-center" style="min-width: 170px;">Storage Mode</th>
-                        <th class="col-location text-center" style="min-width: 165px;">Rack / Shelf</th>
-                        <th class="col-stock text-center" style="width: 85px;">On Hand</th>
-                        <th class="col-conv text-center" style="width: 75px;">Conv/Box</th>
-                        <th class="col-weight text-center" style="width: 80px;">Piece Wt</th>
-                        <th class="col-sale text-center" style="width: 95px;">Sky Price</th>
-                        <th class="col-sky-pcode text-center" style="width: 85px;">Sky P-Code</th>
-                        <th class="col-cost text-center" style="width: 85px;">Cost</th>
-                        <th class="col-wholesale text-center" style="width: 95px;">Rot Price</th>
-                        <th class="col-rot-pcode text-center" style="width: 85px;">Rot P-Code</th>
-                        <th class="col-action text-center" style="width: 45px;">Save</th>
+                        <th class="col-select text-center" style="width: 38px;"><input type="checkbox" class="row-checkbox" id="checkAllRows" title="Select All Variants"></th>
+                        <th class="col-product" style="min-width: 205px;">Variant Specifications</th>
+                        <th class="col-storage-type text-center" style="width: 215px; min-width: 215px;">Storage Mode</th>
+                        <th class="col-location text-center" style="width: 165px; min-width: 165px;">Rack / Shelf</th>
+                        <th class="col-stock text-center" style="width: 80px;">On Hand</th>
+                        <th class="col-conv text-center" style="width: 74px;">Conv/Box</th>
+                        <th class="col-sale text-center" style="width: 98px;">Sky Price</th>
+                        <th class="col-sky-pcode text-center" style="width: 84px;">Sky P-Code</th>
+                        <th class="col-cost text-center" style="width: 94px;">Cost</th>
+                        <th class="col-wholesale text-center" style="width: 98px;">Rot Price</th>
+                        <th class="col-rot-pcode text-center" style="width: 84px;">Rot P-Code</th>
+                        <th class="col-action text-center" style="width: 50px;">Save</th>
                     </tr>
                 </thead>
                 <tbody id="matrixTbody">
@@ -764,29 +856,29 @@
                                     <input type="checkbox" class="row-checkbox row-check" data-row-id="{{ $row['row_id'] }}">
                                 </td>
 
-                                {{-- Variant Details (Clean Enterprise Presentation) --}}
+                                {{-- Variant Details (Large Bold Title + Compact Code/Size/Color Badges) --}}
                                 <td class="col-product">
-                                    <div class="d-flex flex-column justify-content-center" style="padding: 1px 0;">
-                                        {{-- Top: Variant Title --}}
-                                        <div class="fw-bold text-dark text-capitalize" style="font-size: 11.5px; line-height: 1.2; letter-spacing: -0.1px;">
+                                    <div class="d-flex flex-column justify-content-center" style="padding: 2px 0;">
+                                        {{-- Top: Variant Title (Prominent & Easy to Read) --}}
+                                        <div class="text-dark text-capitalize" style="font-size: 21px !important; font-weight: 400 !important; color: #0f172a !important; line-height: 1.2; letter-spacing: 0;">
                                             {{ $row['variant_title'] }}
                                         </div>
 
-                                        {{-- Bottom: Sleek Badges (Serial No, Size, Color) --}}
-                                        <div class="d-flex align-items-center flex-wrap" style="gap: 3px; margin-top: 2px;">
-                                            <span class="badge font-monospace" style="background: #edf3fa; color: #18385e; border: 1px solid #8ca4c3; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px;">
+                                        {{-- Bottom: Compact Badges (Serial No, Size, Color) --}}
+                                        <div class="d-flex align-items-center flex-wrap" style="gap: 3px; margin-top: 3px;">
+                                            <span class="badge font-monospace" style="background: #edf3fa; color: #18385e; border: 1px solid #8ca4c3; font-size: 9.5px; font-weight: 700; padding: 1px 4px; border-radius: 3px;">
                                                 #{{ $row['serial_no'] }}
                                             </span>
 
                                             @if($row['is_variant'])
                                                 @if(!empty($row['attributes']['size']) && $row['attributes']['size'] !== '-')
-                                                    <span class="badge" style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1; font-size: 9.5px; font-weight: 500; padding: 1px 5px; border-radius: 3px; display: inline-flex; align-items: center;">
+                                                    <span class="badge" style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1; font-size: 9.5px; font-weight: 500; padding: 1px 4px; border-radius: 3px; display: inline-flex; align-items: center;">
                                                         <span style="color: #64748b; font-weight: 500; margin-right: 2px;">Size:</span>
                                                         <strong style="color: #0f172a; font-weight: 700;">{{ $row['attributes']['size'] }}</strong>
                                                     </span>
                                                 @endif
                                                 @if(!empty($row['attributes']['color']) && $row['attributes']['color'] !== '-')
-                                                    <span class="badge" style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1; font-size: 9.5px; font-weight: 500; padding: 1px 5px; border-radius: 3px; display: inline-flex; align-items: center;">
+                                                    <span class="badge" style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1; font-size: 9.5px; font-weight: 500; padding: 1px 4px; border-radius: 3px; display: inline-flex; align-items: center;">
                                                         <span style="color: #64748b; font-weight: 500; margin-right: 2px;">Color:</span>
                                                         <strong style="color: #0f172a; font-weight: 700;">{{ $row['attributes']['color'] }}</strong>
                                                     </span>
@@ -840,12 +932,6 @@
                                            name="conv_factor" value="{{ $row['conv_factor'] }}" placeholder="1">
                                 </td>
 
-                                {{-- Piece Weight --}}
-                                <td class="col-weight">
-                                    <input type="number" step="any" class="form-control odoo-input text-end field-weight"
-                                           name="weight_per_piece" value="{{ $row['weight_per_piece'] > 0 ? $row['weight_per_piece'] : '' }}" placeholder="0g">
-                                </td>
-
                                 {{-- Sky Price --}}
                                 <td class="col-sale">
                                     <input type="number" step="any" class="form-control odoo-input text-end fw-bold field-sky-price"
@@ -879,7 +965,7 @@
                                 {{-- Row Save Action --}}
                                 <td class="col-action text-center">
                                     <button type="button" class="odoo-btn-save btn-save-row" title="Save this row">
-                                        <i class="fas fa-save" style="font-size: 12px;"></i>
+                                        <i class="fas fa-save" style="font-size: 16px;"></i>
                                     </button>
                                 </td>
                             </tr>
@@ -894,14 +980,14 @@
             <div class="op-empty-icon shadow-sm">
                 <i class="fas fa-boxes-stacked"></i>
             </div>
-            <h5 class="fw-bold text-dark mb-1">No Product Loaded in Workspace</h5>
-            <p class="text-muted small mb-3" style="max-width: 480px;">
+            <h4 class="fw-bold text-dark mb-1" style="font-size: 19px;">No Product Loaded in Workspace</h4>
+            <p class="text-muted mb-3" style="max-width: 520px; font-size: 14.5px; line-height: 1.45;">
                 Click below or press <kbd class="bg-light text-dark border">F2</kbd> to search and select any product from your catalog. Its variants will load into this matrix view for zero-scroll location assignment and pricing.
             </p>
             <button type="button" class="qb-btn-blue px-4 py-2 fw-bold shadow-sm btn-open-prod-modal"
                     data-toggle="modal" data-target="#productSelectModal"
                     data-bs-toggle="modal" data-bs-target="#productSelectModal"
-                    onclick="openProductSelectModal();" style="height: 32px !important; font-size: 12.5px !important;">
+                    onclick="openProductSelectModal();" style="height: 38px !important; font-size: 14.5px !important;">
                 <i class="fas fa-search me-1.5"></i> Select Product to Manage
             </button>
         </div>
@@ -909,10 +995,10 @@
         {{-- Footer Status Bar --}}
         <div class="op-footer-bar" id="opFooterBar" style="{{ empty($items) ? 'display: none !important;' : '' }}">
             <div class="d-flex align-items-center gap-2">
-                <span class="font-monospace" style="background: #edf3fa; color: #193452; border: 1px solid #8ca4c3; font-size: 10.5px; padding: 2px 8px; border-radius: 4px; font-weight: 700;" id="footerRowCountBadge">
+                <span class="font-monospace" style="background: #edf3fa; color: #193452; border: 1px solid #8ca4c3; font-size: 11.5px; padding: 1px 7px; border-radius: 3px; font-weight: 700;" id="footerRowCountBadge">
                     {{ !empty($items[0]['matrix_rows']) ? count($items[0]['matrix_rows']) : 0 }} Variants Loaded
                 </span>
-                <span style="color: #64748b; font-size: 11px;" id="footerUnsavedMsg" style="display: none;">
+                <span style="color: #475569; font-size: 12px; font-weight: 600; display: none;" id="footerUnsavedMsg">
                     <i class="fas fa-info-circle" style="color: #d97706;"></i> <span class="modified-count">0</span> rows have unsaved changes.
                 </span>
             </div>
@@ -939,10 +1025,10 @@
             {{-- Modal Header --}}
             <div class="modal-header py-2 px-3 border-bottom" style="background: linear-gradient(180deg, #18385e 0%, #102641 100%) !important; color: #ffffff !important; border-color: #06111f !important;">
                 <div class="d-flex align-items-center" style="gap: 8px;">
-                    <i class="fas fa-boxes-stacked" style="color: #93c5fd; font-size: 14px;"></i>
+                    <i class="fas fa-boxes-stacked" style="color: #93c5fd; font-size: 16px;"></i>
                     <div>
-                        <h6 class="modal-title fw-bold text-white mb-0" id="productSelectModalLabel" style="font-size: 13.5px; letter-spacing: 0.2px;">Select Product for Matrix</h6>
-                        <div style="font-size: 10px; color: #93c5fd;">Search by name, code, barcode, or filter by category &amp; brand</div>
+                        <h6 class="modal-title fw-bold text-white mb-0" id="productSelectModalLabel" style="font-size: 16px; letter-spacing: 0.2px;">Select Product for Matrix</h6>
+                        <div style="font-size: 12px; color: #93c5fd;">Search by name, code, barcode, or filter by category &amp; brand</div>
                     </div>
                 </div>
                 <button type="button" class="close btn-close text-white" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1); opacity: 0.8;">
@@ -957,11 +1043,11 @@
                         <div class="col-12 col-md-6">
                             <div class="input-group input-group-sm">
                                 <div class="input-group-prepend">
-                                    <span class="input-group-text bg-white text-muted border-end-0" style="border-color: #cbd5e1; height: 32px;"><i class="fas fa-search text-primary"></i></span>
+                                    <span class="input-group-text bg-white text-muted border-end-0" style="border-color: #cbd5e1; height: 36px;"><i class="fas fa-search text-primary"></i></span>
                                 </div>
-                                <input type="text" id="modalProductSearchInput" class="form-control form-control-sm border-start-0" placeholder="Search product name, item code, barcode..." autocomplete="off" style="border-color: #cbd5e1; font-size: 12px; height: 32px;">
+                                <input type="text" id="modalProductSearchInput" class="form-control form-control-sm border-start-0" placeholder="Search product name, item code, barcode..." autocomplete="off" style="border-color: #cbd5e1; font-size: 14px; height: 36px;">
                                 <div class="input-group-append" id="modalProductSearchClearWrap" style="display: none;">
-                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="modalProductSearchClear" style="border-color: #cbd5e1; height: 32px;" onclick="clearProductModalSearch();">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="modalProductSearchClear" style="border-color: #cbd5e1; height: 36px;" onclick="clearProductModalSearch();">
                                         <i class="fas fa-times"></i>
                                     </button>
                                 </div>
@@ -970,9 +1056,9 @@
                         <div class="col-6 col-md-3">
                             <div class="input-group input-group-sm">
                                 <div class="input-group-prepend">
-                                    <span class="input-group-text bg-white text-muted border-end-0" style="border-color: #cbd5e1; height: 32px;"><i class="fas fa-folder text-muted" style="font-size: 11px;"></i></span>
+                                    <span class="input-group-text bg-white text-muted border-end-0" style="border-color: #cbd5e1; height: 36px;"><i class="fas fa-folder text-muted" style="font-size: 13px;"></i></span>
                                 </div>
-                                <select id="modalCategoryFilter" class="custom-select custom-select-sm border-start-0" style="border-color: #cbd5e1; font-size: 12px; height: 32px; font-weight: 500;" onchange="runProductSearch();">
+                                <select id="modalCategoryFilter" class="custom-select custom-select-sm border-start-0" style="border-color: #cbd5e1; font-size: 14px; height: 36px; font-weight: 500;" onchange="runProductSearch();">
                                     <option value="">All Categories</option>
                                     @foreach($categories as $cat)
                                         <option value="{{ $cat->id }}">{{ $cat->name }}</option>
@@ -983,9 +1069,9 @@
                         <div class="col-6 col-md-3">
                             <div class="input-group input-group-sm">
                                 <div class="input-group-prepend">
-                                    <span class="input-group-text bg-white text-muted border-end-0" style="border-color: #cbd5e1; height: 32px;"><i class="fas fa-tag text-muted" style="font-size: 11px;"></i></span>
+                                    <span class="input-group-text bg-white text-muted border-end-0" style="border-color: #cbd5e1; height: 36px;"><i class="fas fa-tag text-muted" style="font-size: 13px;"></i></span>
                                 </div>
-                                <select id="modalBrandFilter" class="custom-select custom-select-sm border-start-0" style="border-color: #cbd5e1; font-size: 12px; height: 32px; font-weight: 500;" onchange="runProductSearch();">
+                                <select id="modalBrandFilter" class="custom-select custom-select-sm border-start-0" style="border-color: #cbd5e1; font-size: 14px; height: 36px; font-weight: 500;" onchange="runProductSearch();">
                                     <option value="">All Brands</option>
                                     @foreach($brands as $b)
                                         <option value="{{ $b->id }}">{{ $b->name }}</option>
@@ -998,20 +1084,20 @@
 
                 {{-- Results Table Box --}}
                 <div class="table-responsive border rounded" style="max-height: 400px; min-height: 240px; overflow-y: auto; border-color: #aebfd4 !important; background: #ffffff;">
-                    <table class="table table-hover table-sm align-middle mb-0 qb-table" id="modalProductSearchTable" style="font-size: 11.5px; border-collapse: separate; border-spacing: 0;">
+                    <table class="table table-hover table-sm align-middle mb-0 qb-table" id="modalProductSearchTable" style="font-size: 13.5px; border-collapse: separate; border-spacing: 0;">
                         <thead style="position: sticky; top: 0; z-index: 5;">
-                            <tr>
-                                <th style="width: 110px;">Item Code</th>
+                            <tr style="font-size: 12.5px;">
+                                <th style="width: 115px;">Item Code</th>
                                 <th>Product Name</th>
-                                <th style="width: 170px;">Category &amp; Brand</th>
-                                <th class="text-center" style="width: 110px;">Variants</th>
-                                <th class="text-center" style="width: 90px;">On Hand</th>
-                                <th class="text-end" style="width: 80px;">Action</th>
+                                <th style="width: 175px;">Category &amp; Brand</th>
+                                <th class="text-center" style="width: 115px;">Variants</th>
+                                <th class="text-center" style="width: 95px;">On Hand</th>
+                                <th class="text-end" style="width: 90px;">Action</th>
                             </tr>
                         </thead>
                         <tbody id="modalProductSearchResultsTbody">
                             <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
+                                <td colspan="6" class="text-center py-5 text-muted" style="font-size: 14px;">
                                     <i class="fas fa-spinner fa-spin fa-2x mb-2" style="color: #195293;"></i>
                                     <div>Loading product catalog...</div>
                                 </td>
@@ -1022,7 +1108,7 @@
             </div>
 
             <div class="modal-footer py-2 px-3 border-top d-flex justify-content-between align-items-center" style="background: linear-gradient(180deg, #edf3fa 0%, #d4e0ee 100%); border-color: #b2c5dc;">
-                <span class="small font-monospace" id="modalResultsCountText" style="color: #193452; font-weight: 600;">
+                <span class="font-monospace" id="modalResultsCountText" style="color: #193452; font-weight: 600; font-size: 13px;">
                     <i class="fas fa-list me-1 opacity-75"></i>Showing 0 products
                 </span>
                 <button type="button" class="odoo-action-btn" data-dismiss="modal" data-bs-dismiss="modal">Close</button>
@@ -1038,7 +1124,7 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content shadow-lg border-0 rounded-4">
             <div class="modal-header border-bottom py-2 px-3" style="background: linear-gradient(180deg, #18385e 0%, #102641 100%) !important; color: #ffffff !important; border-color: #06111f !important;">
-                <h6 class="modal-title fw-bold text-white mb-0" id="customizeColsModalLabel" style="font-size: 13px;">
+                <h6 class="modal-title fw-bold text-white mb-0" id="customizeColsModalLabel" style="font-size: 16px;">
                     <i class="fas fa-columns me-1.5" style="color: #93c5fd;"></i> Customize Matrix Columns
                 </h6>
                 <button type="button" class="close btn-close text-white" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1); opacity: 0.8;">
@@ -1046,66 +1132,60 @@
                 </button>
             </div>
             <div class="modal-body p-4">
-                <p class="small text-muted mb-3">Toggle columns you want visible in the Opening Stock matrix:</p>
+                <p class="text-muted mb-3" style="font-size: 14px;">Toggle columns you want visible in the Opening Stock matrix:</p>
                 <div class="row g-2">
                     <div class="col-6">
                         <div class="form-check form-switch p-2 bg-light rounded border">
                             <input class="form-check-input col-toggle" type="checkbox" id="toggle_col-storage-type" data-col="col-storage-type" checked>
-                            <label class="form-check-label fw-bold small ms-2" for="toggle_col-storage-type">Storage Mode</label>
+                            <label class="form-check-label fw-bold ms-2" for="toggle_col-storage-type" style="font-size: 13.5px;">Storage Mode</label>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="form-check form-switch p-2 bg-light rounded border">
                             <input class="form-check-input col-toggle" type="checkbox" id="toggle_col-location" data-col="col-location" checked>
-                            <label class="form-check-label fw-bold small ms-2" for="toggle_col-location">Rack / Shelf</label>
+                            <label class="form-check-label fw-bold ms-2" for="toggle_col-location" style="font-size: 13.5px;">Rack / Shelf</label>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="form-check form-switch p-2 bg-light rounded border">
                             <input class="form-check-input col-toggle" type="checkbox" id="toggle_col-stock" data-col="col-stock" checked>
-                            <label class="form-check-label fw-bold small ms-2" for="toggle_col-stock">On Hand Stock</label>
+                            <label class="form-check-label fw-bold ms-2" for="toggle_col-stock" style="font-size: 13.5px;">On Hand Stock</label>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="form-check form-switch p-2 bg-light rounded border">
                             <input class="form-check-input col-toggle" type="checkbox" id="toggle_col-conv" data-col="col-conv" checked>
-                            <label class="form-check-label fw-bold small ms-2" for="toggle_col-conv">Conv / Box</label>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="form-check form-switch p-2 bg-light rounded border">
-                            <input class="form-check-input col-toggle" type="checkbox" id="toggle_col-weight" data-col="col-weight" checked>
-                            <label class="form-check-label fw-bold small ms-2" for="toggle_col-weight">Piece Wt (g)</label>
+                            <label class="form-check-label fw-bold ms-2" for="toggle_col-conv" style="font-size: 13.5px;">Conv / Box</label>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="form-check form-switch p-2 bg-light rounded border">
                             <input class="form-check-input col-toggle" type="checkbox" id="toggle_col-sale" data-col="col-sale" checked>
-                            <label class="form-check-label fw-bold small ms-2" for="toggle_col-sale">Sky Price</label>
+                            <label class="form-check-label fw-bold ms-2" for="toggle_col-sale" style="font-size: 13.5px;">Sky Price</label>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="form-check form-switch p-2 bg-light rounded border">
                             <input class="form-check-input col-toggle" type="checkbox" id="toggle_col-sky-pcode" data-col="col-sky-pcode" checked>
-                            <label class="form-check-label fw-bold small ms-2" for="toggle_col-sky-pcode">Sky P-Code</label>
+                            <label class="form-check-label fw-bold ms-2" for="toggle_col-sky-pcode" style="font-size: 13.5px;">Sky P-Code</label>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="form-check form-switch p-2 bg-light rounded border">
                             <input class="form-check-input col-toggle" type="checkbox" id="toggle_col-cost" data-col="col-cost" checked>
-                            <label class="form-check-label fw-bold small ms-2" for="toggle_col-cost">Cost (Purch)</label>
+                            <label class="form-check-label fw-bold ms-2" for="toggle_col-cost" style="font-size: 13.5px;">Cost (Purch)</label>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="form-check form-switch p-2 bg-light rounded border">
                             <input class="form-check-input col-toggle" type="checkbox" id="toggle_col-wholesale" data-col="col-wholesale" checked>
-                            <label class="form-check-label fw-bold small ms-2" for="toggle_col-wholesale">Rot Price</label>
+                            <label class="form-check-label fw-bold ms-2" for="toggle_col-wholesale" style="font-size: 13.5px;">Rot Price</label>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="form-check form-switch p-2 bg-light rounded border">
                             <input class="form-check-input col-toggle" type="checkbox" id="toggle_col-rot-pcode" data-col="col-rot-pcode" checked>
-                            <label class="form-check-label fw-bold small ms-2" for="toggle_col-rot-pcode">Rot P-Code</label>
+                            <label class="form-check-label fw-bold ms-2" for="toggle_col-rot-pcode" style="font-size: 13.5px;">Rot P-Code</label>
                         </div>
                     </div>
                 </div>
@@ -1122,12 +1202,12 @@
 {{-- 3. QUICK ADD RACK / SHELF MODAL --}}
 {{-- ======================================================== --}}
 <div id="quickAddStorageLocationModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true" style="z-index: 1060;">
-    <div class="modal-dialog modal-dialog-centered modal-sm" role="document" style="max-width: 400px;">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document" style="max-width: 420px;">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 10px;">
             <form id="quickAddStorageLocationForm" action="{{ route('storage_locations.store') }}" method="POST">
                 @csrf
                 <div class="modal-header py-2 px-3 border-bottom" style="background: linear-gradient(180deg, #18385e 0%, #102641 100%) !important; color: #ffffff !important; border-color: #06111f !important;">
-                    <h6 class="modal-title fw-bold text-white mb-0" id="quickLocModalTitle" style="font-size:13px;">
+                    <h6 class="modal-title fw-bold text-white mb-0" id="quickLocModalTitle" style="font-size:16px;">
                         <i class="fas fa-cubes me-1.5" style="color: #93c5fd;"></i> <span id="quickLocModalTitleText">Create Storage Location</span>
                     </h6>
                     <button type="button" class="close btn-close text-white" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close" style="filter: invert(1); opacity: 0.8;">
@@ -1137,7 +1217,7 @@
                 <div class="modal-body pt-2">
                     {{-- Type Switcher Segment --}}
                     <div class="mb-2.5">
-                        <label class="form-label fw-bold text-muted small mb-1" style="font-size: 10.5px;">LOCATION TYPE</label>
+                        <label class="form-label fw-bold text-muted mb-1" style="font-size: 12.5px;">LOCATION TYPE</label>
                         <div class="loc-segment-switch w-100 justify-content-center">
                             <input type="radio" name="type" id="quickLocTypeRack" value="warehouse_rack" checked autocomplete="off">
                             <label for="quickLocTypeRack" style="flex: 1; text-align: center; justify-content: center; padding: 4px 8px !important;">
@@ -1153,8 +1233,8 @@
 
                     {{-- Warehouse Selector (Visible when warehouse_rack) --}}
                     <div class="mb-2" id="quickLocWarehouseGroup">
-                        <label class="form-label fw-bold" style="font-size:11.5px;">Warehouse <span class="text-danger">*</span></label>
-                        <select name="warehouse_id" id="quickLocWarehouseSelect" class="form-select form-select-sm" style="font-size: 12px; border-color: #cbd5e1;">
+                        <label class="form-label fw-bold" style="font-size:13.5px;">Warehouse <span class="text-danger">*</span></label>
+                        <select name="warehouse_id" id="quickLocWarehouseSelect" class="form-select form-select-sm" style="font-size: 14px; border-color: #cbd5e1;">
                             @foreach($warehouses as $wh)
                                 <option value="{{ $wh->id }}" {{ $selectedWarehouse->id == $wh->id ? 'selected' : '' }}>{{ $wh->warehouse_name }}</option>
                             @endforeach
@@ -1163,8 +1243,8 @@
 
                     {{-- Branch / Shop Selector (Visible when shop_shelf) --}}
                     <div class="mb-2" id="quickLocBranchGroup" style="display: none;">
-                        <label class="form-label fw-bold" style="font-size:11.5px;">Shop / Branch <span class="text-danger">*</span></label>
-                        <select name="branch_id" id="quickLocBranchSelect" class="form-select form-select-sm" style="font-size: 12px; border-color: #cbd5e1;">
+                        <label class="form-label fw-bold" style="font-size:13.5px;">Shop / Branch <span class="text-danger">*</span></label>
+                        <select name="branch_id" id="quickLocBranchSelect" class="form-select form-select-sm" style="font-size: 14px; border-color: #cbd5e1;">
                             @foreach($branches as $br)
                                 <option value="{{ $br->id }}">{{ $br->name }}</option>
                             @endforeach
@@ -1173,24 +1253,24 @@
 
                     {{-- Location Name --}}
                     <div class="mb-2">
-                        <label class="form-label fw-bold" id="quickLocNameLabel" style="font-size:11.5px;">Rack Name <span class="text-danger">*</span></label>
-                        <input type="text" name="name" id="quickLocNameInput" class="form-control form-control-sm" required placeholder="e.g. Rack A-1" style="border-color: #cbd5e1;">
-                        <div class="invalid-feedback" id="quickLocNameError" style="font-size: 11px;"></div>
+                        <label class="form-label fw-bold" id="quickLocNameLabel" style="font-size:13.5px;">Rack Name <span class="text-danger">*</span></label>
+                        <input type="text" name="name" id="quickLocNameInput" class="form-control form-control-sm" required placeholder="e.g. Rack A-1" style="border-color: #cbd5e1; font-size: 14px;">
+                        <div class="invalid-feedback" id="quickLocNameError" style="font-size: 13px;"></div>
                     </div>
 
                     {{-- Location Code (Optional) --}}
                     <div class="mb-2">
-                        <label class="form-label text-muted fw-semibold" style="font-size:11px;">Code / Reference (Optional)</label>
-                        <input type="text" name="code" id="quickLocCodeInput" class="form-control form-control-sm" placeholder="e.g. RA-01" style="border-color: #cbd5e1;">
+                        <label class="form-label text-muted fw-semibold" style="font-size:13px;">Code / Reference (Optional)</label>
+                        <input type="text" name="code" id="quickLocCodeInput" class="form-control form-control-sm" placeholder="e.g. RA-01" style="border-color: #cbd5e1; font-size: 14px;">
                     </div>
 
                     {{-- Zone or Aisle (Optional) --}}
                     <div class="mb-3">
-                        <label class="form-label text-muted fw-semibold" style="font-size:11px;">Zone / Aisle (Optional)</label>
-                        <input type="text" name="zone_or_aisle" id="quickLocZoneInput" class="form-control form-control-sm" placeholder="e.g. Aisle 3, Row B" style="border-color: #cbd5e1;">
+                        <label class="form-label text-muted fw-semibold" style="font-size:13px;">Zone / Aisle (Optional)</label>
+                        <input type="text" name="zone_or_aisle" id="quickLocZoneInput" class="form-control form-control-sm" placeholder="e.g. Aisle 3, Row B" style="border-color: #cbd5e1; font-size: 14px;">
                     </div>
 
-                    <button type="submit" id="btnSubmitQuickStorageLoc" class="qb-btn-blue w-100 justify-content-center fw-bold" style="height: 30px !important;">
+                    <button type="submit" id="btnSubmitQuickStorageLoc" class="qb-btn-blue w-100 justify-content-center fw-bold" style="height: 36px !important;">
                         <i class="fas fa-check me-1"></i> Save &amp; Select
                     </button>
                 </div>
@@ -1743,18 +1823,18 @@
                     // Brand pill only if not '-' and not empty
                     const hasBrand = p.brand_name && p.brand_name !== '-' && p.brand_name.toLowerCase() !== 'no brand';
                     const brandPill = hasBrand 
-                        ? `<span class="badge" style="background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; font-size: 10px; padding: 2.5px 7px; border-radius: 4px;"><i class="fas fa-tag me-1 text-secondary opacity-75"></i>${escapeHtml(p.brand_name)}</span>` 
+                        ? `<span class="badge" style="background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; font-size: 12px; padding: 3px 7px; border-radius: 4px;"><i class="fas fa-tag me-1 text-secondary opacity-75"></i>${escapeHtml(p.brand_name)}</span>` 
                         : '';
 
                     // Barcode pill
                     const barcodePill = p.barcode 
-                        ? `<div class="mt-1"><span class="badge font-monospace" style="background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; font-size: 9.5px; padding: 2px 6px; border-radius: 3px;"><i class="fas fa-barcode me-1 opacity-75"></i>${escapeHtml(p.barcode)}</span></div>` 
+                        ? `<div class="mt-1"><span class="badge font-monospace" style="background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; font-size: 11.5px; padding: 2px 6px; border-radius: 3px;"><i class="fas fa-barcode me-1 opacity-75"></i>${escapeHtml(p.barcode)}</span></div>` 
                         : '';
 
                     // Variant Pill
                     const variantPill = p.has_variants 
-                        ? `<span class="badge font-monospace" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px;"><i class="fas fa-layer-group me-1 opacity-75"></i>${p.variant_count} Variants</span>` 
-                        : `<span class="badge" style="background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; font-size: 10.5px; padding: 3px 8px; border-radius: 4px;">Standard</span>`;
+                        ? `<span class="badge font-monospace" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 13px; font-weight: 700; padding: 3px 8px; border-radius: 4px;"><i class="fas fa-layer-group me-1 opacity-75"></i>${p.variant_count} Variants</span>` 
+                        : `<span class="badge" style="background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; font-size: 12.5px; padding: 3px 8px; border-radius: 4px;">Standard</span>`;
 
                     // Stock
                     const stockVal = parseFloat(p.current_stock) || 0;
@@ -1763,17 +1843,17 @@
                     html += `
                         <tr class="${isCurrent ? 'op-modal-active-row' : ''}" style="${isCurrent ? 'background-color: #f0f7ff; border-left: 3px solid #2563eb;' : ''}">
                             <td class="align-middle">
-                                <span class="badge font-monospace" style="background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; font-weight: 700; font-size: 11px; padding: 3px 7px; border-radius: 4px;">
+                                <span class="badge font-monospace" style="background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; font-weight: 700; font-size: 13px; padding: 3px 7px; border-radius: 4px;">
                                     ${escapeHtml(p.item_code)}
                                 </span>
                             </td>
                             <td class="align-middle">
-                                <div class="fw-bold text-dark text-capitalize" style="font-size: 13.5px; line-height: 1.3;">${escapeHtml(p.item_name)}</div>
+                                <div class="fw-bold text-dark text-capitalize" style="font-size: 15.5px; line-height: 1.3;">${escapeHtml(p.item_name)}</div>
                                 ${barcodePill}
                             </td>
                             <td class="align-middle">
                                 <div class="d-flex align-items-center gap-1 flex-wrap">
-                                    <span class="badge" style="background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; font-size: 10px; padding: 2.5px 7px; border-radius: 4px;">
+                                    <span class="badge" style="background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; font-size: 12px; padding: 3px 7px; border-radius: 4px;">
                                         <i class="fas fa-folder me-1 text-primary opacity-75"></i>${escapeHtml(p.category_name)}
                                     </span>
                                     ${brandPill}
@@ -1783,13 +1863,13 @@
                                 ${variantPill}
                             </td>
                             <td class="text-center align-middle">
-                                <span class="fw-bold font-monospace" style="font-size: 13px; color: ${stockColor};">${p.current_stock}</span> 
-                                <span class="text-muted" style="font-size: 10.5px;">${escapeHtml(p.unit_name)}</span>
+                                <span class="fw-bold font-monospace" style="font-size: 15px; color: ${stockColor};">${p.current_stock}</span> 
+                                <span class="text-muted" style="font-size: 12.5px;">${escapeHtml(p.unit_name)}</span>
                             </td>
                             <td class="text-end align-middle">
                                 ${isCurrent 
-                                    ? `<span class="badge" style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 11px; padding: 4.5px 10px; border-radius: 4px; font-weight: 600;"><i class="fas fa-check me-1"></i> Loaded</span>` 
-                                    : `<button type="button" class="btn btn-sm btn-primary py-1 px-3 fw-semibold" onclick="selectProductFromModal(${p.id});" style="font-size: 11.5px; border-radius: 5px; background: #2563eb; border-color: #2563eb; box-shadow: 0 1px 2px rgba(37,99,235,0.2);">Select <i class="fas fa-arrow-right ms-1" style="font-size: 10px;"></i></button>`
+                                    ? `<span class="badge" style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 13px; padding: 5px 10px; border-radius: 4px; font-weight: 600;"><i class="fas fa-check me-1"></i> Loaded</span>` 
+                                    : `<button type="button" class="btn btn-sm btn-primary py-1 px-3 fw-semibold" onclick="selectProductFromModal(${p.id});" style="font-size: 13.5px; border-radius: 5px; background: #2563eb; border-color: #2563eb; box-shadow: 0 1px 2px rgba(37,99,235,0.2);">Select <i class="fas fa-arrow-right ms-1" style="font-size: 12px;"></i></button>`
                                 }
                             </td>
                         </tr>
@@ -1828,7 +1908,7 @@
 
         $('#matrixTbody').html(`
             <tr>
-                <td colspan="13" class="text-center py-5 text-muted">
+                <td colspan="12" class="text-center py-5 text-muted">
                     <i class="fas fa-spinner fa-spin fa-2x mb-2 text-primary"></i>
                     <div class="fw-bold">Loading product matrix & variants...</div>
                 </td>
@@ -1856,14 +1936,14 @@
                 $('#heroProductName').text(resp.product.name);
 
                 if (resp.product.category && resp.product.category !== '-') {
-                    $('#heroProductCategory').html('<i class="fas fa-folder text-primary" style="margin-right: 6px;"></i>' + escapeHtml(resp.product.category)).css('display', 'inline-flex');
+                    $('#heroProductCategory').html('<i class="fas fa-folder" style="margin-right: 4px; font-size: 10px; color: #2b4c73;"></i>' + escapeHtml(resp.product.category)).css('display', 'inline-flex');
                 } else {
                     $('#heroProductCategory').hide();
                 }
 
                 const brandVal = (resp.product.brand || '').trim();
                 if (brandVal && brandVal !== '-' && brandVal.toLowerCase() !== 'no brand') {
-                    $('#heroProductBrand').html('<i class="fas fa-tag text-secondary" style="margin-right: 6px;"></i>' + escapeHtml(brandVal)).css('display', 'inline-flex');
+                    $('#heroProductBrand').html('<i class="fas fa-tag" style="margin-right: 4px; font-size: 10px; color: #2b4c73;"></i>' + escapeHtml(brandVal)).css('display', 'inline-flex');
                 } else {
                     $('#heroProductBrand').hide();
                 }
@@ -1909,7 +1989,7 @@
         if (!rows || rows.length === 0) {
             $('#matrixTbody').html(`
                 <tr>
-                    <td colspan="13" class="text-center py-5 text-muted">
+                    <td colspan="12" class="text-center py-5 text-muted">
                         <i class="fas fa-box-open fa-2x mb-2 text-secondary opacity-50"></i>
                         <div class="fw-bold">No Variants Found for this Product</div>
                     </td>
@@ -1920,8 +2000,8 @@
 
         let html = '';
         rows.forEach(function(row) {
-            const sizeBadge = (row.attributes && row.attributes.size && row.attributes.size !== '-') ? `<span class="badge" style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1; font-size: 9.5px; font-weight: 500; padding: 1px 5px; border-radius: 3px; display: inline-flex; align-items: center;"><span style="color: #64748b; font-weight: 500; margin-right: 2px;">Size:</span><strong style="color: #0f172a; font-weight: 700;">${escapeHtml(row.attributes.size)}</strong></span>` : '';
-            const colorBadge = (row.attributes && row.attributes.color && row.attributes.color !== '-') ? `<span class="badge" style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1; font-size: 9.5px; font-weight: 500; padding: 1px 5px; border-radius: 3px; display: inline-flex; align-items: center;"><span style="color: #64748b; font-weight: 500; margin-right: 2px;">Color:</span><strong style="color: #0f172a; font-weight: 700;">${escapeHtml(row.attributes.color)}</strong></span>` : '';
+            const sizeBadge = (row.attributes && row.attributes.size && row.attributes.size !== '-') ? `<span class="badge" style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1; font-size: 9.5px; font-weight: 500; padding: 1px 4px; border-radius: 3px; display: inline-flex; align-items: center;"><span style="color: #64748b; font-weight: 500; margin-right: 2px;">Size:</span><strong style="color: #0f172a; font-weight: 700;">${escapeHtml(row.attributes.size)}</strong></span>` : '';
+            const colorBadge = (row.attributes && row.attributes.color && row.attributes.color !== '-') ? `<span class="badge" style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1; font-size: 9.5px; font-weight: 500; padding: 1px 4px; border-radius: 3px; display: inline-flex; align-items: center;"><span style="color: #64748b; font-weight: 500; margin-right: 2px;">Color:</span><strong style="color: #0f172a; font-weight: 700;">${escapeHtml(row.attributes.color)}</strong></span>` : '';
 
             // Detect if row's location belongs to shop
             var isShopLoc = false;
@@ -1945,12 +2025,12 @@
                     </td>
 
                     <td class="col-product">
-                        <div class="d-flex flex-column justify-content-center" style="padding: 1px 0;">
-                            <div class="fw-bold text-dark text-capitalize" style="font-size: 11.5px; line-height: 1.2; letter-spacing: -0.1px;">
+                        <div class="d-flex flex-column justify-content-center" style="padding: 2px 0;">
+                            <div class="text-dark text-capitalize" style="font-size: 21px !important; font-weight: 400 !important; color: #0f172a !important; line-height: 1.2; letter-spacing: 0;">
                                 ${escapeHtml(row.variant_title)}
                             </div>
-                            <div class="d-flex align-items-center flex-wrap" style="gap: 3px; margin-top: 2px;">
-                                <span class="badge font-monospace" style="background: #edf3fa; color: #18385e; border: 1px solid #8ca4c3; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px;">
+                            <div class="d-flex align-items-center flex-wrap" style="gap: 3px; margin-top: 3px;">
+                                <span class="badge font-monospace" style="background: #edf3fa; color: #18385e; border: 1px solid #8ca4c3; font-size: 9.5px; font-weight: 700; padding: 1px 4px; border-radius: 3px;">
                                     #${escapeHtml(row.serial_no)}
                                 </span>
                                 ${sizeBadge}
@@ -1997,11 +2077,6 @@
                                name="conv_factor" value="${row.conv_factor || 1}" placeholder="1">
                     </td>
 
-                    <td class="col-weight">
-                        <input type="number" step="any" class="form-control odoo-input text-end field-weight"
-                               name="weight_per_piece" value="${row.weight_per_piece > 0 ? row.weight_per_piece : ''}" placeholder="0g">
-                    </td>
-
                     <td class="col-sale">
                         <input type="number" step="any" class="form-control odoo-input text-end fw-bold field-sky-price"
                                name="sky_price" value="${parseFloat(row.sky_price || 0).toFixed(2)}" placeholder="0.00">
@@ -2029,7 +2104,7 @@
 
                     <td class="col-action text-center">
                         <button type="button" class="odoo-btn-save btn-save-row" title="Save this row">
-                            <i class="fas fa-save" style="font-size: 12px;"></i>
+                            <i class="fas fa-save" style="font-size: 16px;"></i>
                         </button>
                     </td>
                 </tr>

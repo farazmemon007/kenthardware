@@ -1234,7 +1234,21 @@ class ProductController extends Controller
                             'p_code' => $vSkyPCode,
                             'sky_p_code' => $vSkyPCode,
                             'rot_p_code' => $vRotPCode,
+                            'is_active' => 1, // default active; deactivation handled below
                         ];
+                    }
+                }
+
+                // Handle variant deactivation: mark barcodes submitted as deactivate as inactive in the variants array
+                if ($request->has('variant_deactivate_barcode')) {
+                    $deactivateBarcodes = array_filter((array) $request->variant_deactivate_barcode, fn($b) => !empty($b));
+                    if (!empty($deactivateBarcodes)) {
+                        foreach ($variants as &$v) {
+                            if (in_array($v['barcode'] ?? '', $deactivateBarcodes)) {
+                                $v['is_active'] = 0;
+                            }
+                        }
+                        unset($v);
                     }
                 }
                     
@@ -1838,7 +1852,21 @@ class ProductController extends Controller
                             'p_code' => $vSkyPCode,
                             'sky_p_code' => $vSkyPCode,
                             'rot_p_code' => $vRotPCode,
+                            'is_active' => 1, // default active; deactivation handled below
                         ];
+                    }
+                }
+
+                // Handle variant deactivation: mark barcodes submitted as deactivate as inactive in the variants array
+                if ($request->has('variant_deactivate_barcode')) {
+                    $deactivateBarcodes = array_filter((array) $request->variant_deactivate_barcode, fn($b) => !empty($b));
+                    if (!empty($deactivateBarcodes)) {
+                        foreach ($variants as &$v) {
+                            if (in_array($v['barcode'] ?? '', $deactivateBarcodes)) {
+                                $v['is_active'] = 0;
+                            }
+                        }
+                        unset($v);
                     }
                 }
                     

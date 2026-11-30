@@ -253,7 +253,7 @@
                         {{-- Urdu Name --}}
                         {{-- <div class="input-group-modern" style="grid-column: span 2;">
                             <label class="modern-label ms-auto"
-                                style="font-family: 'Noto Nastaliq Urdu', serif;">کسٹمر کا نام</label>
+                                style="font-family: 'Noto Nastaliq Urdu', serif;">Customer Name</label>
                             <input type="text" class="modern-control text-end" dir="rtl" name="customer_name_ur"
                                 value="{{ $customer->customer_name_ur }}"
                                 style="font-family: 'Noto Nastaliq Urdu', serif;">

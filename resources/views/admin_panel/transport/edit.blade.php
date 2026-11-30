@@ -17,7 +17,7 @@
                         </div>
 
                         <div class="col-md-3">
-                            <label class="form-label">نام</label>
+                            <label class="form-label">Name</label>
                             <input type="text" class="form-control text-end" name="name_ur" dir="rtl"
                                 value="{{ old('name_ur', $transport->name_ur ?? '') }}">
                         </div>
@@ -35,7 +35,7 @@
                                 rows="3">{{ old('address', $transport->address) }}</textarea>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">پتہ</label>
+                            <label class="form-label">Address</label>
                             <textarea rows="3" class="form-control text-end" name="address_ur"
                                 dir="rtl">{{ old('address_ur', $transport->address_ur ?? '') }}</textarea>
                         </div>

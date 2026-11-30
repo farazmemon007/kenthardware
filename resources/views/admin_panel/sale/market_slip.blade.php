@@ -349,7 +349,7 @@
         </div>
 
         <div class="slip-title-box">LOCAL MARKET PURCHASE SLIP</div>
-        <div class="slip-subtitle">لوکل مارکیٹ پرچیز / ڈیمانڈ سلپ</div>
+        <div class="slip-subtitle">Local Market Purchase / Demand Slip</div>
 
         <div class="divider"></div>
 
@@ -454,7 +454,7 @@
 
         <!-- Footer Instructions -->
         <div class="footer">
-            <div>⚠️ <strong>نوٹ:</strong> مارکیٹ سے سامان لاتے وقت سائز اور ویریئنٹ ضرور چیک کریں۔</div>
+            <div>⚠️ <strong>Note:</strong> When bringing goods from market, always check size and variant.</div>
             <div style="margin-top: 3px;">Powered by <strong>Prowave Technologies</strong> | 📞 +92 317 3836 223</div>
         </div>
     </div>

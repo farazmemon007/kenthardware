@@ -526,7 +526,7 @@ class OpeningStockController extends Controller
         $convFactor = (float) ($request->conv_factor ?? 1);
         if ($convFactor <= 0) $convFactor = 1;
 
-        $weight = (float) ($request->weight_per_piece ?? 0);
+        $weight = $request->filled('weight_per_piece') ? (float) $request->weight_per_piece : null;
         $skyPrice = (float) ($request->sky_price ?? 0);
         $cost = (float) ($request->cost ?? 0);
         $rotPrice = (float) ($request->rot_price ?? 0);
@@ -554,7 +554,9 @@ class OpeningStockController extends Controller
                         $variants[$idx]['location'] = $location;
                         $variants[$idx]['stock'] = $stock;
                         $variants[$idx]['conv_factor'] = $convFactor;
-                        $variants[$idx]['weight_per_piece'] = $weight;
+                        if ($weight !== null) {
+                            $variants[$idx]['weight_per_piece'] = $weight;
+                        }
                         $variants[$idx]['sale_price'] = $skyPrice;
                         $variants[$idx]['purch_price'] = $cost;
                         $variants[$idx]['wholesale_price'] = $rotPrice;
@@ -572,7 +574,9 @@ class OpeningStockController extends Controller
                             $product->p_code = $skyPCode;
                             $product->rot_p_code = $rotPCode;
                             $product->pieces_per_box = $convFactor;
-                            $product->weight_per_piece = $weight;
+                            if ($weight !== null) {
+                                $product->weight_per_piece = $weight;
+                            }
                         }
                     }
 
@@ -597,7 +601,9 @@ class OpeningStockController extends Controller
                     $product->p_code = $skyPCode;
                     $product->rot_p_code = $rotPCode;
                     $product->pieces_per_box = $convFactor;
-                    $product->weight_per_piece = $weight;
+                    if ($weight !== null) {
+                        $product->weight_per_piece = $weight;
+                    }
                     $product->save();
 
                     app(\App\Services\StockService::class)->setStock(
@@ -685,7 +691,9 @@ class OpeningStockController extends Controller
                         $convFactor = (float) ($row['conv_factor'] ?? 1);
                         if ($convFactor <= 0) $convFactor = 1;
 
-                        $weight = (float) ($row['weight_per_piece'] ?? 0);
+                        $weight = (array_key_exists('weight_per_piece', $row) && $row['weight_per_piece'] !== null && $row['weight_per_piece'] !== '')
+                            ? (float) $row['weight_per_piece']
+                            : null;
                         $skyPrice = (float) ($row['sky_price'] ?? 0);
                         $cost = (float) ($row['cost'] ?? 0);
                         $rotPrice = (float) ($row['rot_price'] ?? 0);
@@ -699,7 +707,9 @@ class OpeningStockController extends Controller
                                 $variants[$idx]['location'] = $location;
                                 $variants[$idx]['stock'] = $stock;
                                 $variants[$idx]['conv_factor'] = $convFactor;
-                                $variants[$idx]['weight_per_piece'] = $weight;
+                                if ($weight !== null) {
+                                    $variants[$idx]['weight_per_piece'] = $weight;
+                                }
                                 $variants[$idx]['sale_price'] = $skyPrice;
                                 $variants[$idx]['purch_price'] = $cost;
                                 $variants[$idx]['wholesale_price'] = $rotPrice;
@@ -714,7 +724,9 @@ class OpeningStockController extends Controller
                                     $product->p_code = $skyPCode;
                                     $product->rot_p_code = $rotPCode;
                                     $product->pieces_per_box = $convFactor;
-                                    $product->weight_per_piece = $weight;
+                                    if ($weight !== null) {
+                                        $product->weight_per_piece = $weight;
+                                    }
                                     $isMasterUpdated = true;
                                 }
 
@@ -731,7 +743,9 @@ class OpeningStockController extends Controller
                             $product->p_code = $skyPCode;
                             $product->rot_p_code = $rotPCode;
                             $product->pieces_per_box = $convFactor;
-                            $product->weight_per_piece = $weight;
+                            if ($weight !== null) {
+                                $product->weight_per_piece = $weight;
+                            }
                             $isMasterUpdated = true;
 
                             $nonVariantSetTask = [

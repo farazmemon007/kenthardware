@@ -6691,7 +6691,7 @@ $(document).ready(function () {
                         ${sharedHtml}
                     </div>
                     <p style="font-size: 13px; color: #334155; line-height: 1.4; margin-bottom: 0;">
-                        Ek se zyada variants ek hi rack/shelf par maujood hain.<br>
+                        Multiple variants share the same rack/shelf location.<br>
                         <strong>Do you want to print other variant/product names on a single rack label, or print separate labels for each variant?</strong>
                     </p>
                 `,

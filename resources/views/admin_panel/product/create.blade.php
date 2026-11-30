@@ -3618,7 +3618,6 @@
 
 
 
-        .include-pill,
         .exclude-pill {
 
             display: inline-flex;
@@ -3627,11 +3626,11 @@
 
             gap: 4px;
 
-            background: #ecfdf5;
+            background: #fee2e2;
 
-            color: #065f46;
+            color: #991b1b;
 
-            border: 1px solid #a7f3d0;
+            border: 1px solid #fecaca;
 
             border-radius: 4px;
 
@@ -3649,13 +3648,11 @@
 
 
 
-        .include-pill .include-remove,
-        .include-pill .exclude-remove,
         .exclude-pill .exclude-remove {
 
             cursor: pointer;
 
-            color: #059669;
+            color: #dc2626;
 
             font-size: 13px;
 
@@ -3667,11 +3664,9 @@
 
 
 
-        .include-pill .include-remove:hover,
-        .include-pill .exclude-remove:hover,
         .exclude-pill .exclude-remove:hover {
 
-            color: #047857;
+            color: #7f1d1d;
 
         }
 
@@ -4283,11 +4278,7 @@
             font-weight: 700 !important;
             height: 36px !important;
         }
-        #variantsTable input.piece-wt-display {
-            font-size: 15px !important;
-            font-weight: 600 !important;
-            height: 36px !important;
-        }
+
         #variantsTable input.variant-sky-pcode-input,
         #variantsTable input.variant-rot-pcode-input {
             font-size: 15px !important;
@@ -4718,31 +4709,31 @@
 
                     </li>
 
-                    <li class="odoo-tab-item">
+                    <li class="odoo-tab-item" style="display: none !important;">
 
                         <button type="button" class="odoo-tab-link" data-tab="tab-sales">Sales</button>
 
                     </li>
 
-                    <li class="odoo-tab-item">
+                    <li class="odoo-tab-item" style="display: none !important;">
 
                         <button type="button" class="odoo-tab-link" data-tab="tab-prices">Prices</button>
 
                     </li>
 
-                    <li class="odoo-tab-item">
+                    <li class="odoo-tab-item" style="display: none !important;">
 
                         <button type="button" class="odoo-tab-link" data-tab="tab-purchase">Purchase</button>
 
                     </li>
 
-                    <li class="odoo-tab-item">
+                    <li class="odoo-tab-item" style="display: none !important;">
 
                         <button type="button" class="odoo-tab-link" data-tab="tab-inventory">Inventory</button>
 
                     </li>
 
-                    <li class="odoo-tab-item">
+                    <li class="odoo-tab-item" style="display: none !important;">
 
                         <button type="button" class="odoo-tab-link" data-tab="tab-accounting">Accounting</button>
 
@@ -5548,8 +5539,6 @@
 
                                                     <th style="width: 95px;" class="text-center conv-col col-conv" id="convFactorHeader" data-col-key="col-conv">Pcs / Carton</th>
 
-                                                    <th style="width: 90px;" class="text-center piece-wt-only-col col-weight" data-col-key="col-weight">Piece Wt (g)</th>
-
                                                     <th style="width: 95px;" class="col-sale" data-col-key="col-sale">Sky Price</th>
 
                                                     <th style="width: 85px;" class="col-sky-pcode" data-col-key="col-sky-pcode">Sky P-Code</th>
@@ -6078,7 +6067,7 @@
 
                                             <small class="text-muted" style="font-size:11px;">
 
-                                                Warehouse rack ya Shop shelf select karein. "Apply to All" se sabhi par set hoga, ya "Variant Locations" button se har variant ko alag alag assign karein.
+                                                Select a Warehouse rack or Shop shelf. Use "Apply to All" to set for all variants, or use "Variant Locations" to assign each variant individually.
 
                                             </small>
 
@@ -6778,8 +6767,6 @@
 
                                     ['key' => 'col-conv',       'label' => 'Pcs / Carton'],
 
-                                    ['key' => 'col-weight',     'label' => 'Piece Wt (g)'],
-
                                     ['key' => 'col-sale',       'label' => 'Sky Price'],
 
                                     ['key' => 'col-sky-pcode',  'label' => 'Sky P-Code'],
@@ -6934,7 +6921,7 @@
 
                                     <small class="text-muted" style="font-size: 11px;">
 
-                                        Tip: Datalist me se Rack/Shelf select karein ya naya code likh kar "Apply to ALL" karein.
+                                        Tip: Select a Rack/Shelf from the list, or type a new code and click "Apply to ALL".
 
                                     </small>
 
@@ -7456,7 +7443,7 @@
 
                             <i class="fas fa-info-circle text-primary"></i>
 
-                            <span id="configModalStatusTip">Values configuration &amp; allowed pairings (Include Only)</span>
+                            <span id="configModalStatusTip">Values configuration &amp; combination exclusions</span>
 
                         </div>
 
@@ -7480,7 +7467,7 @@
 
                                     <th style="padding: 6px 12px;">
 
-                                        Include / Pair With <span class="config-th-hint">(Only pair with these values — leave empty for all)</span>
+                                        Exclude For <span class="config-th-hint">(Never pair with these values)</span>
 
                                     </th>
 
@@ -7512,7 +7499,7 @@
 
                             <i class="fas fa-shield-alt text-primary"></i>
 
-                            <span>Only selected combinations will generate variants. Leave empty to allow all values.</span>
+                            <span>Excluded combinations will not generate variants in Kent Hardware.</span>
 
                         </div>
 
@@ -8413,8 +8400,6 @@
             { key: 'col-stock',      label: 'On Hand (Stock)',    default: true },
 
             { key: 'col-conv',       label: 'Pcs / Carton',       default: true },
-
-            { key: 'col-weight',     label: 'Piece Wt (g)',       default: true },
 
             { key: 'col-sale',       label: 'Sky Price',          default: true },
 
@@ -13001,7 +12986,7 @@
 
                             <div class="exclude-tag-box" data-val="${escapeHtml(val)}">
 
-                                <input type="text" class="exclude-input-field" placeholder="${candidateExclusions.length > 0 ? 'Click to select allowed values (empty = all)...' : 'No other attributes'}">
+                                <input type="text" class="exclude-input-field" placeholder="${candidateExclusions.length > 0 ? 'Click to exclude...' : 'No other attributes'}">
 
                             </div>
 
@@ -13029,39 +13014,28 @@
 
 
 
-                    // Helper to add include pill (allowed pairing rule)
-                    function addIncludePill(exText) {
+                    // Helper to add exclude pill
+                    function addExcludePill(exText) {
                         exText = exText.trim();
                         if (!exText) return;
-                        const existingPills = Array.from(exBox.querySelectorAll('.include-pill, .exclude-pill')).map(p => p.dataset.ex || p.dataset.val);
+                        const existingPills = Array.from(exBox.querySelectorAll('.exclude-pill')).map(p => p.dataset.ex);
                         if (existingPills.includes(exText)) return;
 
                         const pill = document.createElement('span');
-                        pill.className = 'include-pill';
+                        pill.className = 'exclude-pill';
                         pill.dataset.ex = exText;
-                        pill.dataset.val = exText;
-                        pill.innerHTML = `<span>${exText}</span><span class="include-remove">&times;</span>`;
-                        pill.querySelector('.include-remove').addEventListener('click', function(e) {
+                        pill.innerHTML = `<span>${exText}</span><span class="exclude-remove">&times;</span>`;
+                        pill.querySelector('.exclude-remove').addEventListener('click', function(e) {
                             e.stopPropagation();
                             pill.remove();
                         });
                         exBox.insertBefore(pill, exInput);
                         exInput.value = '';
                     }
-                    const addExcludePill = addIncludePill;
 
-
-
-                    // Render existing inclusions (or convert legacy exclusions)
-                    if (Array.isArray(cfg.include_for) && cfg.include_for.length > 0) {
-                        cfg.include_for.forEach(ef => addIncludePill(ef));
-                    } else if (Array.isArray(cfg.exclude_for) && cfg.exclude_for.length > 0) {
-                        const legacyEx = cfg.exclude_for.map(x => x.toLowerCase().trim());
-                        const autoInclusions = candidateExclusions.filter(c => {
-                            const cLower = c.toLowerCase().trim();
-                            return !legacyEx.some(ex => cLower === ex || cLower.endsWith(': ' + ex));
-                        });
-                        autoInclusions.forEach(ef => addIncludePill(ef));
+                    // Render existing exclusions
+                    if (Array.isArray(cfg.exclude_for)) {
+                        cfg.exclude_for.forEach(ef => addExcludePill(ef));
                     }
 
 
@@ -13084,7 +13058,7 @@
 
 
 
-                        const currentSelected = Array.from(exBox.querySelectorAll('.include-pill, .exclude-pill')).map(p => p.dataset.ex || p.dataset.val);
+                        const currentSelected = Array.from(exBox.querySelectorAll('.exclude-pill')).map(p => p.dataset.ex);
 
                         const q = exInput.value.toLowerCase().trim();
 
@@ -13316,7 +13290,7 @@
 
                         if (!val) return;
 
-                        const includePills = Array.from(tr.querySelectorAll('.include-pill, .exclude-pill')).map(p => p.dataset.ex || p.dataset.val);
+                        const excludePills = Array.from(tr.querySelectorAll('.exclude-pill')).map(p => p.dataset.ex);
 
                         const isActive = tr.querySelector('.config-active-check')?.checked ?? true;
 
@@ -13326,9 +13300,7 @@
 
                         attributeConfigurations[currentConfigAttrName][val] = {
 
-                            include_for: includePills,
-
-                            exclude_for: [],
+                            exclude_for: excludePills,
 
                             active: isActive,
 
@@ -13352,7 +13324,7 @@
 
                         title: 'Configuration Saved',
 
-                        text: `Values & allowed pairings for "${currentConfigAttrName}" updated!`,
+                        text: `Values & exclusions for "${currentConfigAttrName}" updated!`,
 
                         timer: 1200,
 
@@ -13650,7 +13622,7 @@
 
 
 
-                // Apply Attribute Configurations & Allowed Combinations / Inclusions
+                // Apply Attribute Configurations & Exclusions (Exclude For)
                 combos = combos.filter(combo => {
                     // 1. Check if any value is inactive
                     for (const item of combo) {
@@ -13661,42 +13633,19 @@
                         }
                     }
 
-                    // 2. Check Include / Pair With rules (Positive matching)
+                    // 2. Check if any value has an exclude_for rule that matches another item in this combo
                     for (const item of combo) {
                         const aCfg = getAttrConfig(item.attr);
                         const vCfg = getValConfig(aCfg, item.val);
-                        if (vCfg) {
-                            const incRules = Array.isArray(vCfg.include_for) ? vCfg.include_for : [];
-                            if (incRules.length > 0) {
+                        if (vCfg && Array.isArray(vCfg.exclude_for)) {
+                            for (const exRule of vCfg.exclude_for) {
+                                const rule = exRule.toLowerCase().trim();
                                 for (const other of combo) {
                                     if (other === item) continue;
-                                    const otherAttrPrefix = (other.attr + ':').toLowerCase().trim();
-                                    const allowedForThisAttr = incRules
-                                        .filter(r => r.toLowerCase().trim().startsWith(otherAttrPrefix))
-                                        .map(r => r.substring(r.indexOf(':') + 1).toLowerCase().trim());
-
-                                    // If specific allowed values were defined for this other attribute:
-                                    if (allowedForThisAttr.length > 0) {
-                                        const oValLower = other.val.toLowerCase().trim();
-                                        if (!allowedForThisAttr.includes(oValLower)) {
-                                            return false; // Not in allowed pairings!
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Backward compatibility: If legacy exclude_for is present and include_for is empty
-                            const exRules = Array.isArray(vCfg.exclude_for) ? vCfg.exclude_for : [];
-                            if (exRules.length > 0 && incRules.length === 0) {
-                                for (const exRule of exRules) {
-                                    const rule = exRule.toLowerCase().trim();
-                                    for (const other of combo) {
-                                        if (other === item) continue;
-                                        const withAttr = `${other.attr}: ${other.val}`.toLowerCase().trim();
-                                        const valOnly = other.val.toLowerCase().trim();
-                                        if (rule === withAttr || rule === valOnly) {
-                                            return false; // Excluded!
-                                        }
+                                    const withAttr = `${other.attr}: ${other.val}`.toLowerCase().trim();
+                                    const valOnly = other.val.toLowerCase().trim();
+                                    if (rule === withAttr || rule === valOnly) {
+                                        return false; // Excluded!
                                     }
                                 }
                             }
@@ -13898,18 +13847,6 @@
 
                         </td>
 
-                        <td class="p-0 piece-wt-only-col col-weight">
-
-                            <div style="position:relative;">
-
-                                <input type="number" class="form-control form-control-sm piece-wt-display" name="variant_weight_per_piece[]" step="any" value="" placeholder="—" readonly style="padding-right:16px; border-radius:0; border:1px solid #dee2e6; height:36px; font-size:15px; background:#f0fff4; color:#198754; font-weight:600;">
-
-                                <span style="position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:9px;color:#198754;pointer-events:none;font-weight:700;">g</span>
-
-                            </div>
-
-                        </td>
-
                         <td class="p-1 col-sale"><input type="number" class="form-control form-control-sm sale-price-input" name="variant_sale_price[]" step="any" value="${vSale}" required></td>
 
                         <td class="p-1 col-sky-pcode"><input type="text" class="form-control form-control-sm variant-sky-pcode-input font-monospace text-uppercase fw-bold bg-light" name="variant_sky_pcode[]" value="${window.encodeToPCode ? window.encodeToPCode(vSale || 0) : ''}" readonly style="font-size:15px;" title="Sky P-Code"></td>
@@ -14104,17 +14041,7 @@
 
                     </td>
 
-                    <td class="p-0 piece-wt-only-col col-weight">
-
-                        <div style="position:relative;">
-
-                            <input type="number" class="form-control form-control-sm" name="variant_weight_per_piece[]" step="any" value="1000" readonly style="padding-right:16px; border-radius:0; border:1px solid #dee2e6; height:28px; background:#f8f8f8;">
-
-                            <span style="position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:9px;color:#999;pointer-events:none;font-weight:600;">g</span>
-
-                        </div>
-
-                    </td>
+                    
 
                     <td class="p-1 col-sale"><input type="number" class="form-control form-control-sm base-sale-input" name="variant_sale_price[]" step="any" value="${initSale}" placeholder="0.00" required></td>
 
@@ -14472,14 +14399,6 @@
 
                 });
 
-                document.querySelectorAll('.piece-wt-only-col').forEach(el => {
-
-                    el.style.display = isWeight ? '' : 'none';
-
-                });
-
-
-
                 if (typeof applyVariantColVisibility === 'function') {
 
                     applyVariantColVisibility();
@@ -14504,7 +14423,7 @@
 
 
 
-            // Remove variant button from matrix
+            // Remove variant button from matrix (Create mode - confirms before removing from DOM)
 
             variantsBody.addEventListener('click', function(e) {
 
@@ -14516,15 +14435,37 @@
 
                     if (row) {
 
-                        row.remove();
+                        Swal.fire({
+                            title: 'Delete Variant?',
+                            html: `<div class="text-start">
+                                <p class="mb-2">Are you sure you want to <strong>delete</strong> this variant?</p>
+                                <p class="text-muted small mb-0">This variant will be removed from the list. This action cannot be undone.</p>
+                            </div>`,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#dc3545',
+                            cancelButtonColor: '#6c757d',
+                            confirmButtonText: '<i class="fas fa-trash me-1"></i> Yes, Delete',
+                            cancelButtonText: '<i class="fas fa-times me-1"></i> No, Cancel',
+                            reverseButtons: true,
+                            focusCancel: true,
+                        }).then((result) => {
 
-                        const remaining = variantsBody.querySelectorAll('tr').length;
+                            if (result.isConfirmed) {
 
-                        matrixBadge.textContent = `${remaining} Variants`;
+                                row.remove();
 
-                        const topCountEl = document.getElementById('topVariantsCount');
+                                const remaining = variantsBody.querySelectorAll('tr').length;
 
-                        if (topCountEl) topCountEl.textContent = remaining;
+                                matrixBadge.textContent = `${remaining} Variants`;
+
+                                const topCountEl = document.getElementById('topVariantsCount');
+
+                                if (topCountEl) topCountEl.textContent = remaining;
+
+                            }
+
+                        });
 
                     }
 
@@ -14619,8 +14560,6 @@
                         <td class="p-1 col-stock"><input type="number" class="form-control form-control-sm text-center fw-bold text-primary stock-input" name="variant_stock[]" value="0"></td>
 
                         <td class="p-0 conv-col col-conv"><input type="text" class="form-control form-control-sm text-center fw-bold text-success" name="variant_conv_factor[]" value="${defaultConv}" style="border-radius:0; border:1px solid #198754; height:36px; font-size:15px;"></td>
-
-                        <td class="p-0 piece-wt-only-col col-weight"><input type="number" class="form-control form-control-sm" name="variant_weight_per_piece[]" value="1000" readonly style="border-radius:0; border:1px solid #dee2e6; height:28px;"></td>
 
                         <td class="p-1 col-sale"><input type="number" class="form-control form-control-sm sale-price-input" name="variant_sale_price[]" value="${genSaleInput?.value || '1.00'}" required></td>
 

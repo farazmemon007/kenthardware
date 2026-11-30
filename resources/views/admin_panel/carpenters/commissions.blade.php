@@ -1027,7 +1027,7 @@
                         <div class="d-flex align-items-center justify-content-between mb-1">
                             <div class="d-flex align-items-center gap-1.5 text-danger fw-bold" style="font-size: 11.5px;">
                                 <i class="fas fa-undo-alt"></i>
-                                <span>Customer Return Adjustment (واپسی کٹوتی)</span>
+                                <span>Customer Return Adjustment</span>
                             </div>
                             <span class="badge bg-danger text-white font-monospace" id="modal_dues_badge">-Rs. 0.00</span>
                         </div>
@@ -1037,14 +1037,14 @@
                             <span class="text-success fw-bold">Net Payout: <strong class="font-monospace" id="modal_net_amt">Rs. 0.00</strong></span>
                         </div>
                         <div class="text-muted mt-1" style="font-size: 10px; line-height: 1.2;">
-                            * کسٹمر پروڈکٹ ریٹرن پر کارپینٹر کی بقایا رقم خودکار مائنس ہو کر صرف نیٹ رقم اکاؤنٹ سے ادا ہو گی۔
+                            * On customer product return, the carpenter's outstanding amount will be automatically deducted and only the net amount will be paid from the account.
                         </div>
                     </div>
 
-                    {{-- 2. Payment Source Selection ("پیسے کہاں سے دینے ہیں؟") --}}
+                    {{-- 2. Payment Source Selection --}}
                     <div class="mb-2.5">
                         <label class="form-label fw-bold text-dark mb-1" style="font-size: 11.5px;">
-                            Payment Source / Method (پیسے کہاں سے ادا کرنے ہیں؟) <span class="text-danger">*</span>
+                            Payment Source / Method <span class="text-danger">*</span>
                         </label>
                         <div class="row g-2">
                             <div class="col-6">
@@ -1054,7 +1054,7 @@
                                             <i class="fas fa-money-bill-wave"></i>
                                         </div>
                                         <div>
-                                            <div class="method-title">Cash (کیش)</div>
+                                            <div class="method-title">Cash</div>
                                             <div class="method-desc">Shop Cash Drawer</div>
                                         </div>
                                     </div>
@@ -1069,7 +1069,7 @@
                                         </div>
                                         <div>
                                             <div class="method-title">Account Transfer</div>
-                                            <div class="method-desc">Bank / Online (بینک)</div>
+                                            <div class="method-desc">Bank / Online</div>
                                         </div>
                                     </div>
                                     <i class="fas fa-check-circle method-check text-primary fs-6" id="check_bank" style="display: none;"></i>
@@ -1082,7 +1082,7 @@
                     <div class="mb-2.5">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <label class="form-label fw-bold text-dark mb-0" style="font-size: 11.5px;">
-                                Deduct From Account (اکاؤنٹ جہاں سے رقم کٹے گی) <span class="text-danger">*</span>
+                                Deduct From Account <span class="text-danger">*</span>
                             </label>
                             <span class="badge bg-success-subtle text-success border border-success-subtle" id="account_filter_badge" style="font-size: 10px;">Cash Accounts</span>
                         </div>
@@ -1222,7 +1222,7 @@
                     {{-- Payment Source Selection --}}
                     <div class="mb-2.5">
                         <label class="form-label fw-bold text-dark mb-1" style="font-size: 11.5px;">
-                            Payment Source / Method (پیسے کہاں سے ادا کرنے ہیں؟) <span class="text-danger">*</span>
+                            Payment Source / Method <span class="text-danger">*</span>
                         </label>
                         <div class="row g-2">
                             <div class="col-6">
@@ -1232,7 +1232,7 @@
                                             <i class="fas fa-money-bill-wave"></i>
                                         </div>
                                         <div>
-                                            <div class="method-title">Cash (کیش)</div>
+                                            <div class="method-title">Cash</div>
                                             <div class="method-desc">Shop Cash Drawer</div>
                                         </div>
                                     </div>
@@ -1247,7 +1247,7 @@
                                         </div>
                                         <div>
                                             <div class="method-title">Account Transfer</div>
-                                            <div class="method-desc">Bank / Online (بینک)</div>
+                                            <div class="method-desc">Bank / Online</div>
                                         </div>
                                     </div>
                                     <i class="fas fa-check-circle method-check text-primary fs-6" id="batch_check_bank" style="display: none;"></i>

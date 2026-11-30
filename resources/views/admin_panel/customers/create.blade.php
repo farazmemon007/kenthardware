@@ -307,10 +307,9 @@
                         {{-- Urdu Name --}}
                         {{-- <div class="input-group-modern" style="grid-column: span 2;">
                             <label class="modern-label ms-auto"
-                                style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 0.8rem; letter-spacing: 0;">کسٹمر
-                                کا نام (اردو)</label>
+                                style="font-family: 'Noto Nastaliq Urdu', serif; font-size: 0.8rem; letter-spacing: 0;">Customer Name (Urdu)</label>
                             <input type="text" class="modern-control text-end" dir="rtl" name="customer_name_ur"
-                                placeholder="یہاں نام لکھیں"
+                                placeholder="Enter name here"
                                 style="font-family: 'Noto Nastaliq Urdu', serif; padding-top: 4px;">
                         </div> --}}
 

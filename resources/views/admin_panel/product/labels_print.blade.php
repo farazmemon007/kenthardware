@@ -416,9 +416,9 @@
 
             <div class="mode-guide-note">
                 @if($layout === 'a4')
-                    <i class="fas fa-info-circle text-primary me-1"></i> <strong>A4 Sheet Mode</strong>: HP LaserJet / Desktop printers par tamam labels ek hi A4 page par grid mein print honge.
+                    <i class="fas fa-info-circle text-primary me-1"></i> <strong>A4 Sheet Mode</strong>: HP LaserJet / Desktop printers will print all labels in a grid on a single A4 page.
                 @else
-                    <i class="fas fa-info-circle text-primary me-1"></i> <strong>Thermal Roll Mode</strong>: Print dialog mein apna Thermal printer select karein aur <em>Margins: None</em> rakhein.
+                    <i class="fas fa-info-circle text-primary me-1"></i> <strong>Thermal Roll Mode</strong>: In the print dialog, select your Thermal printer and set <em>Margins: None</em>.
                 @endif
             </div>
         </div>

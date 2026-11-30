@@ -712,7 +712,7 @@
                 </div>
                 <div class="modal-body p-3" style="background: #f8fafc;">
                     <p class="small text-muted mb-2">
-                        Agar koi active carpenter is muddat tak koi sale na banwaye, to admin aur staff ko notification reminder bhej diya jayega.
+                        If any active carpenter does not create a sale within this period, a notification reminder will be sent to admin and staff.
                     </p>
 
                     <label class="form-label fw-bold small text-dark mb-1">Reminder Duration (Time Period):</label>
