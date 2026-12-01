@@ -1207,8 +1207,9 @@ class ProductController extends Controller
                             $vWholesalePrice = round($vWholesalePrice / $vConvFactor, 4);
                         }
 
-                        $vSerial = !empty($serial_nos[$i]) ? $serial_nos[$i] : sprintf('%s-%04d', $prefix, count($variants) + 1);
-                        $vItemNumber = !empty($item_numbers[$i]) ? trim((string)$item_numbers[$i]) : '';
+                        $rawSerial = trim((string)($serial_nos[$i] ?? ''));
+                        $vSerial = $rawSerial !== '' ? $rawSerial : sprintf('%s-%04d', $prefix, count($variants) + 1);
+                        $vItemNumber = trim((string)($item_numbers[$i] ?? ''));
 
                         $vSkyPCode = PCodeService::encode($vSalePrice);
                         $vRotPCode = PCodeService::encode($vWholesalePrice);
@@ -1292,13 +1293,22 @@ class ProductController extends Controller
                     }
                 }
 
+                $firstVariantItemNumber = null;
+                foreach ($variants as $vRow) {
+                    if (!empty($vRow['item_number'])) {
+                        $firstVariantItemNumber = $vRow['item_number'];
+                        break;
+                    }
+                }
+                $resolvedItemNumber = $firstVariantItemNumber ?? ($request->filled('item_number') ? trim((string)$request->item_number) : null);
+
                 // Create product
                 $product = Product::create([
                     'creater_id' => $userId,
                     'category_id' => $request->category_id,
                     'sub_category_id' => $request->sub_category_id,
                     'item_code' => !empty($request->reference) ? $request->reference : (!empty($request->item_code) ? $request->item_code : $nextCode),
-                    'item_number' => !empty($request->item_number) ? trim($request->item_number) : (!empty($variants[0]['item_number']) ? $variants[0]['item_number'] : null),
+                    'item_number' => $resolvedItemNumber,
                     'item_name' => $request->product_name,
                     'barcode_path' => $request->barcode ?? $request->barcode_path ?? rand(100000000000, 999999999999),
                     'p_code' => $productSkyPCode,
@@ -1825,8 +1835,9 @@ class ProductController extends Controller
                             $vWholesalePrice = round($vWholesalePrice / $vConvFactor, 4);
                         }
 
-                        $vSerial = !empty($serial_nos[$i]) ? $serial_nos[$i] : sprintf('%s-%04d', $prefix, count($variants) + 1);
-                        $vItemNumber = !empty($item_numbers[$i]) ? trim((string)$item_numbers[$i]) : '';
+                        $rawSerial = trim((string)($serial_nos[$i] ?? ''));
+                        $vSerial = $rawSerial !== '' ? $rawSerial : sprintf('%s-%04d', $prefix, count($variants) + 1);
+                        $vItemNumber = trim((string)($item_numbers[$i] ?? ''));
 
                         $vSkyPCode = PCodeService::encode($vSalePrice);
                         $vRotPCode = PCodeService::encode($vWholesalePrice);

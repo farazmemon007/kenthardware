@@ -7579,8 +7579,8 @@ $(document).ready(function() {
                 Swal.fire({
                     title: 'Customer Required',
                     text: isNetRefund
-                        ? 'Walk-in customer ledger refund is not possible because walk-in customers do not have a ledger. Please return cash or bank se transfer karein, ya customer select karein.'
-                        : 'Account (Ledger) sale is only for registered / main customers. Walk-in customer must pay full amount. Please-e-karam pehle customer select karein.',
+                        ? 'Walk-in customer ledger refund is not possible because walk-in customers do not have a ledger. Please return cash or transfer via bank, or select a customer.'
+                        : 'Account (Ledger) sale is only for registered / main customers. Walk-in customer must pay full amount. Please select a customer first.',
                     icon: 'warning',
                     confirmButtonText: '<i class="fas fa-user-plus me-1"></i> Select Customer',
                     confirmButtonColor: '#2563eb'
@@ -9322,12 +9322,12 @@ $(document).ready(function() {
                             <span class="text-muted small me-1">Policy:</span>
                             <div class="btn-group btn-group-sm" role="group">
                                 <input type="radio" class="btn-check return-comm-mode" name="commRefundMode" id="modeClawback" value="clawback" checked>
-                                <label class="btn btn-outline-primary py-1 px-2 fw-bold" for="modeClawback" style="font-size:11px;" title="Customer ko receipt ka pura rate wapas karein aur commission carpenter se auto-deduct karein (ERP International Standard)">
+                                <label class="btn btn-outline-primary py-1 px-2 fw-bold" for="modeClawback" style="font-size:11px;" title="Refund the full receipt rate to the customer and auto-deduct commission from the carpenter (ERP International Standard)">
                                     <i class="fas fa-check-circle me-1"></i> Full Refund (Deduct from Carpenter)
                                 </label>
 
                                 <input type="radio" class="btn-check return-comm-mode" name="commRefundMode" id="modeCustomerDeduct" value="cust_deduct">
-                                <label class="btn btn-outline-secondary py-1 px-2" for="modeCustomerDeduct" style="font-size:11px;" title="Customer se commission kaat kar net rate wapas karein">
+                                <label class="btn btn-outline-secondary py-1 px-2" for="modeCustomerDeduct" style="font-size:11px;" title="Deduct commission from the customer and refund the net rate">
                                     Deduct from Customer
                                 </label>
                             </div>
@@ -9506,7 +9506,7 @@ $(document).ready(function() {
         if (actionType === 'sale' && isWalkin && (unpaidKhata > 0.05 || currentActivePaymentMethod === 'account')) {
             Swal.fire({
                 title: 'Customer Required',
-                text: 'Account / Ledger sale is only for registered / main customers. Walk-in customer must pay in full. Parah-e-karam pehle customer select karein.',
+                text: 'Account / Ledger sale is only for registered / main customers. Walk-in customer must pay in full. Please select a customer first.',
                 icon: 'warning',
                 confirmButtonText: '<i class="fas fa-user-plus me-1"></i> Select Customer',
                 confirmButtonColor: '#2563eb'
@@ -9738,7 +9738,7 @@ $(document).ready(function() {
                             <p class="mb-2 text-success"><i class="fas fa-check-circle me-1"></i> Sales receipt posted to ledger and inventory deducted.</p>
                             <div class="alert alert-warning py-2 px-3 mb-0" style="font-size: 13px;">
                                 <i class="fas fa-shopping-basket me-1"></i> <strong>Local Market Items:</strong><br>
-                                This sale has shortage / out-of-stock items that need to be sourced from the local market. Do you want to also print a <strong>Local Market Purchase Slip</strong> print karna chahte hain?
+                                This sale has shortage / out-of-stock items that need to be sourced from the local market. Do you want to also print a <strong>Local Market Purchase Slip</strong>?
                             </div>
                         </div>
                     `,

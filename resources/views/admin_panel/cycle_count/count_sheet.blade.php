@@ -1181,7 +1181,7 @@
         </div>
         <div class="toast-body">
             <strong>Counter Not Started!</strong>
-            <span>Counter start kiye baghair data enter nahi ho sakta. Pehle <strong>"Start Count"</strong> button dabayein.</span>
+            <span>Data cannot be entered without starting the counter. Please click the <strong>"Start Count"</strong> button first.</span>
         </div>
         <button type="button" class="toast-close" onclick="hideStartCountPrompt()" aria-label="Close">&times;</button>
     </div>

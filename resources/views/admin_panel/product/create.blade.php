@@ -10,7 +10,7 @@
 
     <link href="{{ asset('assets/vendors/select2/css/select2.min.css') }}" rel="stylesheet" />
 
-    <link rel="stylesheet" href="{{ asset('assets/fonts/inter/inter.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/fonts/poppins/poppins.css') }}">
 
 
 
@@ -52,13 +52,13 @@
 
         body {
 
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Poppins', "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
             background-color: var(--bg-body);
 
             color: var(--text-main);
 
-            font-size: 13px;
+            font-size: 15px;
 
         }
 
@@ -4467,15 +4467,730 @@
 
         }
 
+        /* =====================================================================
+           OPENING STOCK QB/ODOO THEME PARITY + FULL-SCREEN MATRIX MAXIMIZATION
+           ===================================================================== */
+        .main-wrapper,
+        .page-wrapper {
+            padding: 0 !important;
+            margin: 0 !important;
+            min-height: auto !important;
+        }
+        .app-page-body,
+        .main-content {
+            padding: 0 !important;
+            margin: 0 !important;
+            min-height: auto !important;
+        }
+        .content {
+            padding: 2px 4px !important;
+            margin: 0 !important;
+        }
+        footer {
+            display: none !important;
+        }
+        body.product-page-body {
+            background: #e9eff6 !important;
+        }
+        .page-container {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 2px 4px !important;
+            box-sizing: border-box !important;
+            font-family: 'Poppins', "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+        }
+        .page-container input,
+        .page-container select,
+        .page-container button,
+        .page-container textarea,
+        .page-container .font-monospace,
+        #variantsTable,
+        #variantsTable th,
+        #variantsTable td,
+        #variantsTable input,
+        #variantsTable select,
+        #variantsTable .font-monospace {
+            font-family: 'Poppins', "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+        }
+        .odoo-tabs-content-wrap .form-label,
+        #tab-general .form-label {
+            font-size: 14.5px !important;
+        }
+        .odoo-tabs-content-wrap .form-control,
+        .odoo-tabs-content-wrap .form-select {
+            font-size: 15px !important;
+        }
+
+        /* Dark Navy Top Bar (matches Opening Stock .qb-win-header) */
+        .page-header-bar {
+            min-height: 34px !important;
+            background: linear-gradient(180deg, #18385e 0%, #102641 100%) !important;
+            color: #ffffff !important;
+            border: 1px solid #0a192b !important;
+            border-radius: 4px !important;
+            padding: 3px 10px !important;
+            margin-bottom: 3px !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.22);
+            gap: 8px !important;
+        }
+        .page-header-bar h5 {
+            font-size: 16px !important;
+            font-weight: 700 !important;
+            color: #ffffff !important;
+            margin: 0 !important;
+            letter-spacing: 0.2px;
+        }
+        .page-header-bar small {
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            color: #93c5fd !important;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .page-header-bar .back-btn {
+            width: 26px !important;
+            height: 26px !important;
+            border-radius: 4px !important;
+            background: rgba(255,255,255,0.16) !important;
+            border: 1px solid rgba(255,255,255,0.34) !important;
+            color: #ffffff !important;
+            font-size: 12px !important;
+        }
+        .page-header-bar .back-btn:hover {
+            background: rgba(255,255,255,0.28) !important;
+            border-color: #ffffff !important;
+            color: #ffffff !important;
+        }
+
+        /* QuickBooks / Opening Stock Glossy Action Buttons */
+        .qb-btn-blue {
+            background: linear-gradient(180deg, #5ea5ee 0%, #3077c1 48%, #2061a9 52%, #195293 100%) !important;
+            border: 1px solid #15457a !important;
+            border-radius: 4px !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 2px rgba(0,0,0,0.2) !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            font-size: 13px !important;
+            padding: 2px 10px !important;
+            min-height: 26px !important;
+            height: 26px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            cursor: pointer;
+            text-decoration: none !important;
+            white-space: nowrap;
+        }
+        .qb-btn-blue:hover { filter: brightness(1.08); color: #ffffff !important; }
+
+        .qb-btn-green,
+        .page-header-bar .btn-primary-odoo,
+        .desktop-action-bar .btn-primary-odoo {
+            background: linear-gradient(180deg, #53af41 0%, #35832a 100%) !important;
+            border: 1px solid #286c1f !important;
+            border-radius: 4px !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 1px 2px rgba(0,0,0,0.2) !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            font-size: 13px !important;
+            padding: 2px 11px !important;
+            min-height: 26px !important;
+            height: 26px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            cursor: pointer;
+            text-decoration: none !important;
+            white-space: nowrap;
+        }
+        .qb-btn-green:hover,
+        .page-header-bar .btn-primary-odoo:hover,
+        .desktop-action-bar .btn-primary-odoo:hover {
+            filter: brightness(1.08);
+            color: #ffffff !important;
+        }
+
+        .odoo-action-btn,
+        .page-header-bar .btn-cancel-odoo,
+        .desktop-action-bar .btn-cancel-odoo {
+            background: linear-gradient(180deg, #ffffff 0%, #e4ecf6 100%) !important;
+            border: 1.5px solid #3f5c80 !important;
+            color: #0a192b !important;
+            font-weight: 700 !important;
+            border-radius: 4px !important;
+            min-height: 26px !important;
+            height: 26px !important;
+            padding: 1px 10px !important;
+            font-size: 13px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.08);
+            cursor: pointer;
+            text-decoration: none !important;
+            white-space: nowrap;
+        }
+        .odoo-action-btn:hover,
+        .page-header-bar .btn-cancel-odoo:hover,
+        .desktop-action-bar .btn-cancel-odoo:hover {
+            background: #dbeafe !important;
+            border-color: #2563eb !important;
+            color: #1d4ed8 !important;
+        }
+
+        /* Compact Single-Row Product Identity Ribbon */
+        .product-identity-card {
+            background: linear-gradient(180deg, #e4ecf6 0%, #c7d6ea 100%) !important;
+            border: 1.5px solid #5c7899 !important;
+            border-radius: 4px !important;
+            padding: 4px 8px !important;
+            margin-bottom: 3px !important;
+            box-shadow: none !important;
+        }
+        .product-identity-card .title-row {
+            margin-bottom: 0 !important;
+            gap: 6px !important;
+        }
+        .product-identity-card .star-fav-btn {
+            width: 30px !important;
+            height: 30px !important;
+            border: 1.5px solid #3f5c80 !important;
+            border-radius: 4px !important;
+            background: #ffffff !important;
+            font-size: 14px !important;
+        }
+        .product-identity-card .product-name-input {
+            height: 32px !important;
+            font-size: 17px !important;
+            font-weight: 700 !important;
+            color: #020617 !important;
+            border: 1.5px solid #3f5c80 !important;
+            border-radius: 4px !important;
+            padding: 2px 10px !important;
+            background: #ffffff !important;
+        }
+        .product-identity-card .flags-row {
+            gap: 11px !important;
+            flex-wrap: nowrap !important;
+        }
+        .product-identity-card .odoo-check-label {
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            color: #0a192b !important;
+            gap: 5px !important;
+        }
+        .product-identity-card .odoo-check-label input[type="checkbox"] {
+            width: 16px !important;
+            height: 16px !important;
+            accent-color: #18385e !important;
+        }
+        .product-identity-card .odoo-smart-btn {
+            height: 30px !important;
+            padding: 1px 9px !important;
+            border: 1.5px solid #3f5c80 !important;
+            border-radius: 4px !important;
+            background: #ffffff !important;
+            gap: 5px !important;
+            box-shadow: none !important;
+        }
+        .product-identity-card .odoo-smart-btn .smart-btn-icon {
+            font-size: 13.5px !important;
+            color: #18385e !important;
+        }
+        .product-identity-card .odoo-smart-btn .smart-btn-meta {
+            flex-direction: row !important;
+            align-items: baseline !important;
+            gap: 4px !important;
+        }
+        .product-identity-card .odoo-smart-btn .smart-btn-val {
+            font-size: 14.5px !important;
+            font-weight: 700 !important;
+            color: #020617 !important;
+        }
+        .product-identity-card .odoo-smart-btn .smart-btn-lbl {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            color: #1e293b !important;
+        }
+        .product-identity-card .image-box-container {
+            width: 36px !important;
+            height: 30px !important;
+            margin: 0 !important;
+        }
+        .product-identity-card .product-avatar-box {
+            border: 1.5px solid #3f5c80 !important;
+            border-radius: 4px !important;
+            background: #ffffff !important;
+        }
+        .product-identity-card .product-avatar-box .cam-icon {
+            font-size: 14px !important;
+            color: #18385e !important;
+        }
+        .product-identity-card .product-avatar-box .cam-plus,
+        .product-identity-card #uploadPlaceholder .fw-bold {
+            display: none !important;
+        }
+        .product-identity-card .product-avatar-overlay {
+            font-size: 8px !important;
+        }
+        .product-identity-card .product-avatar-overlay i {
+            font-size: 10px !important;
+        }
+        .product-identity-card .clear-img-btn {
+            width: 15px !important;
+            height: 15px !important;
+            font-size: 10px !important;
+            top: -5px !important;
+            right: -5px !important;
+        }
+
+        /* Tabs Ribbon & Tight Content Wrapper */
+        .odoo-tabs-container {
+            margin-bottom: 3px !important;
+        }
+        .odoo-tabs-nav {
+            background: linear-gradient(180deg, #e4ecf6 0%, #c7d6ea 100%) !important;
+            border: 1.5px solid #5c7899 !important;
+            border-radius: 4px 4px 0 0 !important;
+            padding: 3px 8px !important;
+            gap: 6px !important;
+        }
+        .odoo-tab-link {
+            background: #ffffff !important;
+            border: 1.5px solid #476282 !important;
+            border-radius: 4px !important;
+            padding: 1px 13px !important;
+            height: 27px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            font-size: 13.5px !important;
+            font-weight: 700 !important;
+            color: #0a192b !important;
+        }
+        .odoo-tab-link:hover {
+            background: #edf3fa !important;
+            border-color: #102641 !important;
+            color: #020617 !important;
+        }
+        .odoo-tab-link.active {
+            background: linear-gradient(180deg, #5ea5ee 0%, #3077c1 48%, #2061a9 52%, #195293 100%) !important;
+            border: 1px solid #15457a !important;
+            color: #ffffff !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 1px 2px rgba(0,0,0,0.2) !important;
+        }
+        .odoo-tabs-content-wrap {
+            padding: 3px !important;
+            border: 1.5px solid #5c7899 !important;
+            border-top: none !important;
+            border-radius: 0 0 4px 4px !important;
+            background: #eef2f7 !important;
+            box-shadow: none !important;
+        }
+
+        /* Section Cards & Compact Attributes Config */
+        .erp-section-card {
+            border: 1.5px solid #5c7899 !important;
+            border-radius: 4px !important;
+            margin-bottom: 3px !important;
+            background: #ffffff !important;
+        }
+        .erp-section-header {
+            background: linear-gradient(180deg, #e4ecf6 0%, #c7d6ea 100%) !important;
+            border-bottom: 1.5px solid #5c7899 !important;
+            padding: 3px 8px !important;
+            min-height: 30px !important;
+        }
+        .erp-section-title {
+            font-size: 13.5px !important;
+            font-weight: 700 !important;
+            color: #0a192b !important;
+            gap: 6px !important;
+        }
+        .erp-section-title i {
+            font-size: 14px !important;
+            color: #18385e !important;
+        }
+        #tab-general .erp-section-body,
+        #tab-sales .erp-section-body,
+        #tab-prices .erp-section-body,
+        #tab-purchase .erp-section-body,
+        #tab-inventory .erp-section-body,
+        #tab-accounting .erp-section-body {
+            padding: 8px 10px !important;
+        }
+        #attributesConfigCard .attr-table th {
+            background: linear-gradient(180deg, #e8eff7 0%, #cfdceb 100%) !important;
+            color: #0a192b !important;
+            font-size: 12.5px !important;
+            font-weight: 700 !important;
+            text-transform: uppercase;
+            padding: 4px 6px !important;
+            border-bottom: 1.5px solid #5c7899 !important;
+        }
+        #attributesConfigCard .attr-table td {
+            padding: 3px 5px !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+        }
+        #attributesConfigCard .attr-name-input {
+            height: 28px !important;
+            min-height: 28px !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            color: #020617 !important;
+            border: 1.5px solid #3f5c80 !important;
+            padding: 1px 24px 1px 8px !important;
+        }
+        #attributesConfigCard .values-tag-box {
+            min-height: 28px !important;
+            padding: 2px 6px !important;
+            gap: 4px !important;
+            border: 1.5px solid #3f5c80 !important;
+        }
+        #attributesConfigCard .tag-pill {
+            padding: 1px 7px !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            background: #e2ebf5 !important;
+            color: #0a192b !important;
+            border: 1px solid #476282 !important;
+            border-radius: 3px !important;
+        }
+        #attributesConfigCard .tag-pill .remove-tag {
+            color: #b91c1c !important;
+            font-size: 14px !important;
+        }
+        #attributesConfigCard .tag-input-field {
+            min-width: 75px !important;
+            height: 24px !important;
+            font-size: 13.5px !important;
+            padding: 1px 4px !important;
+            color: #020617 !important;
+        }
+        #attributesConfigCard .btn-configure-attr,
+        #attributesConfigCard .btn-edit-attr {
+            padding: 2px 8px !important;
+            font-size: 12px !important;
+            height: 25px !important;
+        }
+        #attributesConfigCard .add-line-btn {
+            padding: 2px 6px !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            color: #0f766e !important;
+        }
+
+        /* Opening Stock Matrix Style (#variantsTable) */
+        #matrixBodyContainer {
+            padding: 0 !important;
+        }
+        #variantsContainer .table-responsive {
+            border: none !important;
+            border-radius: 0 !important;
+            background: #ffffff !important;
+        }
+        #variantsTable thead th {
+            background: linear-gradient(180deg, #e8eff7 0%, #cfdceb 100%) !important;
+            color: #0a192b !important;
+            font-size: 12.5px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.2px !important;
+            padding: 5px 5px !important;
+            border-top: none !important;
+            border-bottom: 2px solid #5c7899 !important;
+            border-right: 1px solid #8fa6c2 !important;
+            box-shadow: none !important;
+        }
+        #variantsTable thead th span,
+        #variantsTable thead th div {
+            font-size: 12.5px !important;
+            font-weight: 700 !important;
+            gap: 4px !important;
+        }
+        #variantsTable thead th button.btn-link {
+            background: #ffffff !important;
+            border: 1px solid #3f5c80 !important;
+            border-radius: 3px !important;
+            color: #0a192b !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            padding: 0 5px !important;
+            height: 19px !important;
+            line-height: 17px !important;
+            flex-shrink: 0;
+        }
+        #variantsTable thead th button.btn-link:hover {
+            background: #dbeafe !important;
+            border-color: #1d4ed8 !important;
+            color: #1d4ed8 !important;
+        }
+        #variantsTable tbody tr:nth-child(even) td {
+            background-color: #dbe7f4 !important;
+        }
+        #variantsTable tbody tr:nth-child(odd) td {
+            background-color: #ffffff !important;
+        }
+        #variantsTable tbody tr:hover td {
+            background-color: #bfdbfe !important;
+            color: #020617 !important;
+        }
+        #variantsTable tbody tr:hover td:first-child {
+            box-shadow: inset 4px 0 0 #1d4ed8 !important;
+        }
+        #variantsTable tbody tr:hover td input:not(:focus),
+        #variantsTable tbody tr:hover td select:not(:focus) {
+            border-color: transparent !important;
+        }
+        #variantsTable tbody td {
+            padding: 4px 5px !important;
+            border-bottom: 1px solid #c8d7e6 !important;
+            border-right: 1px solid rgba(148, 163, 184, 0.35) !important;
+            font-size: 15px !important;
+            color: #020617 !important;
+        }
+        #variantsTable tbody td .form-control,
+        #variantsTable tbody td .form-control-sm,
+        #variantsTable tbody td .form-select,
+        #variantsTable tbody td .form-select-sm,
+        #variantsTable tbody td input:not([type="checkbox"]):not([type="radio"]),
+        #variantsTable tbody td select,
+        #variantsTable tbody td .variant-location-input {
+            min-height: 35px !important;
+            height: 35px !important;
+            font-size: 15px !important;
+            font-weight: 700 !important;
+            color: #020617 !important;
+            background-color: transparent !important;
+            border: 1px solid transparent !important;
+            border-radius: 4px !important;
+            padding: 2px 5px !important;
+            box-shadow: none !important;
+        }
+        #variantsTable tbody td .form-control:hover,
+        #variantsTable tbody td .form-select:hover,
+        #variantsTable tbody td input:not([type="checkbox"]):not([type="radio"]):hover,
+        #variantsTable tbody td select:hover {
+            border-color: transparent !important;
+            background-color: rgba(255, 255, 255, 0.65) !important;
+        }
+        #variantsTable tbody td .form-control:focus,
+        #variantsTable tbody td .form-select:focus,
+        #variantsTable tbody td input:not([type="checkbox"]):not([type="radio"]):focus,
+        #variantsTable tbody td select:focus {
+            border: 1.5px solid #2563eb !important;
+            background-color: #ffffff !important;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2) !important;
+        }
+        #variantsTable tbody td input.variant-sky-pcode-input,
+        #variantsTable tbody td input.variant-rot-pcode-input {
+            background-color: transparent !important;
+            border: 1px solid transparent !important;
+            color: #0a192b !important;
+            font-weight: 700 !important;
+            text-align: center !important;
+            font-size: 15px !important;
+            height: 35px !important;
+            min-height: 35px !important;
+        }
+        #variantsTable tbody td input.conv-factor-input {
+            border: 1px solid transparent !important;
+            border-radius: 4px !important;
+            height: 35px !important;
+            min-height: 35px !important;
+            font-size: 15px !important;
+            color: #047857 !important;
+            background: transparent !important;
+        }
+        #variantsTable tbody td input[name="variant_serial_no[]"] {
+            background-color: transparent !important;
+            border: 1px solid transparent !important;
+            color: #0a192b !important;
+            font-size: 15px !important;
+        }
+        #variantsTable .col-select input[type="checkbox"] {
+            width: 18px !important;
+            height: 18px !important;
+            position: static !important;
+            margin: 0 auto !important;
+            accent-color: #18385e !important;
+            cursor: pointer;
+        }
+        #variantsTable .matrix-loc-cell {
+            gap: 4px !important;
+            min-width: 146px !important;
+        }
+        #variantsTable .matrix-loc-cell .loc-pill-group {
+            border: none !important;
+            background: transparent !important;
+            border-radius: 4px !important;
+            padding: 0 !important;
+            gap: 2px !important;
+            height: 35px !important;
+            align-items: center;
+        }
+        #variantsTable .matrix-loc-cell .loc-pill-group .btn {
+            height: 28px !important;
+            line-height: 28px !important;
+            padding: 0 8px !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            color: #0a192b !important;
+            border: none !important;
+            background: rgba(15, 23, 42, 0.06) !important;
+            border-radius: 3px !important;
+        }
+        #variantsTable .matrix-loc-cell .loc-pill-group .btn-check:checked + .btn {
+            background: linear-gradient(180deg, #5ea5ee 0%, #195293 100%) !important;
+            color: #ffffff !important;
+        }
+        #variantsTable .matrix-loc-cell .row-wh-select {
+            height: 35px !important;
+            min-height: 35px !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            color: #020617 !important;
+            border: 1px solid transparent !important;
+            background-color: transparent !important;
+            max-width: 98px !important;
+            padding: 1px 14px 1px 5px !important;
+        }
+        #variantsTable .matrix-loc-cell .row-shop-badge {
+            height: 32px !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            background: transparent !important;
+            border: none !important;
+            color: #0a192b !important;
+        }
+        #variantsTable .variant-location-input {
+            min-width: 122px !important;
+            font-size: 14px !important;
+        }
+        #variantsTable .variant-combo-pill {
+            font-size: 13.5px !important;
+            font-weight: 700 !important;
+            padding: 2px 7px !important;
+            margin: 1px 2px !important;
+            background: rgba(15, 23, 42, 0.08) !important;
+            color: #0a192b !important;
+            border: none !important;
+            border-radius: 3px !important;
+            line-height: 1.3 !important;
+        }
+
+        /* Sticky Slim Opening Stock Footer Action Bar */
+        .desktop-action-bar {
+            background: linear-gradient(180deg, #e4ecf6 0%, #c7d6ea 100%) !important;
+            border: 1.5px solid #5c7899 !important;
+            border-radius: 4px !important;
+            padding: 2px 10px !important;
+            height: 32px !important;
+            min-height: 32px !important;
+            margin: 0 !important;
+            box-shadow: none !important;
+            justify-content: space-between !important;
+        }
+        .desktop-action-bar > span {
+            font-size: 12.5px !important;
+        }
+
+        /* Full Viewport Height Matrix Occupancy on Desktop */
+        @media (min-width: 992px) {
+            html, body.product-page-body {
+                height: 100%;
+                overflow: hidden;
+            }
+            .page-container {
+                height: calc(100vh - 58px) !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+                padding: 2px 4px !important;
+            }
+            #productForm {
+                flex: 1;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+            }
+            .odoo-tabs-container {
+                flex: 1;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                margin-bottom: 3px !important;
+            }
+            .odoo-tabs-content-wrap {
+                flex: 1;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            #tab-general.active,
+            #tab-sales.active,
+            #tab-prices.active,
+            #tab-purchase.active,
+            #tab-inventory.active,
+            #tab-accounting.active {
+                flex: 1;
+                min-height: 0;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            #tab-variants.active {
+                flex: 1;
+                min-height: 0;
+                display: flex !important;
+                flex-direction: column;
+                overflow-y: auto;
+            }
+            #attributesConfigCard {
+                flex-shrink: 0;
+            }
+            #generatedVariantsCard {
+                flex: 1;
+                min-height: 230px;
+                display: flex !important;
+                flex-direction: column;
+                margin-bottom: 0 !important;
+            }
+            #matrixBodyContainer {
+                flex: 1;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                padding: 0 !important;
+            }
+            #variantsContainer {
+                flex: 1;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+            }
+            #variantsContainer .table-responsive {
+                flex: 1;
+                min-height: 0;
+                max-height: none !important;
+                overflow: auto !important;
+            }
+        }
+        @media (max-width: 991px) {
+            .page-container {
+                padding: 2px 4px 66px 4px !important;
+            }
+        }
+
     </style>
 
 
 
-    <div class="container-fluid page-container px-2 px-md-3 py-2">
+    <div class="container-fluid page-container">
 
 
 
-        {{-- Page Top Header --}}
+        {{-- Page Top Header (Opening Stock Navy Ribbon) --}}
 
         <div class="page-header-bar">
 
@@ -4487,11 +5202,11 @@
 
                 </a>
 
-                <div>
+                <div class="d-flex align-items-baseline gap-2 flex-wrap">
 
-                    <h5 class="fw-bold mb-0 text-dark">New Product</h5>
+                    <h5 class="fw-bold mb-0">New Product</h5>
 
-                    <small class="text-muted" style="font-size: 0.78rem;">Configure product catalog details</small>
+                    <small>/ Catalog &amp; Variants Matrix</small>
 
                 </div>
 
@@ -4525,55 +5240,49 @@
 
 
 
-            {{-- 1. TOP PRODUCT IDENTITY CARD --}}
+            {{-- 1. COMPACT SINGLE-ROW PRODUCT IDENTITY RIBBON --}}
 
             <div class="product-identity-card">
 
-                <div class="row align-items-center g-2">
+                <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 8px;">
 
-                    
+                    {{-- Left: Star + Product Title Input --}}
 
-                    {{-- Left / Middle: Star + Title + Flags --}}
+                    <div class="title-row flex-grow-1" style="min-width: 240px;">
 
-                    <div class="col-lg-9 col-md-8">
+                        <button type="button" class="star-fav-btn" id="starToggle" title="Toggle Favorite">
 
-                        <div class="title-row">
+                            <i class="far fa-star"></i>
 
-                            <button type="button" class="star-fav-btn" id="starToggle" title="Toggle Favorite">
+                        </button>
 
-                                <i class="far fa-star"></i>
+                        <input type="hidden" name="is_favorite" id="is_favorite_input" value="0">
 
-                            </button>
+                        <div class="flex-grow-1">
 
-                            <input type="hidden" name="is_favorite" id="is_favorite_input" value="0">
+                            <input type="text"
 
+                                   class="product-name-input"
 
+                                   name="product_name"
 
-                            <div class="flex-grow-1">
+                                   id="product_name"
 
-                                <input type="text" 
+                                   placeholder="e.g. Cementex SLC"
 
-                                       class="product-name-input" 
+                                   autocomplete="off"
 
-                                       name="product_name" 
-
-                                       id="product_name" 
-
-                                       placeholder="e.g. Cheese Burger" 
-
-                                       autocomplete="off" 
-
-                                       required>
-
-                            </div>
+                                   required>
 
                         </div>
 
+                    </div>
 
+                    {{-- Right: Flags + Variant Stat + Compact Photo Box --}}
 
-                        {{-- Operational Checkboxes --}}
+                    <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
 
-                        <div class="flags-row d-flex align-items-center flex-wrap gap-3">
+                        <div class="flags-row d-flex align-items-center">
 
                             <label class="odoo-check-label">
 
@@ -4584,8 +5293,6 @@
 
                             </label>
 
-
-
                             <label class="odoo-check-label">
 
                                 <input type="hidden" name="can_be_purchased" value="0">
@@ -4595,15 +5302,7 @@
 
                             </label>
 
-
-
-                            <div class="vr mx-1 text-muted d-none d-sm-block" style="height: 18px;"></div>
-
-
-
-                            {{-- Product Status (Active vs Draft / Planning Mode - Video2 00:48 - 02:37) --}}
-
-                            <label class="odoo-check-label d-flex align-items-center gap-1.5" title="Active: Visible in catalog & sales. Uncheck for Draft/Planning mode.">
+                            <label class="odoo-check-label d-flex align-items-center" title="Active: Visible in catalog & sales. Uncheck for Draft/Planning mode.">
 
                                 <input type="checkbox" name="is_active" id="is_active" value="1" checked onchange="document.getElementById('statusLabelBadge').textContent = this.checked ? 'Active' : 'Draft (Planned)'; document.getElementById('statusLabelBadge').className = this.checked ? 'badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5' : 'badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-0.5';">
 
@@ -4615,75 +5314,61 @@
 
                         </div>
 
-                    </div>
+                        <div class="odoo-smart-buttons-wrap">
 
+                            <button type="button" class="odoo-smart-btn" id="topVariantsStatBtn" title="View Product Variants">
 
+                                <div class="smart-btn-icon"><i class="fas fa-layer-group"></i></div>
 
-                    {{-- Right: Product Image Box & Smart Stat Buttons --}}
+                                <div class="smart-btn-meta">
 
-                    <div class="col-lg-3 col-md-4">
+                                    <span class="smart-btn-val" id="topVariantsCount">0</span>
 
-                        <div class="d-flex align-items-center justify-content-md-end gap-3">
+                                    <span class="smart-btn-lbl">Variants</span>
 
-                            <div class="odoo-smart-buttons-wrap">
+                                </div>
 
-                                <button type="button" class="odoo-smart-btn" id="topVariantsStatBtn" title="View Product Variants">
+                            </button>
 
-                                    <div class="smart-btn-icon"><i class="fas fa-layer-group"></i></div>
+                        </div>
 
-                                    <div class="smart-btn-meta">
+                        <div class="image-box-container position-relative">
 
-                                        <span class="smart-btn-val" id="topVariantsCount">0</span>
+                            <input type="file" id="imageInput" name="image" accept="image/*" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; opacity: 0;">
 
-                                        <span class="smart-btn-lbl">Variants</span>
+                            <label for="imageInput" class="product-avatar-box mb-0" id="avatarBox" title="Click or drop image to upload" style="cursor: pointer;">
 
-                                    </div>
+                                <img id="preview" class="d-none" alt="Product Preview">
 
-                                </button>
+                                <div id="uploadPlaceholder" class="text-center p-0" style="pointer-events: none;">
 
-                            </div>
+                                    <div class="cam-icon-wrap">
 
-                            <div class="image-box-container position-relative">
+                                        <i class="fas fa-camera cam-icon"></i>
 
-                                <input type="file" id="imageInput" name="image" accept="image/*" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; opacity: 0;">
-
-                                <label for="imageInput" class="product-avatar-box mb-0" id="avatarBox" title="Click or drop image to upload" style="cursor: pointer;">
-
-                                    <img id="preview" class="d-none" alt="Product Preview">
-
-                                    <div id="uploadPlaceholder" class="text-center p-1" style="pointer-events: none;">
-
-                                        <div class="cam-icon-wrap">
-
-                                            <i class="fas fa-camera cam-icon"></i>
-
-                                            <span class="cam-plus">+</span>
-
-                                        </div>
-
-                                        <div class="fw-bold text-muted mt-1" style="font-size: 10px;">Upload</div>
+                                        <span class="cam-plus">+</span>
 
                                     </div>
 
-                                    <div class="product-avatar-overlay">
+                                    <div class="fw-bold text-muted mt-1" style="font-size: 10px;">Upload</div>
 
-                                        <i class="fas fa-camera"></i>
+                                </div>
 
-                                        <span>Change</span>
+                                <div class="product-avatar-overlay">
 
-                                    </div>
+                                    <i class="fas fa-camera"></i>
 
-                                </label>
+                                    <span>Change</span>
 
-                                <button type="button" id="clearImageBtn" class="clear-img-btn d-none" title="Remove image">&times;</button>
+                                </div>
 
-                            </div>
+                            </label>
+
+                            <button type="button" id="clearImageBtn" class="clear-img-btn d-none" title="Remove image">&times;</button>
 
                         </div>
 
                     </div>
-
-
 
                 </div>
 
@@ -5369,23 +6054,33 @@
 
                         
 
-                        {{-- 1. ATTRIBUTES & VALUES CONFIGURATION TABLE (IMAGE LAYOUT) --}}
+                        {{-- 1. ATTRIBUTES & VALUES CONFIGURATION TABLE (COMPACT + COLLAPSIBLE) --}}
 
-                        <div class="erp-section-card mb-3" style="overflow: visible !important;">
+                        <div class="erp-section-card" id="attributesConfigCard" style="overflow: visible !important;">
 
                             <div class="erp-section-header">
 
                                 <h6 class="erp-section-title">
 
-                                    <i class="fas fa-sliders-h text-primary"></i> Attributes & Values Configuration
+                                    <i class="fas fa-sliders-h"></i> Attributes &amp; Values Configuration
 
                                 </h6>
 
-                                <span class="badge bg-primary bg-opacity-10 text-primary fw-bold" id="matrixVariantCountBadge">0 Variants</span>
+                                <div class="d-flex align-items-center" style="gap: 6px;">
+
+                                    <span class="badge" style="background: #ffffff; color: #0a192b; border: 1.5px solid #3f5c80; font-size: 11px; font-weight: 800; padding: 2px 7px;" id="matrixVariantCountBadge">0 Variants</span>
+
+                                    <button type="button" class="odoo-action-btn" id="toggleAttrConfigBtn" title="Collapse/Expand Attributes Config to maximize matrix">
+
+                                        <i class="fas fa-chevron-up" id="toggleAttrConfigIcon"></i> <span id="toggleAttrConfigText">Hide Config</span>
+
+                                    </button>
+
+                                </div>
 
                             </div>
 
-                            <div class="erp-section-body p-0" style="overflow: visible !important;">
+                            <div class="erp-section-body p-0" id="attrConfigBody" style="overflow: visible !important;">
 
                                 <div style="overflow: visible !important; width: 100%;">
 
@@ -5395,13 +6090,13 @@
 
                                             <tr>
 
-                                                <th style="width: 32px;" class="text-center"></th>
+                                                <th style="width: 28px;" class="text-center"></th>
 
-                                                <th style="width: 280px;">Attribute</th>
+                                                <th style="width: 210px;">Attribute</th>
 
                                                 <th>Values</th>
 
-                                                <th style="width: 180px;" class="text-end pe-3">Actions</th>
+                                                <th style="width: 150px;" class="text-end pe-2">Actions</th>
 
                                             </tr>
 
@@ -5417,7 +6112,7 @@
 
                                 </div>
 
-                                <div class="p-2 px-3 border-top bg-light d-flex align-items-center justify-content-between">
+                                <div class="py-1 px-2 border-top bg-light d-flex align-items-center justify-content-between">
 
                                     <button type="button" class="add-line-btn" id="addAttributeLineBtn">
 
@@ -5425,7 +6120,7 @@
 
                                     </button>
 
-                                    <small class="text-muted" style="font-size:11.5px;">Type value and press <b>Enter</b> or <b>comma</b> to add tags</small>
+                                    <small style="font-size:11px; color: #334155;">Type value and press <b>Enter</b> or <b>comma</b> to add tags</small>
 
                                 </div>
 
@@ -5435,7 +6130,7 @@
 
 
 
-                        {{-- 2. GENERATED VARIANTS MATRIX (COLLAPSIBLE / EXPANDABLE FOR FINE-TUNING) --}}
+                        {{-- 2. GENERATED VARIANTS MATRIX (MAXIMIZED OPENING STOCK MATRIX) --}}
 
                         <div class="erp-section-card" id="generatedVariantsCard">
 
@@ -5443,33 +6138,33 @@
 
                                 <h6 class="erp-section-title">
 
-                                    <i class="fas fa-layer-group text-primary"></i> Generated Variants Matrix & Pricing
+                                    <i class="fas fa-layer-group"></i> Generated Variants Matrix &amp; Pricing
 
                                 </h6>
 
-                                <div class="d-flex align-items-center gap-2">
+                                <div class="d-flex align-items-center flex-wrap" style="gap: 5px;">
 
-                                    <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" id="toggleMatrixBtn" style="font-size: 11px;">
+                                    <button type="button" class="odoo-action-btn" id="toggleMatrixBtn">
 
-                                        <i class="fas fa-eye me-1"></i> <span id="toggleMatrixText">Hide Matrix</span>
-
-                                    </button>
-
-                                    <button type="button" class="btn btn-sm btn-outline-dark py-1 px-2" id="customizeVariantColumnsBtn" data-toggle="modal" data-target="#customizeVariantsModal" data-bs-toggle="modal" data-bs-target="#customizeVariantsModal" onclick="showCustomizeVariantsModal()" style="font-size: 11px;" title="Customize Columns (or right-click table header)">
-
-                                        <i class="fas fa-columns me-1 text-primary"></i> Customize Columns
+                                        <i class="fas fa-eye"></i> <span id="toggleMatrixText">Hide Matrix</span>
 
                                     </button>
 
-                                    <a href="{{ route('opening_stock.index') }}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 11px;" title="Open Opening Stock & Pricing Page">
+                                    <button type="button" class="odoo-action-btn" id="customizeVariantColumnsBtn" data-toggle="modal" data-target="#customizeVariantsModal" data-bs-toggle="modal" data-bs-target="#customizeVariantsModal" onclick="showCustomizeVariantsModal()" title="Customize Columns (or right-click table header)">
 
-                                        <i class="fas fa-cubes-stacked me-1"></i> Opening Stock
+                                        <i class="fas fa-columns"></i> Customize Columns
+
+                                    </button>
+
+                                    <a href="{{ route('opening_stock.index') }}" target="_blank" class="qb-btn-blue" title="Open Opening Stock & Pricing Page">
+
+                                        <i class="fas fa-cubes-stacked"></i> Opening Stock
 
                                     </a>
 
-                                    <button type="button" class="btn btn-sm btn-primary py-1 px-2" id="enableVariantsBtn" style="font-size: 11px;">
+                                    <button type="button" class="qb-btn-green" id="enableVariantsBtn">
 
-                                        <i class="fas fa-plus me-1"></i> Add Custom Row
+                                        <i class="fas fa-plus"></i> Add Custom Row
 
                                     </button>
 
@@ -5485,7 +6180,7 @@
 
                                     <div class="table-responsive">
 
-                                        <table class="table table-sm align-middle mb-1" id="variantsTable">
+                                        <table class="table table-sm align-middle mb-0" id="variantsTable">
 
                                             <thead>
 
@@ -5495,23 +6190,23 @@
 
                                                     <th style="width: 105px;" class="col-serial text-center" data-col-key="col-serial">Serial No</th>
 
-                                                    <th style="width: 130px;" class="col-ref" data-col-key="col-ref">Internal Ref</th>
+                                                    <th style="width: 108px;" class="col-ref" data-col-key="col-ref">Internal Ref</th>
 
-                                                    <th style="width: 105px;" class="col-item-number" data-col-key="col-item-number">Item #</th>
+                                                    <th style="width: 100px;" class="col-item-number text-center" data-col-key="col-item-number">Item #</th>
 
-                                                    <th style="min-width: 120px;" class="col-name" data-col-key="col-name">Product Name</th>
+                                                    <th style="min-width: 96px;" class="col-name" data-col-key="col-name">Product Name</th>
 
-                                                    <th style="min-width: 180px;" class="col-attrs" data-col-key="col-attrs">Attributes</th>
+                                                    <th style="min-width: 125px;" class="col-attrs" data-col-key="col-attrs">Attributes</th>
 
-                                                    <th style="min-width: 165px; width: 165px;" class="col-storage-type" data-col-key="col-storage-type">
+                                                    <th style="min-width: 144px; width: 144px;" class="col-storage-type" data-col-key="col-storage-type">
 
-                                                        <div class="d-flex align-items-center justify-content-between">
+                                                        <div class="d-flex align-items-center justify-content-between" style="gap: 4px;">
 
                                                             <span>Location Type</span>
 
-                                                            <button type="button" class="btn btn-xs btn-link p-0 text-decoration-none text-primary fw-bold" onclick="window.applyFirstRowStorageTypeToAll()" title="Copy Row 1 Location Type to all rows" style="font-size: 10px;">
+                                                            <button type="button" class="btn btn-xs btn-link p-0 text-decoration-none fw-bold" onclick="window.applyFirstRowStorageTypeToAll()" title="Copy Row 1 Location Type to all rows">
 
-                                                                <i class="fas fa-copy me-0.5"></i> All
+                                                                <i class="fas fa-copy"></i> All
 
                                                             </button>
 
@@ -5519,15 +6214,15 @@
 
                                                     </th>
 
-                                                    <th style="min-width: 125px; width: 125px;" class="col-location" data-col-key="col-location">
+                                                    <th style="min-width: 118px; width: 118px;" class="col-location" data-col-key="col-location">
 
-                                                        <div class="d-flex align-items-center justify-content-between">
+                                                        <div class="d-flex align-items-center justify-content-between" style="gap: 4px;">
 
                                                             <span>Rack / Shelf</span>
 
-                                                            <button type="button" class="btn btn-xs btn-link p-0 text-decoration-none text-primary fw-bold" onclick="window.applyFirstRowLocationToAll()" title="Copy Row 1 Rack/Shelf to all rows" style="font-size: 10px;">
+                                                            <button type="button" class="btn btn-xs btn-link p-0 text-decoration-none fw-bold" onclick="window.applyFirstRowLocationToAll()" title="Copy Row 1 Rack/Shelf to all rows">
 
-                                                                <i class="fas fa-copy me-0.5"></i> All
+                                                                <i class="fas fa-copy"></i> All
 
                                                             </button>
 
@@ -5535,23 +6230,23 @@
 
                                                     </th>
 
-                                                    <th style="width: 90px;" class="text-center col-stock" data-col-key="col-stock">On Hand (Stock)</th>
+                                                    <th style="width: 72px;" class="text-center col-stock" data-col-key="col-stock">On Hand</th>
 
-                                                    <th style="width: 95px;" class="text-center conv-col col-conv" id="convFactorHeader" data-col-key="col-conv">Pcs / Carton</th>
+                                                    <th style="width: 74px;" class="text-center conv-col col-conv" id="convFactorHeader" data-col-key="col-conv">Pcs / Box</th>
 
-                                                    <th style="width: 95px;" class="col-sale" data-col-key="col-sale">Sky Price</th>
+                                                    <th style="width: 78px;" class="col-sale" data-col-key="col-sale">Sky Price</th>
 
-                                                    <th style="width: 85px;" class="col-sky-pcode" data-col-key="col-sky-pcode">Sky P-Code</th>
+                                                    <th style="width: 72px;" class="col-sky-pcode" data-col-key="col-sky-pcode">Sky P-Code</th>
 
-                                                    <th style="width: 95px;" class="col-cost" data-col-key="col-cost">Cost (Purch)</th>
+                                                    <th style="width: 78px;" class="col-cost" data-col-key="col-cost">Cost</th>
 
-                                                    <th style="width: 85px;" class="col-wholesale" data-col-key="col-wholesale">Rot Price.</th>
+                                                    <th style="width: 78px;" class="col-wholesale" data-col-key="col-wholesale">Rot Price</th>
 
-                                                    <th style="width: 85px;" class="col-rot-pcode" data-col-key="col-rot-pcode">Rot P-Code</th>
+                                                    <th style="width: 72px;" class="col-rot-pcode" data-col-key="col-rot-pcode">Rot P-Code</th>
 
-                                                    <th style="width: 110px;" class="col-barcode" data-col-key="col-barcode">Barcode</th>
+                                                    <th style="width: 92px;" class="col-barcode" data-col-key="col-barcode">Barcode</th>
 
-                                                    <th style="width: 55px;" class="text-center col-action" data-col-key="col-action" title="Customize Columns (or right-click any row)">Action <i class="fas fa-sliders-h text-primary ms-1" style="font-size: 11px; cursor: pointer;" onclick="showCustomizeVariantsModal()" title="Customize Columns"></i></th>
+                                                    <th style="width: 46px;" class="text-center col-action" data-col-key="col-action" title="Customize Columns (or right-click any row)">Act <i class="fas fa-sliders-h ms-1" style="font-size: 10px; cursor: pointer; color: #18385e;" onclick="showCustomizeVariantsModal()" title="Customize Columns"></i></th>
 
                                                 </tr>
 
@@ -6207,17 +6902,23 @@
 
 
 
-            {{-- DESKTOP ACTION BAR (Bottom) --}}
+            {{-- DESKTOP ACTION BAR (Opening Stock Slim Footer) --}}
 
-            <div class="d-flex justify-content-end align-items-center bg-white p-2 rounded shadow-sm border mb-3 gap-2 desktop-action-bar" style="border: 1px solid var(--border-strong) !important;">
+            <div class="d-flex justify-content-between align-items-center desktop-action-bar">
 
-                <a href="{{ route('product') }}" class="btn-cancel-odoo">Cancel</a>
+                <span style="font-size: 11.5px; font-weight: 700; color: #0a192b;"><i class="fas fa-info-circle me-1" style="color: #18385e;"></i>Right-click matrix header to customize columns or click Hide Config to maximize matrix rows</span>
 
-                <button type="submit" id="desktopSubmitBtn" class="btn-primary-odoo">
+                <div class="d-flex align-items-center" style="gap: 6px;">
 
-                    <i class="fas fa-check-circle"></i> SAVE PRODUCT
+                    <a href="{{ route('product') }}" class="btn-cancel-odoo">Cancel</a>
 
-                </button>
+                    <button type="submit" id="desktopSubmitBtn" class="btn-primary-odoo">
+
+                        <i class="fas fa-check-circle"></i> SAVE PRODUCT
+
+                    </button>
+
+                </div>
 
             </div>
 
@@ -7871,7 +8572,13 @@
 
                         var vSerialInp = tr.querySelector('[name="variant_serial_no[]"]');
 
-                        var vSerial = vSerialInp ? vSerialInp.value : ('VAR-' + String(idx + 1).padStart(4, '0'));
+                        var vItemNumInp = tr.querySelector('[name="variant_item_number[]"]');
+
+                        var vSerial = vSerialInp ? vSerialInp.value.trim() : ('VAR-' + String(idx + 1).padStart(4, '0'));
+
+                        var vUnique = vItemNumInp ? vItemNumInp.value.trim() : '';
+
+                        var vDisplayCode = vUnique ? ('#' + vUnique + ' · ' + vSerial) : vSerial;
 
                         
 
@@ -7909,7 +8616,7 @@
 
                             '<td class="fw-bold font-monospace text-primary small">' +
 
-                                escapeHtml(vSerial) +
+                                escapeHtml(vDisplayCode) +
 
                             '</td>' +
 
@@ -8117,7 +8824,7 @@
 
 
 
-            return '<select class="form-select form-select-sm variant-location-input" name="variant_location[]" style="font-size:14.5px; padding: 3px 8px; height: 36px; min-width: 140px;">' +
+            return '<select class="form-select form-select-sm variant-location-input" name="variant_location[]">' +
 
                 optionsHtml +
 
@@ -12144,13 +12851,13 @@
 
                 tr.innerHTML = `
 
-                    <td class="text-center" style="width: 32px;">
+                    <td class="text-center" style="width: 28px;">
 
                         <span class="attr-grip-handle" title="Drag to reorder"><i class="fas fa-grip-vertical"></i></span>
 
                     </td>
 
-                    <td style="width: 280px;">
+                    <td style="width: 210px;">
 
                         <div class="attr-input-wrap">
 
@@ -12172,7 +12879,7 @@
 
                     </td>
 
-                    <td class="text-end pe-3" style="width: 180px;">
+                    <td class="text-end pe-2" style="width: 150px; white-space: nowrap;">
 
                         <button type="button" class="btn-configure-attr me-1" title="Configure variant values & prices">Configure</button>
 
@@ -12640,6 +13347,25 @@
 
 
 
+            // Toggle Attributes Config Card (Maximize Matrix Height)
+            const toggleAttrConfigBtn = document.getElementById('toggleAttrConfigBtn');
+            const attrConfigBody = document.getElementById('attrConfigBody');
+            const toggleAttrConfigText = document.getElementById('toggleAttrConfigText');
+            const toggleAttrConfigIcon = document.getElementById('toggleAttrConfigIcon');
+            if (toggleAttrConfigBtn && attrConfigBody) {
+                toggleAttrConfigBtn.addEventListener('click', function() {
+                    if (attrConfigBody.style.display === 'none') {
+                        attrConfigBody.style.display = '';
+                        if (toggleAttrConfigText) toggleAttrConfigText.textContent = 'Hide Config';
+                        if (toggleAttrConfigIcon) toggleAttrConfigIcon.className = 'fas fa-chevron-up';
+                    } else {
+                        attrConfigBody.style.display = 'none';
+                        if (toggleAttrConfigText) toggleAttrConfigText.textContent = 'Show Config';
+                        if (toggleAttrConfigIcon) toggleAttrConfigIcon.className = 'fas fa-chevron-down';
+                    }
+                });
+            }
+
             // Toggle Matrix Display
 
             const toggleMatrixBtn = document.getElementById('toggleMatrixBtn');
@@ -12654,7 +13380,7 @@
 
                     if (matrixBodyContainer.style.display === 'none') {
 
-                        matrixBodyContainer.style.display = 'block';
+                        matrixBodyContainer.style.display = '';
 
                         toggleMatrixText.textContent = 'Hide Matrix';
 
@@ -13102,7 +13828,7 @@
 
                                     e.preventDefault();
 
-                                    addIncludePill(item);
+                                    addExcludePill(item);
 
                                     closeExcludeDropdown();
 
@@ -13126,7 +13852,11 @@
 
                     exInput.addEventListener('input', openExDropdown);
 
-                    exBox.addEventListener('click', () => exInput.focus());
+                    exBox.addEventListener('click', (e) => {
+                        if (e.target.closest('.exclude-remove')) return;
+                        exInput.focus();
+                        openExDropdown();
+                    });
 
 
 
@@ -13560,9 +14290,13 @@
 
                             serial: tr.querySelector('[name="variant_serial_no[]"]')?.value,
 
+                            serialEdited: tr.querySelector('[name="variant_serial_no[]"]')?.dataset.manualSerial === '1',
+
                             ref: tr.querySelector('[name="variant_ref[]"]')?.value,
 
                             itemNumber: tr.querySelector('[name="variant_item_number[]"]')?.value,
+
+                            itemNumberEdited: tr.querySelector('[name="variant_item_number[]"]')?.dataset.manualItemNumber === '1',
 
                             stock: tr.querySelector('[name="variant_stock[]"]')?.value,
 
@@ -13733,11 +14467,13 @@
 
                     const defaultSerial = `${vPrefix}-${String(idx + 1).padStart(4, '0')}`;
 
-                    const vSerial = prev.serial !== undefined ? prev.serial : defaultSerial;
+                    const vSerial = (prev.serialEdited && prev.serial !== undefined) ? prev.serial : defaultSerial;
 
                     const vRef = prev.ref !== undefined ? prev.ref : (itemCodeVal ? `${itemCodeVal}-${comboLabels.replace(/\s+/g, '')}` : '');
 
-                    const vItemNumber = prev.itemNumber !== undefined ? prev.itemNumber : '';
+                    const genItemNum = document.getElementById('item_number')?.value.trim() || '';
+
+                    const vItemNumber = prev.itemNumber !== undefined ? prev.itemNumber : (idx === 0 ? genItemNum : '');
 
                     const vStock = prev.stock !== undefined ? prev.stock : '0';
 
@@ -13795,19 +14531,19 @@
 
                         <td class="p-1 col-serial text-center">
 
-                            <input type="text" class="form-control form-control-sm text-center fw-bold text-primary font-monospace" name="variant_serial_no[]" value="${vSerial}" placeholder="SN" style="font-size:15px; max-width:125px;">
+                            <input type="text" class="form-control form-control-sm text-center fw-bold text-primary font-monospace" name="variant_item_number[]" value="${escapeHtml(vItemNumber)}" placeholder="Unique Code" style="font-size:15px; max-width:125px;">
 
                         </td>
 
                         <td class="p-1 col-ref">
 
-                            <input type="text" class="form-control form-control-sm text-muted font-monospace" name="variant_ref[]" value="${vRef}" placeholder="Ref">
+                            <input type="text" class="form-control form-control-sm text-muted font-monospace" name="variant_ref[]" value="${escapeHtml(vRef)}" placeholder="Ref">
 
                         </td>
 
-                        <td class="p-1 col-item-number">
+                        <td class="p-1 col-item-number text-center">
 
-                            <input type="text" class="form-control form-control-sm font-monospace text-primary fw-bold" name="variant_item_number[]" value="${vItemNumber}" placeholder="Item #">
+                            <input type="text" class="form-control form-control-sm text-center font-monospace text-primary fw-bold" name="variant_serial_no[]" value="${escapeHtml(vSerial)}" placeholder="Item #" ${prev.serialEdited ? 'data-manual-serial="1"' : ''}>
 
                         </td>
 
@@ -13893,6 +14629,14 @@
 
                         if (baseInput) baseInput.value = this.value;
 
+                        const baseItemSerialInp = variantsBody.querySelector('input[name="variant_serial_no[]"]');
+
+                        if (baseItemSerialInp && baseItemSerialInp.dataset.manualSerial !== '1') {
+
+                            baseItemSerialInp.value = `${getProductPrefix(this.value)}-0001`;
+
+                        }
+
                     } else {
 
                         syncAttributesToVariants();
@@ -13902,6 +14646,52 @@
                 });
 
             }
+
+            // Sync General Tab Item # (Unique Code) <-> Matrix Serial No column
+
+            const genItemNumberInput = document.getElementById('item_number');
+
+            if (genItemNumberInput) {
+
+                genItemNumberInput.addEventListener('input', function() {
+
+                    const firstUniqueInp = variantsBody.querySelector('input[name="variant_item_number[]"]');
+
+                    if (firstUniqueInp && (getDefinedAttributes().length === 0 || firstUniqueInp.dataset.manualItemNumber !== '1')) {
+
+                        firstUniqueInp.value = this.value.trim();
+
+                    }
+
+                });
+
+            }
+
+            variantsBody.addEventListener('input', function(e) {
+
+                if (!e.target) return;
+
+                if (e.target.name === 'variant_serial_no[]') {
+
+                    e.target.dataset.manualSerial = '1';
+
+                }
+
+                if (e.target.name === 'variant_item_number[]') {
+
+                    e.target.dataset.manualItemNumber = '1';
+
+                    const allUniqueInps = variantsBody.querySelectorAll('input[name="variant_item_number[]"]');
+
+                    if (allUniqueInps.length > 0 && e.target === allUniqueInps[0] && genItemNumberInput) {
+
+                        genItemNumberInput.value = e.target.value.trim();
+
+                    }
+
+                }
+
+            });
 
 
 
@@ -13989,7 +14779,7 @@
 
                     <td class="p-1 col-serial text-center">
 
-                        <input type="text" class="form-control form-control-sm text-center fw-bold text-primary font-monospace" name="variant_serial_no[]" value="${baseSerial}" placeholder="SN" style="font-size:15px; max-width:125px;">
+                        <input type="text" class="form-control form-control-sm text-center fw-bold text-primary font-monospace" name="variant_item_number[]" value="${escapeHtml(document.getElementById('item_number')?.value.trim() || '')}" placeholder="Unique Code" style="font-size:15px; max-width:125px;">
 
                     </td>
 
@@ -13999,9 +14789,9 @@
 
                     </td>
 
-                    <td class="p-1 col-item-number">
+                    <td class="p-1 col-item-number text-center">
 
-                        <input type="text" class="form-control form-control-sm font-monospace text-primary fw-bold" name="variant_item_number[]" value="${document.getElementById('item_number')?.value.trim() || ''}" placeholder="Item #">
+                        <input type="text" class="form-control form-control-sm text-center font-monospace text-primary fw-bold" name="variant_serial_no[]" value="${escapeHtml(baseSerial)}" placeholder="Item #">
 
                     </td>
 
@@ -14495,6 +15285,22 @@
 
                     const defaultConv = activePacking.pieces > 1 ? activePacking.pieces : (isCarton ? '6' : '1');
 
+                    const prefix = getProductPrefix(pName);
+
+                    const existingSerials = new Set(Array.from(variantsBody.querySelectorAll('input[name="variant_serial_no[]"]')).map(el => el.value.trim()));
+
+                    let nextNum = variantsBody.querySelectorAll('tr').length + 1;
+
+                    let nextItemSerial = `${prefix}-${String(nextNum).padStart(4, '0')}`;
+
+                    while (existingSerials.has(nextItemSerial)) {
+
+                        nextNum++;
+
+                        nextItemSerial = `${prefix}-${String(nextNum).padStart(4, '0')}`;
+
+                    }
+
                     tr.innerHTML = `
 
                         <td class="text-center p-1 col-select">
@@ -14511,7 +15317,7 @@
 
                         <td class="p-1 col-serial text-center">
 
-                            <input type="text" class="form-control form-control-sm text-center fw-bold text-primary font-monospace" name="variant_serial_no[]" value="" placeholder="SN" style="font-size:15px; max-width:125px;">
+                            <input type="text" class="form-control form-control-sm text-center fw-bold text-primary font-monospace" name="variant_item_number[]" value="" placeholder="Unique Code" style="font-size:15px; max-width:125px;">
 
                         </td>
 
@@ -14521,9 +15327,9 @@
 
                         </td>
 
-                        <td class="p-1 col-item-number">
+                        <td class="p-1 col-item-number text-center">
 
-                            <input type="text" class="form-control form-control-sm font-monospace text-primary fw-bold" name="variant_item_number[]" value="" placeholder="Item #">
+                            <input type="text" class="form-control form-control-sm text-center font-monospace text-primary fw-bold" name="variant_serial_no[]" value="${escapeHtml(nextItemSerial)}" placeholder="Item #">
 
                         </td>
 
