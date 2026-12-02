@@ -184,7 +184,7 @@ class SaleController extends Controller
         $defaultCashAccountId = $balanceService->getCashAccountId();
         $defaultBankAccountId = $balanceService->getBankAccountId();
         $defaultGiftAccountId = $balanceService->getGiftAccountId();
-        $allAccounts = \App\Models\Account::where('status', 1)->orderBy('title')->get();
+        $allAccounts = \App\Models\Account::with('head')->where('status', 1)->orderBy('title')->get();
 
         return view('admin_panel.sale.add_sale222', compact(
             'warehouse', 'customer', 'nextInvoiceNumber', 'accounts', 

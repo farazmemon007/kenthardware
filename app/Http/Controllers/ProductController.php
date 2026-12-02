@@ -125,8 +125,8 @@ class ProductController extends Controller
         }
 
         $query = Product::query()
-            ->select('id', 'item_name', 'item_code', 'item_number', 'barcode_path', 'size_mode', 'unit_id', 'height', 'width', 'pieces_per_box', 'purchase_price_per_box', 'purchase_price_per_m2', 'purchase_price_per_piece', 'pieces_per_m2', 'purchase_discount_percent', 'sale_discount_percent', 'color', 'sale_price_per_piece', 'wholesale_price', 'p_code', 'rot_p_code', 'uom_data', 'image', 'web_main_image', 'can_be_sold', 'can_be_purchased')
-            ->with(['unit', 'warehouseStocks'])
+            ->select('id', 'item_name', 'item_code', 'item_number', 'barcode_path', 'size_mode', 'unit_id', 'brand_id', 'height', 'width', 'pieces_per_box', 'purchase_price_per_box', 'purchase_price_per_m2', 'purchase_price_per_piece', 'pieces_per_m2', 'purchase_discount_percent', 'sale_discount_percent', 'color', 'sale_price_per_piece', 'wholesale_price', 'p_code', 'rot_p_code', 'uom_data', 'image', 'web_main_image', 'can_be_sold', 'can_be_purchased')
+            ->with(['unit', 'brand', 'warehouseStocks'])
             ->withSum('warehouseStocks', 'total_pieces') /* Sum PIECES, not boxes */
             ->where('is_active', true); /* Only active products */
 
@@ -136,32 +136,44 @@ class ProductController extends Controller
             $query->where('can_be_purchased', 1);
         }
 
+        $searchTokens = !empty($term)
+            ? preg_split('/[\s\/,]+/', trim($term), -1, PREG_SPLIT_NO_EMPTY)
+            : [];
+
         if (!empty($productId)) {
             $query->where('id', $productId);
-        } elseif (!empty($term)) {
-            $query->where(function ($q) use ($term) {
-                $q->where('item_name', 'like', "%{$term}%")
-                    ->orWhere('item_code', 'like', "%{$term}%")
-                    ->orWhere('item_number', 'like', "%{$term}%")
-                    ->orWhere('p_code', 'like', "%{$term}%")
-                    ->orWhere('rot_p_code', 'like', "%{$term}%")
-                    ->orWhere('barcode_path', 'like', "%{$term}%")
-                    ->orWhere('color', 'like', "%{$term}%");
-
-                if (str_contains($term, '-')) {
-                    $parts = explode('-', $term, 2);
-                    $sPart = trim($parts[0]);
-                    $rPart = trim($parts[1]);
-                    if ($sPart !== '' && $rPart !== '') {
-                        $q->orWhere(function ($sub) use ($sPart, $rPart) {
-                            $sub->where('p_code', 'like', "%{$sPart}%")
-                                ->where('rot_p_code', 'like', "%{$rPart}%");
+        } elseif (!empty($searchTokens)) {
+            // QuickBooks-style multi-word, order-independent search:
+            // Every space-separated token must match product name, variant attributes/size, brand, SKU, item #, or barcode.
+            foreach ($searchTokens as $tok) {
+                $query->where(function ($q) use ($tok) {
+                    $q->where('item_name', 'like', "%{$tok}%")
+                        ->orWhere('item_code', 'like', "%{$tok}%")
+                        ->orWhere('item_number', 'like', "%{$tok}%")
+                        ->orWhere('p_code', 'like', "%{$tok}%")
+                        ->orWhere('rot_p_code', 'like', "%{$tok}%")
+                        ->orWhere('barcode_path', 'like', "%{$tok}%")
+                        ->orWhere('color', 'like', "%{$tok}%")
+                        ->orWhereHas('brand', function ($bq) use ($tok) {
+                            $bq->where('name', 'like', "%{$tok}%");
                         });
+
+                    if (str_contains($tok, '-')) {
+                        $parts = explode('-', $tok, 2);
+                        $sPart = trim($parts[0]);
+                        $rPart = trim($parts[1]);
+                        if ($sPart !== '' && $rPart !== '') {
+                            $q->orWhere(function ($sub) use ($sPart, $rPart) {
+                                $sub->where('p_code', 'like', "%{$sPart}%")
+                                    ->where('rot_p_code', 'like', "%{$rPart}%");
+                            });
+                        }
                     }
-                }
-            });
+                });
+            }
 
             // Priority relevance ordering when searching by term
+            $firstToken = $searchTokens[0] ?? $term;
             $exactItemNumJson1 = '%"item_number":"' . $term . '"%';
             $exactItemNumJson2 = '%"item_no":"' . $term . '"%';
             $query->orderByRaw("
@@ -171,15 +183,16 @@ class ProductController extends Controller
                     WHEN item_code = ? THEN 3
                     WHEN item_number LIKE ? THEN 4
                     WHEN item_name LIKE ? THEN 5
-                    ELSE 6
+                    WHEN item_name LIKE ? THEN 6
+                    ELSE 7
                 END ASC
-            ", [$term, $exactItemNumJson1, $exactItemNumJson2, $term, "{$term}%", "{$term}%"]);
+            ", [$term, $exactItemNumJson1, $exactItemNumJson2, $term, "{$term}%", "{$term}%", "{$firstToken}%"]);
         }
 
         $perPage = !empty($productId) ? 50 : (!empty($term) ? 40 : 10);
         $products = $query->paginate($perPage); // Lazy loading
 
-        $results = $products->getCollection()->flatMap(function ($p) use ($term, $productId) {
+        $results = $products->getCollection()->flatMap(function ($p) use ($term, $productId, $searchTokens) {
             $stockPieces = (float) ($p->warehouse_stocks_sum_total_pieces ?? 0);
             $ppb = $p->pieces_per_box > 0 ? $p->pieces_per_box : 1;
 
@@ -313,24 +326,40 @@ class ProductController extends Controller
                     $serialBadge = !empty($vSerial) ? "[{$vSerial}] " : '';
                     $itemNumBadge = !empty($vItemNumber) ? "[#{$vItemNumber}] " : (!empty($p->item_number) ? "[#{$p->item_number}] " : '');
 
-                    // If a search term was entered and product_id is not specified, check if this variant matches
-                    if (!empty($term) && empty($productId)) {
-                        $termLower = strtolower(trim($term));
-                        $vBarcode = strtolower($v['barcode'] ?? '');
-                        $vSerialLower = strtolower($vSerial);
-                        $vItemNumLower = strtolower($vItemNumber);
-                        $vNameLower = strtolower($vName);
-                        $pNameLower = strtolower($p->item_name);
-                        $pCodeLower = strtolower($p->item_code ?? '');
-                        $pItemNumLower = strtolower((string)($p->item_number ?? ''));
-                        
-                        $isMatch = ($vItemNumLower !== '' && ($vItemNumLower === $termLower || str_contains($vItemNumLower, $termLower)))
-                                || ($pItemNumLower !== '' && ($pItemNumLower === $termLower || str_contains($pItemNumLower, $termLower)))
-                                || str_contains($vSerialLower, $termLower)
-                                || str_contains($vBarcode, $termLower)
-                                || str_contains($vNameLower, $termLower)
-                                || str_contains($pNameLower, $termLower)
-                                || str_contains($pCodeLower, $termLower);
+                    // If a search term was entered and product_id is not specified, check if this variant matches all tokens (in any order)
+                    if (!empty($searchTokens) && empty($productId)) {
+                        $brandNameLower = strtolower($p->brand->name ?? '');
+                        $vSkyP = strtolower((string)($v['sky_p_code'] ?? ($v['p_code'] ?? ($p->p_code ?? ''))));
+                        $vRotP = strtolower((string)($v['rot_p_code'] ?? ($p->rot_p_code ?? '')));
+                        $searchableHaystack = strtolower(trim(implode(' ', [
+                            $p->item_name ?? '',
+                            $vBaseName,
+                            $vName,
+                            $vColor,
+                            $vSize,
+                            $brandNameLower,
+                            $p->item_code ?? '',
+                            (string)($p->item_number ?? ''),
+                            $vSerial,
+                            $vItemNumber,
+                            $v['sku'] ?? '',
+                            $v['barcode'] ?? '',
+                            $p->barcode_path ?? '',
+                            $vSkyP,
+                            $vRotP,
+                            ($vSkyP !== '' && $vRotP !== '') ? "{$vSkyP}-{$vRotP}" : '',
+                        ])));
+
+                        $compactHaystack = preg_replace('/[\s\/\-_,()]+/', '', $searchableHaystack);
+                        $isMatch = true;
+                        foreach ($searchTokens as $tok) {
+                            $tokLower = strtolower($tok);
+                            $tokCompact = preg_replace('/[\s\/\-_,()]+/', '', $tokLower);
+                            if (!str_contains($searchableHaystack, $tokLower) && ($tokCompact === '' || !str_contains($compactHaystack, $tokCompact))) {
+                                $isMatch = false;
+                                break;
+                            }
+                        }
 
                         if (!$isMatch) {
                             continue;
@@ -386,6 +415,7 @@ class ProductController extends Controller
                         ),
                         'variant_key' => $vKey,
                         'variant_index' => $vIdx,
+                        'is_active' => isset($v['is_active']) ? (int)$v['is_active'] : 1,
                         'uom_units' => $p->getUomUnitsList(),
                         'uom_sell_unit' => $p->getUomSellUnit(),
                         'base_unit_name' => $unitName,
@@ -1134,6 +1164,8 @@ class ProductController extends Controller
                 $variant_pcodes = $request->variant_p_code ?? [];
                 $variant_sky_pcodes = $request->variant_sky_pcode ?? ($request->variant_p_code ?? []);
                 $variant_rot_pcodes = $request->variant_rot_pcode ?? [];
+                $variant_images = $request->input('variant_image', []);
+                $variant_is_actives = $request->input('variant_is_active', []);
                 $prefix = \App\Services\VariantSerialService::generatePrefix($request->product_name ?? 'Product');
 
                 // Validate Conv Factors if Weight Unit is selected
@@ -1213,6 +1245,7 @@ class ProductController extends Controller
 
                         $vSkyPCode = PCodeService::encode($vSalePrice);
                         $vRotPCode = PCodeService::encode($vWholesalePrice);
+                        $vImage = $this->resolveVariantImagePath($request, $i, $variant_images);
 
                         $variants[] = [
                             'name' => $names[$i],
@@ -1235,23 +1268,15 @@ class ProductController extends Controller
                             'p_code' => $vSkyPCode,
                             'sky_p_code' => $vSkyPCode,
                             'rot_p_code' => $vRotPCode,
-                            'is_active' => 1, // default active; deactivation handled below
+                            'image' => $vImage,
+                            'image_updated_by' => $vImage !== '' ? (Auth::user()->name ?? 'Admin') : null,
+                            'image_updated_at' => $vImage !== '' ? now()->format('Y-m-d H:i:s') : null,
+                            'is_active' => isset($variant_is_actives[$i]) ? ((int)$variant_is_actives[$i] ? 1 : 0) : 1,
                         ];
                     }
                 }
 
-                // Handle variant deactivation: mark barcodes submitted as deactivate as inactive in the variants array
-                if ($request->has('variant_deactivate_barcode')) {
-                    $deactivateBarcodes = array_filter((array) $request->variant_deactivate_barcode, fn($b) => !empty($b));
-                    if (!empty($deactivateBarcodes)) {
-                        foreach ($variants as &$v) {
-                            if (in_array($v['barcode'] ?? '', $deactivateBarcodes)) {
-                                $v['is_active'] = 0;
-                            }
-                        }
-                        unset($v);
-                    }
-                }
+                // Per-variant active/inactive state is already captured via variant_is_active[] above.
                     
                     if (count($variants) > 0) {
                         $totalStockQty = $variantStockSum;
@@ -1762,6 +1787,8 @@ class ProductController extends Controller
                 $variant_pcodes = $request->variant_p_code ?? [];
                 $variant_sky_pcodes = $request->variant_sky_pcode ?? ($request->variant_p_code ?? []);
                 $variant_rot_pcodes = $request->variant_rot_pcode ?? [];
+                $variant_images = $request->input('variant_image', []);
+                $variant_is_actives = $request->input('variant_is_active', []);
                 $prefix = \App\Services\VariantSerialService::generatePrefix($request->product_name ?? 'Product');
 
                 // Validate Conv Factors if Weight Unit is selected
@@ -1841,6 +1868,7 @@ class ProductController extends Controller
 
                         $vSkyPCode = PCodeService::encode($vSalePrice);
                         $vRotPCode = PCodeService::encode($vWholesalePrice);
+                        $vImage = $this->resolveVariantImagePath($request, $i, $variant_images);
 
                         $variants[] = [
                             'name' => $names[$i],
@@ -1863,23 +1891,15 @@ class ProductController extends Controller
                             'p_code' => $vSkyPCode,
                             'sky_p_code' => $vSkyPCode,
                             'rot_p_code' => $vRotPCode,
-                            'is_active' => 1, // default active; deactivation handled below
+                            'image' => $vImage,
+                            'image_updated_by' => $vImage !== '' ? (Auth::user()->name ?? 'Admin') : null,
+                            'image_updated_at' => $vImage !== '' ? now()->format('Y-m-d H:i:s') : null,
+                            'is_active' => isset($variant_is_actives[$i]) ? ((int)$variant_is_actives[$i] ? 1 : 0) : 1,
                         ];
                     }
                 }
 
-                // Handle variant deactivation: mark barcodes submitted as deactivate as inactive in the variants array
-                if ($request->has('variant_deactivate_barcode')) {
-                    $deactivateBarcodes = array_filter((array) $request->variant_deactivate_barcode, fn($b) => !empty($b));
-                    if (!empty($deactivateBarcodes)) {
-                        foreach ($variants as &$v) {
-                            if (in_array($v['barcode'] ?? '', $deactivateBarcodes)) {
-                                $v['is_active'] = 0;
-                            }
-                        }
-                        unset($v);
-                    }
-                }
+                // Per-variant active/inactive state is already captured via variant_is_active[] above.
                     
                     if (count($variants) > 0) {
                         $totalStockQty = $variantStockSum;
@@ -1935,6 +1955,18 @@ class ProductController extends Controller
                     ? $stockServiceForUom->normalizeUomData($request->uom_data)
                     : $stockServiceForUom->normalizeUomData(Product::where('id', $id)->value('uom_data'));
 
+                $firstVariantItemNumber = null;
+                foreach ($variants as $vRow) {
+                    if (!empty($vRow['item_number'])) {
+                        $firstVariantItemNumber = $vRow['item_number'];
+                        break;
+                    }
+                }
+                $resolvedItemNumber = $firstVariantItemNumber
+                    ?? ($request->has('item_number')
+                        ? ($request->filled('item_number') ? trim((string)$request->item_number) : null)
+                        : Product::where('id', $id)->value('item_number'));
+
                 Product::where('id', $id)->update([
                     'creater_id' => $userId,
                     'category_id' => $request->category_id,
@@ -1943,7 +1975,7 @@ class ProductController extends Controller
                     'can_be_sold' => $request->has('can_be_sold') ? ($request->boolean('can_be_sold') ? 1 : 0) : (Product::where('id', $id)->value('can_be_sold') ?? 1),
                     'can_be_purchased' => $request->has('can_be_purchased') ? ($request->boolean('can_be_purchased') ? 1 : 0) : (Product::where('id', $id)->value('can_be_purchased') ?? 1),
                     'item_code' => $request->item_code ?? Product::where('id', $id)->value('item_code'),
-                    'item_number' => !empty($request->item_number) ? trim($request->item_number) : (!empty($variants[0]['item_number']) ? $variants[0]['item_number'] : Product::where('id', $id)->value('item_number')),
+                    'item_number' => $resolvedItemNumber,
                     'item_name' => $request->product_name,
                     'barcode_path' => $request->barcode_path ?? rand(100000000000, 999999999999),
                     'p_code' => $productSkyPCode,
@@ -2414,7 +2446,8 @@ class ProductController extends Controller
             }
         }
 
-        $groupBy = $request->input('group_by', 'individual'); // 'individual' or 'location'
+        // Always print separate individual label per variant
+        $groupBy = 'individual';
 
         $labelsToPrint = [];
 
@@ -2568,16 +2601,10 @@ class ProductController extends Controller
                     $vSerial = !empty($v['serial_no']) ? trim($v['serial_no']) : '';
                     $vBarcode = !empty($v['barcode']) ? trim($v['barcode']) : (!empty($vSerial) ? $vSerial : ($product->barcode_path ?: $product->item_code));
 
-                    // Unique Variant Item Number (e.g. #20226 / #20233)
+                    // Unique Variant Item Number (only variant's own item_number, or '—' if none)
                     $vItemNum = !empty($v['item_number']) ? trim((string)$v['item_number']) : (!empty($v['item_no']) ? trim((string)$v['item_no']) : '');
-                    if (empty($vItemNum) && !empty($product->item_number)) {
-                        $vItemNum = trim((string)$product->item_number);
-                    }
-                    if (empty($vItemNum)) {
-                        $vItemNum = !empty($vSerial) ? $vSerial : ($product->model ?: $product->item_code);
-                    }
-                    $codeOrSerial = $vItemNum;
-                    $displayItemNum = !empty($vItemNum) ? (str_starts_with($vItemNum, '#') ? $vItemNum : '#' . $vItemNum) : '—';
+                    $codeOrSerial = $vItemNum ?: (!empty($vSerial) ? $vSerial : ($product->model ?: $product->item_code));
+                    $displayItemNum = !empty($vItemNum) ? ltrim($vItemNum, '#') : '—';
 
                     // Clean variant title
                     $vName = $v['name'] ?? $v['variant_name'] ?? '';
@@ -2658,7 +2685,7 @@ class ProductController extends Controller
             $barcodeSvg = $this->generateSafeBarcodeSvg($barcode);
 
             $pNum = !empty($product->item_number) ? trim((string)$product->item_number) : ($product->model ?: $product->item_code);
-            $displayItemNum = !empty($pNum) ? (str_starts_with($pNum, '#') ? $pNum : '#' . $pNum) : '—';
+            $displayItemNum = !empty($pNum) ? ltrim($pNum, '#') : '—';
             $codeOrSerial = $pNum;
 
             // Build Line 1: Product Name
@@ -3630,6 +3657,30 @@ class ProductController extends Controller
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('Error syncing attributes payload to master: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Resolve or store a variant image for row $index from uploaded file or existing path.
+     */
+    private function resolveVariantImagePath(Request $request, int $index, array $variantImages): string
+    {
+        $files = $request->file('variant_image_file');
+        if (is_array($files) && isset($files[$index]) && $files[$index] && $files[$index]->isValid()) {
+            $file = $files[$index];
+            $allowed = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            if (in_array($ext, $allowed, true)) {
+                $dir = public_path('uploads/products/variants');
+                if (!is_dir($dir)) {
+                    @mkdir($dir, 0755, true);
+                }
+                $filename = 'var_' . time() . '_' . \Illuminate\Support\Str::random(8) . '.' . $ext;
+                $file->move($dir, $filename);
+                return 'variants/' . $filename;
+            }
+        }
+
+        return trim((string) ($variantImages[$index] ?? ''));
     }
 }
 

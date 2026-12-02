@@ -201,6 +201,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/product/{id}/edit', [ProductController::class, 'edit'])->middleware('permission:products.edit')->name('product.edit');
     Route::get('/generate-barcode-image', [ProductController::class, 'generateBarcode'])->name('generate-barcode-image');
 
+    // Variant Images (Admin Product Form + Employee Portal)
+    Route::post('/products/variant-image/upload', [App\Http\Controllers\VariantImageController::class, 'upload'])->name('products.variant_image.upload');
+    Route::get('/employee/variant-images', [App\Http\Controllers\VariantImageController::class, 'index'])->name('employee.variant_images.index');
+    Route::get('/employee/variant-images/search', [App\Http\Controllers\VariantImageController::class, 'search'])->name('employee.variant_images.search');
+    Route::post('/employee/variant-images/update', [App\Http\Controllers\VariantImageController::class, 'updateVariantImage'])->name('employee.variant_images.update');
+    Route::delete('/employee/variant-images/remove', [App\Http\Controllers\VariantImageController::class, 'removeVariantImage'])->name('employee.variant_images.remove');
+
     // Product Attributes Master Management Routes
     Route::get('/product-attributes', [App\Http\Controllers\ProductAttributeController::class, 'index'])->name('product.attributes.index');
     Route::post('/product-attributes', [App\Http\Controllers\ProductAttributeController::class, 'store'])->name('product.attributes.store');

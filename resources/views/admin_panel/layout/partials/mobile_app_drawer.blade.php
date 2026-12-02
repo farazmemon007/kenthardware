@@ -106,6 +106,17 @@
                 </a>
             </li>
 
+            <!-- 1.1b Variant Image Portal (Employee & Staff) -->
+            <li class="app-drawer-item {{ request()->is('employee/variant-images*') ? 'active' : '' }}">
+                <a href="{{ route('employee.variant_images.index') }}" class="app-drawer-link">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-images app-menu-icon" style="color: #7c3aed;"></i>
+                        <span class="app-menu-title">Variant Images</span>
+                    </div>
+                    <span class="badge badge-info" style="font-size: 10px; padding: 2px 6px;">Portal</span>
+                </a>
+            </li>
+
             <!-- 1.2 My Attendance -->
             <li class="app-drawer-item {{ request()->is('my-attendance*') ? 'active' : '' }}">
                 <a href="{{ route('my-attendance') }}" class="app-drawer-link">
@@ -141,12 +152,6 @@
                     @can('categories.view')
                         <a href="{{ route('Category.home') }}" class="app-drawer-sublink"><i class="fas fa-list"></i> Category</a>
                     @endcan
-                    @can('subcategories.view')
-                        <a href="{{ route('subcategory.home') }}" class="app-drawer-sublink"><i class="fas fa-th-list"></i> Sub Category</a>
-                    @endcan
-                    @can('brands.view')
-                        <a href="{{ route('Brand.home') }}" class="app-drawer-sublink"><i class="fas fa-trademark"></i> Brands</a>
-                    @endcan
                     @can('units.view')
                         <a href="{{ route('Unit.home') }}" class="app-drawer-sublink"><i class="fas fa-balance-scale"></i> Units</a>
                     @endcan
@@ -156,9 +161,6 @@
                     @endcan
                     @can('purchases.view')
                         <a href="{{ route('Purchase.home') }}" class="app-drawer-sublink"><i class="fas fa-shopping-cart"></i> Purchase</a>
-                    @endcan
-                    @can('purchase_pos.create')
-                        <a href="{{ route('purchase-pos.index') }}" class="app-drawer-sublink"><i class="fas fa-cash-register"></i> Purchase POS</a>
                     @endcan
                     <!-- Warehouse & Stock -->
                     @can('warehouse.view')

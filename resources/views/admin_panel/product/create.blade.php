@@ -2992,6 +2992,26 @@
 
         }
 
+        /* Deactivated / Excluded variant row styling */
+        #variantsTable tbody tr.variant-deactivated {
+            opacity: 0.45;
+            background: #fff3cd !important;
+            pointer-events: none;
+        }
+        #variantsTable tbody tr.variant-deactivated .deactivate-var-btn {
+            pointer-events: all;
+            opacity: 1;
+        }
+        #variantsTable tbody tr.variant-deactivated td {
+            text-decoration: line-through;
+            color: #888 !important;
+        }
+        #variantsTable tbody tr.variant-deactivated input,
+        #variantsTable tbody tr.variant-deactivated select {
+            background: #f8d7da !important;
+            color: #aaa !important;
+        }
+
 
 
         .btn-edit-attr {
@@ -5097,35 +5117,68 @@
         /* Full Viewport Height Matrix Occupancy on Desktop */
         @media (min-width: 992px) {
             html, body.product-page-body {
-                height: 100%;
-                overflow: hidden;
+                height: 100% !important;
+                overflow: hidden !important;
+            }
+            body.product-page-body .container-scroller {
+                height: 100vh !important;
+                max-height: 100vh !important;
+                min-height: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+            }
+            body.product-page-body .app-page-body {
+                flex: 1 1 0 !important;
+                min-height: 0 !important;
+                height: auto !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+                padding: 2px 4px 4px 4px !important;
             }
             .page-container {
-                height: calc(100vh - 58px) !important;
+                flex: 1 1 0 !important;
+                min-height: 0 !important;
+                height: auto !important;
                 display: flex !important;
                 flex-direction: column !important;
                 overflow: hidden !important;
                 padding: 2px 4px !important;
             }
+            .page-header-bar {
+                flex-shrink: 0 !important;
+            }
             #productForm {
-                flex: 1;
-                min-height: 0;
-                display: flex;
-                flex-direction: column;
+                flex: 1 1 0 !important;
+                min-height: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+            }
+            .product-identity-card {
+                flex-shrink: 0 !important;
             }
             .odoo-tabs-container {
-                flex: 1;
-                min-height: 0;
-                display: flex;
-                flex-direction: column;
-                margin-bottom: 3px !important;
+                flex: 1 1 0 !important;
+                min-height: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                margin-bottom: 4px !important;
+                overflow: hidden !important;
+            }
+            .odoo-tabs-nav {
+                flex-shrink: 0 !important;
             }
             .odoo-tabs-content-wrap {
-                flex: 1;
-                min-height: 0;
-                display: flex;
-                flex-direction: column;
-                overflow: hidden;
+                flex: 1 1 0 !important;
+                min-height: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+            }
+            .desktop-action-bar {
+                flex-shrink: 0 !important;
             }
             #tab-general.active,
             #tab-sales.active,
@@ -5133,30 +5186,33 @@
             #tab-purchase.active,
             #tab-inventory.active,
             #tab-accounting.active {
-                flex: 1;
+                flex: 1 1 0;
                 min-height: 0;
                 overflow-y: auto;
                 overflow-x: hidden;
+                padding-bottom: 6px;
             }
             #tab-variants.active {
-                flex: 1;
+                flex: 1 1 0;
                 min-height: 0;
                 display: flex !important;
                 flex-direction: column;
                 overflow-y: auto;
+                overflow-x: hidden;
             }
             #attributesConfigCard {
                 flex-shrink: 0;
             }
             #generatedVariantsCard {
-                flex: 1;
-                min-height: 230px;
+                flex: 1 1 0;
+                min-height: 200px;
                 display: flex !important;
                 flex-direction: column;
-                margin-bottom: 0 !important;
+                margin-bottom: 2px !important;
+                border: 1.5px solid #5c7899 !important;
             }
             #matrixBodyContainer {
-                flex: 1;
+                flex: 1 1 0;
                 min-height: 0;
                 display: flex;
                 flex-direction: column;
@@ -5164,13 +5220,13 @@
                 padding: 0 !important;
             }
             #variantsContainer {
-                flex: 1;
+                flex: 1 1 0;
                 min-height: 0;
                 display: flex;
                 flex-direction: column;
             }
             #variantsContainer .table-responsive {
-                flex: 1;
+                flex: 1 1 0;
                 min-height: 0;
                 max-height: none !important;
                 overflow: auto !important;
@@ -5756,147 +5812,13 @@
 
                                 
 
-                                {{-- Card 1: Taxation Settings (Pricing managed via Variants Matrix) --}}
-
-                                <div class="erp-section-card mb-2">
-
-                                    <div class="erp-section-header d-flex justify-content-between align-items-center">
-
-                                        <h6 class="erp-section-title mb-0">
-
-                                            <i class="fas fa-percent text-primary"></i> Taxation Settings
-
-                                        </h6>
-
-                                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" style="font-size:12.5px; padding: 5px 10px;">
-
-                                            <i class="fas fa-info-circle me-1"></i> Pricing managed in Variants Matrix
-
-                                        </span>
-
-                                    </div>
-
-                                    <div class="erp-section-body">
-
-                                        {{-- Hidden inputs to preserve backend and script compatibility --}}
-
-                                        <input type="hidden" name="general_sale_price" id="general_sale_price" value="1.00">
-
-                                        <input type="hidden" name="general_cost_price" id="general_cost_price" value="0.00">
-
-                                        <span id="unitSuffixSale" class="d-none">per Units</span>
-
-                                        <span id="unitSuffixCost" class="d-none">per Units</span>
-
-
-
-                                        <div class="row g-2">
-
-                                            <div class="col-md-6">
-
-                                                {{-- Sales Taxes ? --}}
-
-                                                <div class="form-row-item">
-
-                                                    <label class="field-label">
-
-                                                        Sales Taxes
-
-                                                        <span class="tooltip-icon" title="Default tax applied on customer sales invoices"><i class="fas fa-question-circle"></i></span>
-
-                                                    </label>
-
-                                                    <div class="field-value">
-
-                                                        <div class="d-flex align-items-center gap-2">
-
-                                                            <span class="tax-pill-badge" id="salesTaxBadge">
-
-                                                                <span id="salesTaxText">0%</span>
-
-                                                                <span class="close-tax" onclick="removeTax('sales')">&times;</span>
-
-                                                            </span>
-
-                                                            <input type="hidden" name="sales_tax_percent" id="sales_tax_percent" value="0">
-
-                                                            <select class="form-select form-select-sm d-none" id="salesTaxSelect" style="max-width:90px;height:28px;font-size:12px;" onchange="applyTax('sales', this.value)">
-
-                                                                <option value="0">0%</option>
-
-                                                                <option value="5">5%</option>
-
-                                                                <option value="10">10%</option>
-
-                                                                <option value="18">18%</option>
-
-                                                            </select>
-
-                                                        </div>
-
-                                                    </div>
-
-                                                </div>
-
-                                            </div>
-
-
-
-                                            <div class="col-md-6">
-
-                                                {{-- Purchase Taxes ? --}}
-
-                                                <div class="form-row-item">
-
-                                                    <label class="field-label">
-
-                                                        Purchase Taxes
-
-                                                        <span class="tooltip-icon" title="Default tax applied on vendor purchase bills"><i class="fas fa-question-circle"></i></span>
-
-                                                    </label>
-
-                                                    <div class="field-value">
-
-                                                        <div class="d-flex align-items-center gap-2">
-
-                                                            <span class="tax-pill-badge" id="purchaseTaxBadge">
-
-                                                                <span id="purchaseTaxText">0%</span>
-
-                                                                <span class="close-tax" onclick="removeTax('purchase')">&times;</span>
-
-                                                            </span>
-
-                                                            <input type="hidden" name="purchase_tax_percent" id="purchase_tax_percent" value="0">
-
-                                                            <select class="form-select form-select-sm d-none" id="purchaseTaxSelect" style="max-width:90px;height:28px;font-size:12px;" onchange="applyTax('purchase', this.value)">
-
-                                                                <option value="0">0%</option>
-
-                                                                <option value="5">5%</option>
-
-                                                                <option value="10">10%</option>
-
-                                                                <option value="18">18%</option>
-
-                                                            </select>
-
-                                                        </div>
-
-                                                    </div>
-
-                                                </div>
-
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-
+                                {{-- Hidden inputs to preserve backend and script compatibility (Taxation Settings card removed) --}}
+                                <input type="hidden" name="general_sale_price" id="general_sale_price" value="1.00">
+                                <input type="hidden" name="general_cost_price" id="general_cost_price" value="0.00">
+                                <input type="hidden" name="sales_tax_percent" id="sales_tax_percent" value="0">
+                                <input type="hidden" name="purchase_tax_percent" id="purchase_tax_percent" value="0">
+                                <span id="unitSuffixSale" class="d-none">per Units</span>
+                                <span id="unitSuffixCost" class="d-none">per Units</span>
 
                                 {{-- Card 2: Categorization & Reference --}}
 
@@ -5957,22 +5879,6 @@
                                             <div class="field-value">
 
                                                 <input type="text" class="odoo-input" name="reference" id="reference" placeholder="e.g. ITEM-0001 or SKU">
-
-                                            </div>
-
-                                        </div>
-
-
-
-                                        {{-- Item Number (Unique ID / Client Item #) --}}
-
-                                        <div class="form-row-item">
-
-                                            <label class="field-label">Item # <small class="text-primary">(Unique Variant/Item No)</small></label>
-
-                                            <div class="field-value">
-
-                                                <input type="text" class="odoo-input font-monospace text-primary fw-bold" name="item_number" id="item_number" placeholder="e.g. 2916, 1781">
 
                                             </div>
 
@@ -6197,6 +6103,8 @@
                                                     <th style="min-width: 96px;" class="col-name" data-col-key="col-name">Product Name</th>
 
                                                     <th style="min-width: 125px;" class="col-attrs" data-col-key="col-attrs">Attributes</th>
+
+                                                    <th style="width: 78px;" class="text-center col-image" data-col-key="col-image">Image</th>
 
                                                     <th style="min-width: 144px; width: 144px;" class="col-storage-type" data-col-key="col-storage-type">
 
@@ -7396,6 +7304,8 @@
 
 
 
+        @include('admin_panel.partials.variant_image_lightbox')
+
         {{-- QuickBooks POS Style: Customize Variant Columns Modal --}}
 
         <div id="customizeVariantsModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true" style="z-index: 1055;">
@@ -7459,6 +7369,8 @@
                                     ['key' => 'col-name',       'label' => 'Product Name'],
 
                                     ['key' => 'col-attrs',      'label' => 'Attributes'],
+
+                                    ['key' => 'col-image',      'label' => 'Image'],
 
                                     ['key' => 'col-storage-type', 'label' => 'Location Type'],
 
@@ -8200,7 +8112,7 @@
 
                             <i class="fas fa-shield-alt text-primary"></i>
 
-                            <span>Excluded combinations will not generate variants in Kent Hardware.</span>
+                            <span>Excluded combinations will appear as disabled in the Variants Matrix and Sale.</span>
 
                         </div>
 
@@ -9099,6 +9011,8 @@
             { key: 'col-name',       label: 'Product Name',       default: true },
 
             { key: 'col-attrs',      label: 'Attributes',         default: true },
+
+            { key: 'col-image',      label: 'Image',              default: true },
 
             { key: 'col-storage-type', label: 'Location Type',    default: true },
 
@@ -13205,10 +13119,10 @@
 
 
 
-                valuesBox.addEventListener('click', () => {
-
+                valuesBox.addEventListener('click', (e) => {
+                    if (e.target.closest('.remove-tag')) return;
                     tagInput.focus();
-
+                    showValueSuggestions();
                 });
 
 
@@ -13650,7 +13564,24 @@
 
                 tbody.innerHTML = '';
 
+                const manualDisabledMap = {};
+                document.querySelectorAll('#variantsBody tr.variant-deactivated:not(.variant-excluded)').forEach(vRow => {
+                    const pills = Array.from(vRow.querySelectorAll('.variant-combo-pill')).map(p => ({
+                        attr: (p.getAttribute('title') || '').trim(),
+                        val: (p.textContent || '').trim()
+                    })).filter(p => p.attr && p.val);
 
+                    const selfPill = pills.find(p => p.attr.toLowerCase() === attrName.trim().toLowerCase());
+                    if (!selfPill) return;
+
+                    const key = selfPill.val.toLowerCase();
+                    if (!manualDisabledMap[key]) manualDisabledMap[key] = [];
+                    pills.forEach(p => {
+                        if (p.attr.toLowerCase() !== attrName.trim().toLowerCase()) {
+                            manualDisabledMap[key].push(`${p.attr}: ${p.val}`);
+                        }
+                    });
+                });
 
                 currentVals.forEach(val => {
 
@@ -13741,16 +13672,18 @@
 
 
                     // Helper to add exclude pill
-                    function addExcludePill(exText) {
+                    function addExcludePill(exText, origin = 'direct', titleHint = '') {
                         exText = exText.trim();
                         if (!exText) return;
-                        const existingPills = Array.from(exBox.querySelectorAll('.exclude-pill')).map(p => p.dataset.ex);
-                        if (existingPills.includes(exText)) return;
+                        const existingPills = Array.from(exBox.querySelectorAll('.exclude-pill')).map(p => (p.dataset.ex || '').trim().toLowerCase());
+                        if (existingPills.includes(exText.toLowerCase())) return;
 
                         const pill = document.createElement('span');
                         pill.className = 'exclude-pill';
                         pill.dataset.ex = exText;
-                        pill.innerHTML = `<span>${exText}</span><span class="exclude-remove">&times;</span>`;
+                        pill.dataset.origin = origin;
+                        if (titleHint) pill.title = titleHint;
+                        pill.innerHTML = `<span>${escapeHtml(exText)}</span><span class="exclude-remove">&times;</span>`;
                         pill.querySelector('.exclude-remove').addEventListener('click', function(e) {
                             e.stopPropagation();
                             pill.remove();
@@ -13759,10 +13692,40 @@
                         exInput.value = '';
                     }
 
-                    // Render existing exclusions
+                    // 1. Render direct exclusions
                     if (Array.isArray(cfg.exclude_for)) {
-                        cfg.exclude_for.forEach(ef => addExcludePill(ef));
+                        cfg.exclude_for.forEach(ef => addExcludePill(ef, 'direct'));
                     }
+
+                    // 2. Render reverse exclusions & inactive values from other attributes
+                    const selfTargetLower = `${attrName.trim().toLowerCase()}: ${val.trim().toLowerCase()}`;
+                    otherAttributes.forEach(oa => {
+                        const oaCfg = getAttrConfig(oa.name);
+                        if (!oaCfg) return;
+                        oa.values.forEach(ov => {
+                            const ovCfg = getValConfig(oaCfg, ov);
+                            if (!ovCfg) return;
+                            const otherExLabel = `${oa.name}: ${ov}`;
+
+                            if (ovCfg.active === false) {
+                                addExcludePill(otherExLabel, 'inactive', `Disabled because "${otherExLabel}" is Inactive (remove × to enable for ${val})`);
+                            } else if (Array.isArray(ovCfg.exclude_for)) {
+                                const hasReverse = ovCfg.exclude_for.some(rule => {
+                                    const r = String(rule || '').trim().toLowerCase();
+                                    return r === selfTargetLower || r === val.trim().toLowerCase();
+                                });
+                                if (hasReverse) {
+                                    addExcludePill(otherExLabel, 'reverse', `Excluded on "${otherExLabel}" (remove × to enable)`);
+                                }
+                            }
+                        });
+                    });
+
+                    // 3. Render manually deactivated variant combinations
+                    const manualList = manualDisabledMap[val.trim().toLowerCase()] || [];
+                    manualList.forEach(mEx => {
+                        addExcludePill(mEx, 'manual', `Deactivated in Variants table (remove × to re-enable)`);
+                    });
 
 
 
@@ -14014,13 +13977,19 @@
 
 
 
+                    const modalRowsData = [];
+
                     document.querySelectorAll('#configAttrValuesBody tr').forEach(tr => {
 
                         const val = tr.dataset.val;
 
                         if (!val) return;
 
-                        const excludePills = Array.from(tr.querySelectorAll('.exclude-pill')).map(p => p.dataset.ex);
+                        const pillEls = Array.from(tr.querySelectorAll('.exclude-pill'));
+                        const allPillEx = pillEls.map(p => (p.dataset.ex || '').trim());
+                        const directExcludes = pillEls
+                            .filter(p => !p.dataset.origin || p.dataset.origin === 'direct')
+                            .map(p => (p.dataset.ex || '').trim());
 
                         const isActive = tr.querySelector('.config-active-check')?.checked ?? true;
 
@@ -14030,7 +13999,7 @@
 
                         attributeConfigurations[currentConfigAttrName][val] = {
 
-                            exclude_for: excludePills,
+                            exclude_for: directExcludes,
 
                             active: isActive,
 
@@ -14038,6 +14007,98 @@
 
                         };
 
+                        modalRowsData.push({
+                            val,
+                            allPillExLower: new Set(allPillEx.map(x => x.toLowerCase()))
+                        });
+
+                    });
+
+                    // Sync removals back to other attributes (reverse exclusions & inactive values)
+                    const currentAttrLower = currentConfigAttrName.trim().toLowerCase();
+                    document.querySelectorAll('#attributesConfigBody .attr-row').forEach(otherRow => {
+                        const oName = otherRow.querySelector('.attr-name-input')?.value.trim();
+                        if (!oName || oName.toLowerCase() === currentAttrLower) return;
+
+                        const oaCfg = getAttrConfig(oName);
+                        if (!oaCfg) return;
+
+                        const oVals = Array.from(otherRow.querySelectorAll('.tag-pill')).map(p => p.dataset.val.trim()).filter(Boolean);
+                        oVals.forEach(ov => {
+                            const ovCfg = getValConfig(oaCfg, ov);
+                            if (!ovCfg) return;
+
+                            const otherExLower = `${oName.toLowerCase()}: ${ov.toLowerCase()}`;
+
+                            if (ovCfg.active === false) {
+                                const keptVals = [];
+                                let anyRemoved = false;
+                                modalRowsData.forEach(rd => {
+                                    if (rd.allPillExLower.has(otherExLower)) {
+                                        keptVals.push(rd.val);
+                                    } else {
+                                        anyRemoved = true;
+                                    }
+                                });
+
+                                if (anyRemoved) {
+                                    ovCfg.active = true;
+                                    if (!Array.isArray(ovCfg.exclude_for)) ovCfg.exclude_for = [];
+                                    keptVals.forEach(kv => {
+                                        const targetRule = `${currentConfigAttrName}: ${kv}`;
+                                        if (!ovCfg.exclude_for.some(r => String(r || '').trim().toLowerCase() === targetRule.toLowerCase())) {
+                                            ovCfg.exclude_for.push(targetRule);
+                                        }
+                                    });
+                                }
+                            } else if (Array.isArray(ovCfg.exclude_for) && ovCfg.exclude_for.length > 0) {
+                                ovCfg.exclude_for = ovCfg.exclude_for.filter(rule => {
+                                    const rLower = String(rule || '').trim().toLowerCase();
+                                    const matchedRow = modalRowsData.find(rd => {
+                                        const selfRule = `${currentAttrLower}: ${rd.val.trim().toLowerCase()}`;
+                                        return rLower === selfRule || rLower === rd.val.trim().toLowerCase();
+                                    });
+                                    if (!matchedRow) return true;
+                                    return matchedRow.allPillExLower.has(otherExLower);
+                                });
+                            }
+                        });
+                    });
+
+                    // Re-activate manually deactivated variant rows if their pill was removed in the modal
+                    document.querySelectorAll('#variantsBody tr.variant-deactivated:not(.variant-excluded)').forEach(vRow => {
+                        const vPills = Array.from(vRow.querySelectorAll('.variant-combo-pill')).map(p => ({
+                            attr: (p.getAttribute('title') || '').trim(),
+                            val: (p.textContent || '').trim()
+                        })).filter(p => p.attr && p.val);
+
+                        const selfPill = vPills.find(p => p.attr.toLowerCase() === currentAttrLower);
+                        if (!selfPill) return;
+
+                        const matchedModalRow = modalRowsData.find(rd => rd.val.trim().toLowerCase() === selfPill.val.toLowerCase());
+                        if (!matchedModalRow) return;
+
+                        const stillExcluded = vPills.some(p => {
+                            if (p.attr.toLowerCase() === currentAttrLower) return false;
+                            return matchedModalRow.allPillExLower.has(`${p.attr.toLowerCase()}: ${p.val.toLowerCase()}`);
+                        });
+
+                        if (!stillExcluded) {
+                            vRow.classList.remove('variant-deactivated');
+                            vRow.style.opacity = '';
+                            vRow.style.background = '';
+                            const flag = vRow.querySelector('.variant-deactivate-flag');
+                            if (flag) flag.remove();
+                            const activeInput = vRow.querySelector('.variant-is-active-input');
+                            if (activeInput) activeInput.value = '1';
+                            const btn = vRow.querySelector('.deactivate-var-btn');
+                            if (btn) {
+                                btn.innerHTML = '<i class="fas fa-ban" style="font-size:11px;"></i>';
+                                btn.title = 'Deactivate Variant';
+                                btn.classList.remove('btn-warning');
+                                btn.classList.add('btn-outline-warning');
+                            }
+                        }
                     });
 
 
@@ -14318,6 +14379,10 @@
 
                             whId: tr.querySelector('.row-wh-select')?.value || '',
 
+                            image: tr.querySelector('[name="variant_image[]"]')?.value || '',
+
+                            isManuallyDeactivated: tr.classList.contains('variant-deactivated') && !tr.classList.contains('variant-excluded'),
+
                         };
 
                     }
@@ -14356,54 +14421,65 @@
 
 
 
-                // Apply Attribute Configurations & Exclusions (Exclude For)
-                combos = combos.filter(combo => {
+                // Apply Attribute Configurations & Exclusions (Exclude For) - keep excluded combos visible but disabled
+                combos = combos.map(combo => {
+                    let isExcluded = false;
                     // 1. Check if any value is inactive
                     for (const item of combo) {
                         const aCfg = getAttrConfig(item.attr);
                         const vCfg = getValConfig(aCfg, item.val);
                         if (vCfg && vCfg.active === false) {
-                            return false;
+                            isExcluded = true;
+                            break;
                         }
                     }
 
                     // 2. Check if any value has an exclude_for rule that matches another item in this combo
-                    for (const item of combo) {
-                        const aCfg = getAttrConfig(item.attr);
-                        const vCfg = getValConfig(aCfg, item.val);
-                        if (vCfg && Array.isArray(vCfg.exclude_for)) {
-                            for (const exRule of vCfg.exclude_for) {
-                                const rule = exRule.toLowerCase().trim();
-                                for (const other of combo) {
-                                    if (other === item) continue;
-                                    const withAttr = `${other.attr}: ${other.val}`.toLowerCase().trim();
-                                    const valOnly = other.val.toLowerCase().trim();
-                                    if (rule === withAttr || rule === valOnly) {
-                                        return false; // Excluded!
+                    if (!isExcluded) {
+                        for (const item of combo) {
+                            const aCfg = getAttrConfig(item.attr);
+                            const vCfg = getValConfig(aCfg, item.val);
+                            if (vCfg && Array.isArray(vCfg.exclude_for)) {
+                                for (const exRule of vCfg.exclude_for) {
+                                    const rule = exRule.toLowerCase().trim();
+                                    for (const other of combo) {
+                                        if (other === item) continue;
+                                        const withAttr = `${other.attr}: ${other.val}`.toLowerCase().trim();
+                                        const valOnly = other.val.toLowerCase().trim();
+                                        if (rule === withAttr || rule === valOnly) {
+                                            isExcluded = true;
+                                            break;
+                                        }
                                     }
+                                    if (isExcluded) break;
                                 }
                             }
+                            if (isExcluded) break;
                         }
                     }
 
-                    return true;
+                    combo._isExcluded = isExcluded;
+                    return combo;
                 });
 
-
+                const activeCombosCount = combos.filter(c => !c._isExcluded).length;
+                let firstActiveIdx = combos.findIndex(c => !c._isExcluded);
+                if (firstActiveIdx === -1) firstActiveIdx = 0;
 
                 // Update badge and top smart stat button
 
-                matrixBadge.textContent = `${combos.length} Variants`;
+                matrixBadge.textContent = activeCombosCount === combos.length ? `${combos.length} Variants` : `${activeCombosCount} Active / ${combos.length} Total`;
 
                 const topCountEl = document.getElementById('topVariantsCount');
 
-                if (topCountEl) topCountEl.textContent = combos.length;
+                if (topCountEl) topCountEl.textContent = activeCombosCount;
 
 
 
                 combos.forEach((combo, idx) => {
 
-                    const isBase = (idx === 0) ? 1 : 0;
+                    const isBase = (idx === firstActiveIdx) ? 1 : 0;
+                    const isExcluded = !!combo._isExcluded;
 
                     const comboLabels = combo.map(c => c.val).join(' / ');
 
@@ -14503,11 +14579,17 @@
 
 
 
-                    const comboPillsHtml = combo.map(c => `<span class="variant-combo-pill" title="${c.attr}">${c.val}</span>`).join(' ');
+                    const isRowDisabled = isExcluded || !!prev.isManuallyDeactivated;
+
+                    const comboPillsHtml = combo.map(c => `<span class="variant-combo-pill" title="${c.attr}">${c.val}</span>`).join(' ') + (isExcluded ? ' <span class="badge bg-danger ms-1" style="font-size:9px;" title="Disabled via Exclude For rule">Disabled</span>' : '');
 
 
 
                     const tr = document.createElement('tr');
+                    if (isRowDisabled) {
+                        tr.classList.add('variant-deactivated');
+                        if (isExcluded) tr.classList.add('variant-excluded');
+                    }
 
                     tr.innerHTML = `
 
@@ -14516,6 +14598,8 @@
                             <input type="checkbox" class="form-check-input variant-row-check">
 
                             <input type="hidden" name="variant_is_base[]" value="${isBase}">
+
+                            <input type="hidden" name="variant_is_active[]" class="variant-is-active-input" value="${isRowDisabled ? '0' : '1'}">
 
                             <input type="hidden" name="variant_name[]" value="${comboName}">
 
@@ -14559,6 +14643,12 @@
 
                         </td>
 
+                        <td class="p-1 col-image text-center">
+
+                            ${window.renderVariantImageCellHtml ? window.renderVariantImageCellHtml(prev.image || '', comboName) : ''}
+
+                        </td>
+
                         <td class="p-1 col-storage-type">
 
                             ${window.renderStorageTypeCellHtml ? window.renderStorageTypeCellHtml(rowUid, vLocType, vWhId) : ''}
@@ -14597,13 +14687,22 @@
 
                         <td class="p-1 text-center col-action">
 
-                            ${isBase ? '<span class="badge bg-primary px-1" style="font-size:9px;">Base</span>' : '<button type="button" class="btn btn-sm btn-outline-danger remove-var-btn p-0 px-1" style="height:24px;width:24px;"><i class="fas fa-times" style="font-size:11px;"></i></button>'}
+                            ${isExcluded ? '<span class="badge bg-secondary px-1" style="font-size:9px;" title="Excluded in Attribute Configuration">Disabled</span>' : (isBase ? '<span class="badge bg-primary px-1" style="font-size:9px;">Base</span>' : '<button type="button" class="btn btn-sm btn-outline-danger remove-var-btn p-0 px-1" style="height:24px;width:24px;"><i class="fas fa-times" style="font-size:11px;"></i></button>')}
 
                         </td>
 
                     `;
 
                     variantsBody.appendChild(tr);
+
+                    if (isRowDisabled && vBarcode) {
+                        const hiddenFlag = document.createElement('input');
+                        hiddenFlag.type = 'hidden';
+                        hiddenFlag.name = 'variant_deactivate_barcode[]';
+                        hiddenFlag.value = vBarcode;
+                        hiddenFlag.className = 'variant-deactivate-flag';
+                        tr.appendChild(hiddenFlag);
+                    }
 
                 });
 
@@ -14804,6 +14903,12 @@
                     <td class="p-1 text-muted fst-italic col-attrs" style="font-size:14px;">
 
                         Standard (No Attributes)
+
+                    </td>
+
+                    <td class="p-1 col-image text-center">
+
+                        ${window.renderVariantImageCellHtml ? window.renderVariantImageCellHtml('', productName) : ''}
 
                     </td>
 
@@ -15348,6 +15453,12 @@
                                 <input type="text" class="form-control form-control-sm" name="variant_color[]" placeholder="Color" style="width:50%;font-size:14px;height:36px;">
 
                             </div>
+
+                        </td>
+
+                        <td class="p-1 col-image text-center">
+
+                            ${window.renderVariantImageCellHtml ? window.renderVariantImageCellHtml('', productName) : ''}
 
                         </td>
 

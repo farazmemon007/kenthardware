@@ -4,6 +4,9 @@
                         <li class="nav-item">
                             <a href="{{ url('/home') }}" class="nav-link"><i
                                     class="menu_icon fas fa-home"></i><span class="menu-title">Dashboard</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('employee.variant_images.index') }}" class="nav-link"><i class="menu_icon fas fa-images"></i><span class="menu-title">Variant Images</span></a>
 
                         </li>
                         <!--=========================*
@@ -45,15 +48,7 @@
                                                                 Category</a></li>
                                                     @endcan
 
-                                                    @can('subcategories.view')
-                                                        <li><a href="{{ route('subcategory.home') }}"><i
-                                                                    class="fas fa-th-list"></i> Sub Category</a></li>
-                                                    @endcan
 
-                                                    @can('brands.view')
-                                                        <li><a href="{{ route('Brand.home') }}"><i class="fas fa-trademark"></i>
-                                                                Brands</a></li>
-                                                    @endcan
 
                                                     @can('units.view')
                                                         <li><a href="{{ route('Unit.home') }}"><i
@@ -80,11 +75,6 @@
                                                     @can('purchases.view')
                                                         <li><a href="{{ route('Purchase.home') }}"><i
                                                                     class="fas fa-shopping-cart"></i> Purchase</a>
-                                                        </li>
-                                                    @endcan
-                                                    @can('purchase_pos.create')
-                                                        <li><a href="{{ route('purchase-pos.index') }}"><i
-                                                                    class="fas fa-cash-register"></i> Purchase POS</a>
                                                         </li>
                                                     @endcan
                                                 </ul>

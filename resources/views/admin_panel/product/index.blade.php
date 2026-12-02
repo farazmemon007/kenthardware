@@ -4685,6 +4685,9 @@
                                     </div>
                                 </div>
                                 <small class="text-muted mt-2 text-center" style="font-size: 10.5px;">Click any row on the left to preview its sticker</small>
+                                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 mt-2 fw-semibold shadow-sm" id="lblBtnPrintSinglePreview" style="font-size: 11.5px; height: 28px;">
+                                    <i class="fas fa-print me-1"></i> Print This Single Label
+                                </button>
                             </div>
                             <div class="card-footer bg-white p-2.5 border-top text-center" style="border-color: #e2e8f0;">
                                 <span class="badge" style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 11px; padding: 4px 10px; border-radius: 5px;">
@@ -4718,8 +4721,8 @@
                         </div>
                     </div>
 
-                    <!-- Label Grouping Option -->
-                    <div class="d-flex align-items-center" style="gap: 6px;">
+                    <!-- Label Grouping Option (Hidden — always Individual per variant) -->
+                    <div class="d-none align-items-center" style="gap: 6px;">
                         <span class="small fw-bold text-muted text-uppercase d-inline-flex align-items-center" style="font-size: 10.5px; letter-spacing: 0.5px; margin-right: 2px;">
                             <i class="fas fa-boxes text-primary" style="margin-right: 4px;"></i>Style:
                         </span>
@@ -4811,7 +4814,7 @@ $(document).ready(function () {
                 e.stopPropagation();
                 dropzone.classList.add('dragover');
             }, false);
-        });
+    });
 
         ['dragleave', 'dragend', 'drop'].forEach(function (eventName) {
             dropzone.addEventListener(eventName, function (e) {
@@ -4819,7 +4822,7 @@ $(document).ready(function () {
                 e.stopPropagation();
                 dropzone.classList.remove('dragover');
             }, false);
-        });
+    });
 
         // Drop handling (native input also catches drop, but this ensures DataTransfer files map properly)
         dropzone.addEventListener('drop', function (e) {
@@ -4837,7 +4840,7 @@ $(document).ready(function () {
             if (this.files && this.files.length) {
                 handleFile(this.files[0]);
             }
-        });
+    });
 
         function handleFile(file) {
             if (!file) return;
@@ -4951,7 +4954,7 @@ $(document).ready(function () {
                     previewEl.classList.remove('d-flex');
                 }
                 fileInput.style.zIndex = '5';
-            });
+    });
         }
 
         // Form Submit Validation & Loading Indicator
@@ -4967,7 +4970,7 @@ $(document).ready(function () {
                     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1.5"></i> Uploading &amp; Validating...';
                 }
                 return true;
-            });
+    });
         }
     })();
 
@@ -5027,13 +5030,13 @@ $(document).ready(function () {
                     'width': thWidth + 'px',
                     'min-width': '0px',
                     'max-width': '180px'
-                });
+    });
                 $clone.find('th').css({
                     'width': '100%',
                     'min-width': '0px',
                     'max-width': '180px',
                     'padding': '6px 12px'
-                });
+    });
                 clearInterval(interval);
             }
             if (attempts > 30) clearInterval(interval);
@@ -5080,7 +5083,7 @@ $(document).ready(function () {
         INDEX_COLUMNS.forEach(col => {
             const isVisible = prefs[col.key] !== false;
             table.column(col.index).visible(isVisible, false);
-        });
+    });
         table.columns.adjust().draw(false);
         if (typeof initTableColumnResizing === 'function') {
             setTimeout(initTableColumnResizing, 50);
@@ -5107,7 +5110,7 @@ $(document).ready(function () {
                 </div>
             `;
             checklistContainer.appendChild(colDiv);
-        });
+    });
 
         checklistContainer.querySelectorAll('.idx-col-chk').forEach(chk => {
             chk.addEventListener('change', function() {
@@ -5118,8 +5121,8 @@ $(document).ready(function () {
                 saveIndexColPrefs(currentPrefs);
                 table.column(colIdx).visible(this.checked);
                 table.columns.adjust().draw(false);
-            });
-        });
+    });
+    });
     }
 
     const customizeIndexModalEl = document.getElementById('customizeIndexColumnsModal');
@@ -5188,7 +5191,7 @@ $(document).ready(function () {
     if (customizeIndexModalEl && typeof jQuery !== 'undefined') {
         jQuery(customizeIndexModalEl).on('show.bs.modal', function() {
             renderIndexColumnsChecklist();
-        });
+    });
     }
 
     $('#idxColSelectAll').on('click', function() {
@@ -5196,7 +5199,7 @@ $(document).ready(function () {
         INDEX_COLUMNS.forEach(c => {
             prefs[c.key] = true;
             table.column(c.index).visible(true, false);
-        });
+    });
         table.columns.adjust().draw(false);
         saveIndexColPrefs(prefs);
         renderIndexColumnsChecklist();
@@ -5207,7 +5210,7 @@ $(document).ready(function () {
         INDEX_COLUMNS.forEach(c => {
             prefs[c.key] = c.default;
             table.column(c.index).visible(c.default, false);
-        });
+    });
         table.columns.adjust().draw(false);
         saveIndexColPrefs(prefs);
         renderIndexColumnsChecklist();
@@ -5334,7 +5337,7 @@ $(document).ready(function () {
                     'width': w + 'px',
                     'min-width': w + 'px',
                     'max-width': w + 'px'
-                });
+    });
                 totalCalculatedWidth += w;
             } else {
                 const currentW = Math.round($th.outerWidth());
@@ -5342,7 +5345,7 @@ $(document).ready(function () {
                     'width': currentW + 'px',
                     'min-width': currentW + 'px',
                     'max-width': currentW + 'px'
-                });
+    });
                 totalCalculatedWidth += currentW;
             }
 
@@ -5379,14 +5382,14 @@ $(document).ready(function () {
                         'width': newW + 'px',
                         'min-width': newW + 'px',
                         'max-width': newW + 'px'
-                    });
+    });
 
                     const parentW = $table.parent().width();
                     const newTableW = Math.max(parentW, startTableW + actualDiff);
                     $table.css({
                         'width': newTableW + 'px',
                         'min-width': newTableW + 'px'
-                    });
+    });
                 }
 
                 function onMouseUp(upEvent) {
@@ -5401,7 +5404,7 @@ $(document).ready(function () {
                         $th.one('click', function(clickEvent) {
                             clickEvent.stopImmediatePropagation();
                             clickEvent.preventDefault();
-                        });
+    });
 
                         const currentWidths = getSavedColWidths();
                         currentWidths[colKey] = Math.round($th.outerWidth());
@@ -5411,7 +5414,7 @@ $(document).ready(function () {
 
                 $(document).on('mousemove', onMouseMove);
                 $(document).on('mouseup', onMouseUp);
-            });
+    });
 
             // Double click on resizer resets column to default
             $resizer.on('dblclick', function(e) {
@@ -5426,14 +5429,14 @@ $(document).ready(function () {
                     'width': '',
                     'min-width': '',
                     'max-width': ''
-                });
+    });
                 $table.css({
                     'width': '100%',
                     'min-width': '100%'
-                });
+    });
                 setTimeout(initTableColumnResizing, 60);
-            });
-        });
+    });
+    });
 
         if (totalCalculatedWidth > 0) {
             const parentWidth = $table.parent().width();
@@ -5441,7 +5444,7 @@ $(document).ready(function () {
             $table.css({
                 'width': finalTableWidth + 'px',
                 'min-width': finalTableWidth + 'px'
-            });
+    });
         }
     }
 
@@ -5463,11 +5466,11 @@ $(document).ready(function () {
             // Highlight header
             $productTable.find('thead tr').each(function() {
                 $(this).children().eq(colIdx).addClass('col-hover-highlight');
-            });
+    });
             // Highlight all body cells in this column
             $productTable.find('tbody tr').each(function() {
                 $(this).children().eq(colIdx).addClass('col-hover-highlight');
-            });
+    });
         }
 
         function clearColumnHighlight() {
@@ -5484,11 +5487,11 @@ $(document).ready(function () {
             }
             const colIdx = $(this).index();
             highlightColumn(colIdx);
-        });
+    });
 
         $productTable.on('mouseleave', function() {
             clearColumnHighlight();
-        });
+    });
     })();
 
     // Context menu: Reset Column Widths
@@ -5688,7 +5691,7 @@ $(document).ready(function () {
                 $('#modalLoadingSpinner').addClass('d-none');
                 Swal.fire('Error', 'Could not fetch product details.', 'error');
             }
-        });
+    });
     }
 
     function renderOdooMatrixView(product, variants) {
@@ -5765,7 +5768,7 @@ $(document).ready(function () {
                         </span>
                     </label>
                 `;
-            });
+    });
 
             const groupHtml = `
                 <div class="matrix-attr-row mb-3" data-attr="${attrKey}">
@@ -5778,7 +5781,7 @@ $(document).ready(function () {
                 </div>
             `;
             $attrGroups.append(groupHtml);
-        });
+    });
 
         // Pill change event handler
         $('.matrix-attr-input').on('change', function() {
@@ -5791,7 +5794,7 @@ $(document).ready(function () {
             $(this).closest('.matrix-radio-pill').addClass('selected-pill');
 
             updateMatrixCombinations(product, variants, attrKeys);
-        });
+    });
     }
 
     function extractProductAttributes(product, variants) {
@@ -5810,7 +5813,7 @@ $(document).ready(function () {
                 if (a.name && Array.isArray(a.values) && a.values.length > 0) {
                     attrMap[a.name] = a.values;
                 }
-            });
+    });
             if (Object.keys(attrMap).length > 0) {
                 return attrMap;
             }
@@ -5830,7 +5833,7 @@ $(document).ready(function () {
                     nameParts.push(parts);
                 }
             }
-        });
+    });
 
         if (hasNamePattern && nameParts.length === variants.length) {
             let numParts = nameParts[0].length;
@@ -5853,7 +5856,7 @@ $(document).ready(function () {
                     matchesSize: matchesSize,
                     matchesColor: matchesColor,
                     count: distinctVals.length
-                });
+    });
             }
 
             // Determine labels
@@ -5877,7 +5880,7 @@ $(document).ready(function () {
                     finalLabel = `${label} ${counter++}`;
                 }
                 pd.label = finalLabel;
-            });
+    });
 
             // If some parts vary (count > 1), only show parts that vary so single constant labels don't clutter
             let varyingCount = partDefs.filter(p => p.count > 1).length;
@@ -5888,19 +5891,19 @@ $(document).ready(function () {
                 if (a.label === 'Gauge' && b.label === 'Length') return -1;
                 if (a.label === 'Length' && b.label === 'Gauge') return 1;
                 return 0;
-            });
+    });
 
             // Build attrMap and variant attributes
             activeDefs.forEach(pd => {
                 attrMap[pd.label] = pd.distinctVals;
-            });
+    });
 
             variants.forEach((v, vIdx) => {
                 v._attrs = {};
                 partDefs.forEach(pd => {
                     v._attrs[pd.label] = nameParts[vIdx][pd.partIndex];
-                });
-            });
+    });
+    });
         } else {
             let sizes = [...new Set(variants.map(v => v.size || v.variant_size).filter(s => s && s !== '-'))];
             let colors = [...new Set(variants.map(v => v.color || v.variant_color).filter(c => c && c !== '-'))];
@@ -5917,7 +5920,7 @@ $(document).ready(function () {
                 v._attrs = {};
                 if (colors.length > 0) v._attrs[colorLabel] = v.color || v.variant_color || '-';
                 if (sizes.length > 0) v._attrs[sizeLabel] = v.size || v.variant_size || '-';
-            });
+    });
         }
 
         return attrMap;
@@ -5941,8 +5944,8 @@ $(document).ready(function () {
                 const hasValidVariant = variants.some(v => {
                     return Object.entries(testAttrs).every(([k, vVal]) => {
                         return !vVal || v._attrs[k] === vVal;
-                    });
-                });
+    });
+    });
 
                 if (hasValidVariant) {
                     $radio.prop('disabled', false);
@@ -5956,8 +5959,8 @@ $(document).ready(function () {
                     }
                     $pill.addClass('disabled-pill');
                 }
-            });
-        });
+    });
+    });
 
         // Check if all attributes have been selected
         const allSelected = attrKeys.every(k => !!currentSelectedAttrs[k]);
@@ -5966,7 +5969,7 @@ $(document).ready(function () {
             // Find exact variant
             const matched = variants.find(v => {
                 return attrKeys.every(k => v._attrs[k] === currentSelectedAttrs[k]);
-            });
+    });
 
             if (matched) {
                 currentMatchedVariant = matched;
@@ -6089,7 +6092,7 @@ $(document).ready(function () {
             if (result.isConfirmed) {
                 window.location.href = "{{ route('sale.add') }}";
             }
-        });
+    });
     });
 
     // Render Table View Helper
@@ -6148,7 +6151,7 @@ $(document).ready(function () {
                     <td class="text-center"><span class="badge bg-light text-dark border px-1.5 py-0.5 font-monospace fw-bold" style="font-size:11px;">${escapeHtml(vRotPCode || '—')}</span></td>
                     <td class="text-end pe-3 font-monospace" style="font-size:11px; color:#475569;">${vBarcode ? `<span class="badge font-monospace" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; font-size:11px; padding:2px 6px; border-radius:4px;">${escapeHtml(vBarcode)}</span>` : '—'}</td>
                 </tr>`);
-            });
+    });
         } else {
             colorList.forEach((color, index) => {
                 let barcode   = (product.barcode_path ?? product.item_code ?? '') + (index > 0 ? '-' + String(index+1).padStart(2,'0') : '');
@@ -6168,7 +6171,7 @@ $(document).ready(function () {
                     <td class="text-center"><span class="badge bg-light text-dark border px-1.5 py-0.5 font-monospace fw-bold" style="font-size:11px;">${escapeHtml(prodRotPCode || '—')}</span></td>
                     <td class="text-end pe-3 font-monospace" style="font-size:11px; color:#475569;">${barcode ? `<span class="badge font-monospace" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; font-size:11px; padding:2px 6px; border-radius:4px;">${escapeHtml(barcode)}</span>` : '—'}</td>
                 </tr>`);
-            });
+    });
         }
     }
 
@@ -6219,8 +6222,8 @@ $(document).ready(function () {
                     }
                     Swal.fire({ toast:true, position:'top-end', icon:'success', title:res.message, showConfirmButton:false, timer:2500, timerProgressBar:true });
                 }
-            });
-        });
+    });
+    });
     });
 
     // ── Delete Product Handler ──
@@ -6260,7 +6263,7 @@ $(document).ready(function () {
                             showConfirmButton: false,
                             timer: 2500,
                             timerProgressBar: true
-                        });
+    });
                     } else {
                         Swal.fire('Error', res.message || 'Could not delete product.', 'error');
                     }
@@ -6272,8 +6275,8 @@ $(document).ready(function () {
                     }
                     Swal.fire('Error', msg, 'error');
                 }
-            });
-        });
+    });
+    });
     });
 
     // ── Subcategory fetch helpers ──
@@ -6285,7 +6288,7 @@ $(document).ready(function () {
                 $('#subCategorySelect').html('<option value="">Select Sub-Category</option>');
                 $.each(data, function(k, sub) {
                     $('#subCategorySelect').append('<option value="' + sub.id + '">' + sub.name + '</option>');
-                });
+    });
             }).fail(() => alert('Error fetching subcategories.'));
         }
     });
@@ -6387,7 +6390,7 @@ $(document).ready(function () {
                 $('#lblModalLoading').addClass('d-none');
                 Swal.fire('Error', 'Could not load product details for label printing.', 'error');
             }
-        });
+    });
     }
 
     function renderLabelModalVariants(product, variants, preselectedVariantIndex = null) {
@@ -6406,8 +6409,8 @@ $(document).ready(function () {
                 const rotPCode = (window.encodeToPCode && rotPrice !== undefined) ? window.encodeToPCode(rotPrice) : (v.rot_p_code || '---');
 
                 const location = v.location ? v.location.trim() : (v.rack_shelf ? v.rack_shelf.trim() : (product.remarks ? product.remarks.trim() : ''));
-                const vItemNum = (v.item_number && String(v.item_number).trim()) || (v.item_no && String(v.item_no).trim()) || (product.item_number && String(product.item_number).trim()) || (v.serial_no && String(v.serial_no).trim()) || '';
-                const displayBadgeNum = vItemNum ? (String(vItemNum).startsWith('#') ? String(vItemNum) : '#' + String(vItemNum)) : '';
+                const vItemNum = (v.item_number && String(v.item_number).trim()) || (v.item_no && String(v.item_no).trim()) || '';
+                const displayBadgeNum = vItemNum ? String(vItemNum).replace(/^#/, '') : '';
 
                 let vName = v.name || v.variant_name || '';
                 let cleanPart = '';
@@ -6444,12 +6447,17 @@ $(document).ready(function () {
                             ${location ? `<span class="badge" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-family: monospace; font-size: 10.5px; padding: 2px 6px; border-radius: 4px; font-weight: 600;"><i class="fas fa-map-marker-alt text-muted" style="margin-right: 3px; font-size: 9.5px;"></i>${escapeHtml(location)}</span>` : '<span class="text-muted" style="font-size: 11px;">—</span>'}
                         </td>
                         <td class="text-center align-middle">
-                            <input type="number" class="form-control form-control-sm text-center py-0 lbl-var-copies fw-bold" data-idx="${idx}" min="0" max="100" value="${copies}" style="height: 26px; font-size: 12px; width: 60px; margin: 0 auto; border-radius: 5px; border-color: #cbd5e1; color: #2563eb;">
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <input type="number" class="form-control form-control-sm text-center py-0 lbl-var-copies fw-bold" data-idx="${idx}" min="0" max="100" value="${copies}" style="height: 26px; font-size: 12px; width: 54px; border-radius: 5px; border-color: #cbd5e1; color: #2563eb;">
+                                <button type="button" class="btn btn-xs btn-outline-primary py-0 px-1.5 btn-print-single-lbl" data-idx="${idx}" title="Print Single Label for this Variant" style="height: 26px; font-size: 11px; border-radius: 5px;">
+                                    <i class="fas fa-print"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
                 $tbody.append(rowHtml);
-            });
+    });
         } else {
             // Master Product single item
             const basePrice = product.size_mode === 'by_size' ? product.price_per_m2 : (product.sale_price_per_piece || product.sale_price_per_box || 0);
@@ -6495,8 +6503,11 @@ $(document).ready(function () {
         $('#lblBtnPrintNow').prop('disabled', checkedCount === 0);
     }
 
+    let currentPreviewVariantIdx = 'master';
+
     function updateLiveLabelPreview(variantIdx) {
         if (!currentLabelProduct) return;
+        currentPreviewVariantIdx = variantIdx;
 
         let pName = currentLabelProduct.item_name || 'PRODUCT';
         let vName = '';
@@ -6514,7 +6525,7 @@ $(document).ready(function () {
             skyCode = (window.encodeToPCode && salePrice) ? window.encodeToPCode(salePrice) : (v.sky_p_code || v.p_code || '---');
             rotCode = (window.encodeToPCode && rotPrice !== undefined) ? window.encodeToPCode(rotPrice) : (v.rot_p_code || '---');
             location = v.location ? v.location.trim() : (v.rack_shelf ? v.rack_shelf.trim() : (currentLabelProduct.remarks ? currentLabelProduct.remarks.trim() : ''));
-            itemNum = (v.item_number && String(v.item_number).trim()) || (v.item_no && String(v.item_no).trim()) || (currentLabelProduct.item_number && String(currentLabelProduct.item_number).trim()) || (v.serial_no && String(v.serial_no).trim()) || '';
+            itemNum = (v.item_number && String(v.item_number).trim()) || (v.item_no && String(v.item_no).trim()) || '';
             barcodeVal = v.barcode || itemNum || currentLabelProduct.barcode_path || currentLabelProduct.item_code;
 
             let origName = v.name || v.variant_name || '';
@@ -6553,9 +6564,9 @@ $(document).ready(function () {
             cleanPart = cleanPart.replace(/\bstandard\b\s*[\/\-]?\s*/gi, '').replace(/^[\s\-\/\(\)]+|[\s\-\/\(\)]+$/g, '');
         }
 
-        // Serial / Code
+        // Serial / Code (without #)
         const codeOrSerial = itemNum || currentLabelProduct.model || currentLabelProduct.item_code || '';
-        const displayItemNum = itemNum ? (String(itemNum).startsWith('#') ? String(itemNum) : '#' + String(itemNum)) : '—';
+        const displayItemNum = itemNum ? String(itemNum).replace(/^#/, '') : '—';
 
         // Line 1: Product Name & Variant Name
         let line1 = pName;
@@ -6614,7 +6625,7 @@ $(document).ready(function () {
             if (copies > 0) {
                 variantCopiesObj[idx] = copies;
             }
-        });
+    });
 
         if (Object.keys(variantCopiesObj).length > 0) {
             params.set('variant_copies', JSON.stringify(variantCopiesObj));
@@ -6623,99 +6634,45 @@ $(document).ready(function () {
         return `/products/${productId}/labels?` + params.toString();
     }
 
-    // Check if multiple selected variants share the same rack/shelf and prompt user
+    // Always print separate individual label per variant (no combined shelf merging)
     function checkSharedLocationsAndConfirm(callback) {
         if (!currentLabelProduct) return;
-
-        const currentChoice = $('input[name="lblPrintGrouping"]:checked').val();
-        if (currentChoice === 'location') {
-            callback('location');
-            return;
-        }
-
-        let locMap = {};
-        $('.lbl-var-check:checked').each(function() {
-            const idx = $(this).data('idx');
-            const copies = parseInt($(`.lbl-var-copies[data-idx="${idx}"]`).val()) || 1;
-            if (copies <= 0) return;
-
-            let loc = '';
-            let vTitle = '';
-            if (idx !== 'master' && currentLabelVariants && currentLabelVariants[idx]) {
-                const v = currentLabelVariants[idx];
-                loc = (v.location || v.rack_shelf || currentLabelProduct.remarks || '').trim();
-                let vName = v.name || v.variant_name || '';
-                let cleanPart = '';
-                if (vName) {
-                    let m = vName.match(/\((.*?)\)/);
-                    if (m && m[1]) cleanPart = m[1];
-                    else cleanPart = vName.replace(currentLabelProduct.item_name, '').replace(/^[\s\-\/\(\)]+|[\s\-\/\(\)]+$/g, '');
-                }
-                if (!cleanPart) {
-                    let parts = [];
-                    if (v.size && v.size !== '-') parts.push(v.size);
-                    if (v.color && v.color !== '-') parts.push(v.color);
-                    cleanPart = parts.join('/');
-                }
-                vTitle = cleanPart || `Var #${idx + 1}`;
-            } else {
-                loc = (currentLabelProduct.remarks || '').trim();
-                vTitle = currentLabelProduct.item_name;
-            }
-
-            if (loc && loc !== '—') {
-                if (!locMap[loc]) locMap[loc] = [];
-                locMap[loc].push(vTitle);
-            }
-        });
-
-        let sharedList = [];
-        for (let l in locMap) {
-            if (locMap[l].length > 1) {
-                sharedList.push({ loc: l, items: locMap[l] });
-            }
-        }
-
-        if (sharedList.length > 0) {
-            let sharedHtml = sharedList.map(s => `
-                <div style="margin-bottom: 5px; padding: 6px 10px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;">
-                    <strong style="color: #2563eb;"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(s.loc)}:</strong>
-                    <span style="color: #475569; font-size: 11.5px; margin-left: 4px;">${escapeHtml(s.items.join(', '))}</span>
-                </div>
-            `).join('');
-
-            Swal.fire({
-                title: '<span style="font-size: 16.5px; font-weight: 800; color: #0f172a;">Multiple Variants in Same Rack / Shelf</span>',
-                html: `
-                    <div style="font-size: 12.5px; text-align: left; background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 12px;">
-                        ${sharedHtml}
-                    </div>
-                    <p style="font-size: 13px; color: #334155; line-height: 1.4; margin-bottom: 0;">
-                        Multiple variants share the same rack/shelf location.<br>
-                        <strong>Do you want to print other variant/product names on a single rack label, or print separate labels for each variant?</strong>
-                    </p>
-                `,
-                icon: 'question',
-                showCancelButton: true,
-                showDenyButton: true,
-                confirmButtonText: '<i class="fas fa-layer-group me-1" style="margin-right: 4px;"></i> Combine on Shelf Label',
-                denyButtonText: '<i class="fas fa-tags me-1" style="margin-right: 4px;"></i> Separate Variant Labels',
-                cancelButtonText: 'Cancel',
-                confirmButtonColor: '#059669',
-                denyButtonColor: '#2563eb',
-            }).then((res) => {
-                if (res.isConfirmed) {
-                    $('#groupLocation').prop('checked', true);
-                    callback('location');
-                } else if (res.isDenied) {
-                    $('#groupIndividual').prop('checked', true);
-                    callback('individual');
-                }
-            });
-        } else {
-            callback(currentChoice || 'individual');
-        }
+        $('#groupIndividual').prop('checked', true);
+        callback('individual');
     }
+
+    // 1-click single label print for an individual variant row
+    $(document).on('click', '.btn-print-single-lbl', function(e) {
+        e.stopPropagation();
+        if (!currentLabelProduct) return;
+        const idx = $(this).data('idx');
+        const copies = Math.max(1, parseInt($(`.lbl-var-copies[data-idx="${idx}"]`).val()) || 1);
+        const layout = $('input[name="lblPrintLayout"]:checked').val() || 'thermal';
+        const params = new URLSearchParams();
+        params.set('layout', layout);
+        params.set('group_by', 'individual');
+        params.set('autoprint', '1');
+        params.set('variant_copies', JSON.stringify({ [idx]: copies }));
+        window.open(`/products/${currentLabelProduct.id}/labels?` + params.toString(), '_blank');
+    });
+
+    // 1-click single label print from live preview box
+    $(document).on('click', '#lblBtnPrintSinglePreview', function() {
+        if (!currentLabelProduct) return;
+        const idx = currentPreviewVariantIdx;
+        const copies = Math.max(1, parseInt($(`.lbl-var-copies[data-idx="${idx}"]`).val()) || 1);
+        const layout = $('input[name="lblPrintLayout"]:checked').val() || 'thermal';
+        const params = new URLSearchParams();
+        params.set('layout', layout);
+        params.set('group_by', 'individual');
+        params.set('autoprint', '1');
+        if (idx !== 'master') {
+            params.set('variant_copies', JSON.stringify({ [idx]: copies }));
+        } else {
+            params.set('copies', copies);
+        }
+        window.open(`/products/${currentLabelProduct.id}/labels?` + params.toString(), '_blank');
+    });
 
     $(document).on('change', 'input[name="lblPrintLayout"], input[name="lblPrintGrouping"]', function() {
         if (!currentLabelProduct) return;
@@ -6756,7 +6713,7 @@ $(document).ready(function () {
         $('.lbl-var-check').prop('checked', isChecked);
         $('.lbl-var-copies').each(function() {
             $(this).val(isChecked ? (parseInt($('#lblDefaultCopiesInput').val()) || 1) : 0);
-        });
+    });
         updateLabelSelectionCount();
     });
 
@@ -6778,7 +6735,7 @@ $(document).ready(function () {
         $('.lbl-var-check:checked').each(function() {
             const idx = $(this).data('idx');
             $(`.lbl-var-copies[data-idx="${idx}"]`).val(count);
-        });
+    });
     });
 
     // Open Print Page (links to print sheet in new tab)
@@ -6789,7 +6746,7 @@ $(document).ready(function () {
         checkSharedLocationsAndConfirm(function(chosenGrouping) {
             const printUrl = buildPrintUrl(currentLabelProduct.id, false, chosenGrouping);
             window.open(printUrl, '_blank');
-        });
+    });
     });
 
     // Print Now button triggers popup window printing (eliminates iframe A4 scaling bugs)
@@ -6802,7 +6759,7 @@ $(document).ready(function () {
             if (printWin) {
                 printWin.focus();
             }
-        });
+    });
     });
 
     // ══════════════════════════════════════════════════════════════
@@ -7046,7 +7003,7 @@ $(document).ready(function () {
             error: function() {
                 $('#qbDrawerMatrixWrap').html('<div class="text-danger small p-3 text-center">Failed to load product details.</div>');
             }
-        });
+    });
     }
 
     // 5. Render 2D Style Matrix (Sizes on Y-axis, Attributes on X-axis)
@@ -7089,7 +7046,7 @@ $(document).ready(function () {
             attributesSet.add(attr);
             sizesSet.add(size);
             matrixMap[`${size}||${attr}`] = { variant: v, index: idx };
-        });
+    });
 
         let attributes = Array.from(attributesSet);
         let sizes = Array.from(sizesSet);
@@ -7099,7 +7056,7 @@ $(document).ready(function () {
         html += '<th class="qb-corner-cell"><div class="matrix-corner-title"><span>SIZE</span><span class="matrix-slash">/</span><span>ATTR</span></div></th>';
         attributes.forEach(attr => {
             html += `<th><span class="matrix-attr-chip">${escapeHtml(attr)}</span></th>`;
-        });
+    });
         html += '<th class="qb-total-cell"><span class="matrix-total-hdr">TOTAL</span></th>';
         html += '</tr></thead><tbody>';
 
@@ -7123,17 +7080,17 @@ $(document).ready(function () {
                 } else {
                     html += `<td><span class="matrix-stock-chip zero-stock" title="${escapeHtml(size)} • ${escapeHtml(attr)}: 0 Pieces">0</span></td>`;
                 }
-            });
+    });
 
             html += `<td class="qb-total-cell"><span class="matrix-row-total">${rowTotal}</span></td>`;
             html += '</tr>';
-        });
+    });
 
         html += '<tfoot><tr>';
         html += '<td class="qb-total-label"><i class="fas fa-layer-group me-1 text-primary"></i> Total</td>';
         colTotals.forEach(cTot => {
             html += `<td class="qb-col-total"><span class="matrix-col-total">${cTot}</span></td>`;
-        });
+    });
         html += `<td class="qb-grand-total"><span class="matrix-grand-chip">${grandTotal}</span></td>`;
         html += '</tr></tfoot></table>';
 
@@ -7177,7 +7134,7 @@ $(document).ready(function () {
             attributesSet.add(attr);
             sizesSet.add(size);
             matrixMap[`${size}||${attr}`] = { variant: v, index: idx };
-        });
+    });
 
         let attributes = Array.from(attributesSet);
         let sizes = Array.from(sizesSet);
@@ -7203,7 +7160,7 @@ $(document).ready(function () {
         html += '<th class="qb-corner-cell text-start">Size \\ Attribute</th>';
         attributes.forEach(attr => {
             html += `<th>${escapeHtml(attr)}</th>`;
-        });
+    });
         html += '<th class="qb-total-cell">Total</th>';
         html += '</tr></thead><tbody>';
 
@@ -7235,17 +7192,17 @@ $(document).ready(function () {
                             value="${qty}">
                     </td>
                 `;
-            });
+    });
 
             html += `<td class="qb-total-cell fw-bold qb-row-total-val" id="qbRowTotal_${rIdx}">${rowTotal}</td>`;
             html += '</tr>';
-        });
+    });
 
         html += '<tfoot><tr>';
         html += '<td class="qb-total-cell text-start fw-bold">Total</td>';
         colTotals.forEach((cTot, cIdx) => {
             html += `<td class="qb-total-cell fw-bold qb-col-total-val" id="qbColTotal_${cIdx}">${cTot}</td>`;
-        });
+    });
         html += `<td class="qb-grand-total fw-bold text-primary" id="qbGrandTotalVal">${grandTotal}</td>`;
         html += '</tr></tfoot></table>';
 
@@ -7273,7 +7230,7 @@ $(document).ready(function () {
 
         colTotals.forEach((cTot, c) => {
             $(`#qbColTotal_${c}`).text(cTot);
-        });
+    });
         $('#qbGrandTotalVal').text(grandTotal);
     });
 
@@ -7301,8 +7258,8 @@ $(document).ready(function () {
                 sale_price: orig.sale_price || qbCurrentProductData.sale_price_per_piece || 0,
                 wholesale_price: orig.wholesale_price || qbCurrentProductData.wholesale_price || 0,
                 location: orig.location || qbCurrentProductData.remarks || ''
-            });
-        });
+    });
+    });
 
         $.ajax({
             url: `/products/${qbCurrentProductData.id}/update-style`,
@@ -7327,7 +7284,7 @@ $(document).ready(function () {
                 btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Save Changes');
                 alert('Error saving style matrix: ' + (xhr.responseJSON?.message || 'Server error.'));
             }
-        });
+    });
     });
 
     // 7. "Physical Inventory & Enterprise Cycle Count" Engine
@@ -7403,13 +7360,13 @@ $(document).ready(function () {
 
             const filteredRacks = qbPiStorageLocations.filter(item => {
                 return (item.type === 'warehouse_rack' || !item.type) && parseInt(item.warehouse_id) === whId;
-            });
+    });
 
             if (filteredRacks.length > 0) {
                 filteredRacks.forEach(rack => {
                     const codeBadge = rack.code ? ` [${rack.code}]` : '';
                     $rackSelect.append(`<option value="${rack.id}">🗄️ ${escapeHtml(rack.name)}${codeBadge}</option>`);
-                });
+    });
             } else {
                 $rackSelect.append('<option value="none" disabled>(No racks registered for this warehouse)</option>');
             }
@@ -7420,13 +7377,13 @@ $(document).ready(function () {
 
             const filteredShelves = qbPiStorageLocations.filter(item => {
                 return item.type === 'shop_shelf' && parseInt(item.branch_id) === branchId;
-            });
+    });
 
             if (filteredShelves.length > 0) {
                 filteredShelves.forEach(shelf => {
                     const codeBadge = shelf.code ? ` [${shelf.code}]` : '';
                     $rackSelect.append(`<option value="${shelf.id}">🗃️ ${escapeHtml(shelf.name)}${codeBadge}</option>`);
-                });
+    });
             } else {
                 $rackSelect.append('<option value="none" disabled>(No shelves registered for this shop)</option>');
             }
@@ -7443,7 +7400,7 @@ $(document).ready(function () {
                 racks.forEach(r => {
                     const codeBadge = r.code ? ` [${r.code}]` : '';
                     $grp.append(`<option value="${r.id}">🗄️ ${escapeHtml(r.name)}${codeBadge}</option>`);
-                });
+    });
                 $rackSelect.append($grp);
             }
             if (shelves.length > 0) {
@@ -7451,7 +7408,7 @@ $(document).ready(function () {
                 shelves.forEach(s => {
                     const codeBadge = s.code ? ` [${s.code}]` : '';
                     $grp.append(`<option value="${s.id}">🗃️ ${escapeHtml(s.name)}${codeBadge}</option>`);
-                });
+    });
                 $rackSelect.append($grp);
             }
         }
@@ -7520,7 +7477,7 @@ $(document).ready(function () {
                     resp.products.forEach(prod => {
                         const variants = extractProductVariants(prod);
                         allItems.push(...variants);
-                    });
+    });
 
                     qbPiItems = allItems;
                     const rackShelfTxt = $('#qbPiRackShelfSelect option:selected').text() || '';
@@ -7548,7 +7505,7 @@ $(document).ready(function () {
                 console.error('Error fetching location cycle count:', xhr);
                 $('#qbPiTableBody').html('<tr><td colspan="14" class="text-center py-4 text-danger"><i class="fas fa-exclamation-triangle me-2"></i>Failed to load location inventory.</td></tr>');
             }
-        });
+    });
     }
 
     // ── Due Items Loader (1-Click Cycle Counting) ──
@@ -7573,7 +7530,7 @@ $(document).ready(function () {
                         prodIds.push(String(prod.id));
                         const variants = extractProductVariants(prod);
                         allItems.push(...variants);
-                    });
+    });
 
                     qbPiItems = allItems;
                     if (qbPiCurrentMode === 'product') {
@@ -7598,11 +7555,11 @@ $(document).ready(function () {
                             showConfirmButton: false,
                             timer: 2500,
                             timerProgressBar: true
-                        });
+    });
                         Toast.fire({
                             icon: 'info',
                             title: `Loaded ${resp.count} products due for count today`
-                        });
+    });
                     }
                 }
             },
@@ -7610,7 +7567,7 @@ $(document).ready(function () {
                 console.error('Error loading due items', xhr);
                 $('#qbPiTableBody').html('<tr><td colspan="14" class="text-center py-4 text-danger"><i class="fas fa-exclamation-triangle me-2"></i>Failed to load due items.</td></tr>');
             }
-        });
+    });
     }
 
     // ── Frequency Duration Schedule Handler (From Dropdown) ──
@@ -7633,7 +7590,7 @@ $(document).ready(function () {
                     title: 'No Products in Worksheet',
                     text: 'Please select or load products in the worksheet before applying cycle frequency.',
                     confirmButtonColor: '#2563eb'
-                });
+    });
             } else {
                 alert('Please select or load products first.');
             }
@@ -7669,7 +7626,7 @@ $(document).ready(function () {
                             item.cycle_count_metrics.current_class = daysNum <= 7 ? 'A' : (daysNum <= 30 ? 'B' : 'C');
                         }
                     }
-                });
+    });
 
                 renderQbPiTable();
 
@@ -7680,7 +7637,7 @@ $(document).ready(function () {
                         text: resp.message || `Cycle count schedule updated for ${distinctProdIds.length} product(s).`,
                         confirmButtonColor: '#059669',
                         timer: 2500
-                    });
+    });
                 } else {
                     alert(resp.message || 'Schedule updated successfully!');
                 }
@@ -7694,7 +7651,7 @@ $(document).ready(function () {
                     alert('Error: ' + msg);
                 }
             }
-        });
+    });
     });
 
     // ── Select2 Combobox Initialization ──
@@ -7730,7 +7687,7 @@ $(document).ready(function () {
                     const parts = text.split(' • ');
                     return parts[0] || text;
                 }
-            });
+    });
 
             // Dedicated search input inside dropdown
             $('#qbPiProductSelect').off('select2:open.piSearch').on('select2:open.piSearch', function() {
@@ -7754,7 +7711,7 @@ $(document).ready(function () {
 
                 $searchWrap.off('click mousedown').on('click mousedown', function(e) {
                     e.stopPropagation();
-                });
+    });
 
                 $searchInput.val('');
                 $dropdown.find('.select2-results__option').show();
@@ -7769,16 +7726,16 @@ $(document).ready(function () {
                         } else {
                             $(this).hide();
                         }
-                    });
-                });
-            });
+    });
+    });
+    });
 
             $('#qbPiProductSelect').off('select2:select.piSearch select2:unselect.piSearch').on('select2:select.piSearch select2:unselect.piSearch', function() {
                 const $searchInput = $('#qbPhysicalInventoryModal .select2-dropdown .qb-pi-dropdown-search-input');
                 if ($searchInput.length && $searchInput.val()) {
                     $searchInput.trigger('input');
                 }
-            });
+    });
         }
     }
 
@@ -7855,7 +7812,7 @@ $(document).ready(function () {
                 location_breakdown: locBreakdown,
                 cycle_count_metrics: metrics
             };
-        });
+    });
     }
 
     function syncSelectedProductsVariants() {
@@ -7893,12 +7850,12 @@ $(document).ready(function () {
                     if (prod && prod.id) {
                         qbPiLoadedVariantsCache[prod.id] = extractProductVariants(prod);
                     }
-                });
+    });
                 rebuildPiItemsFromSelected(selectedIds);
             }).catch(err => {
                 console.error('Error fetching variants', err);
                 rebuildPiItemsFromSelected(selectedIds);
-            });
+    });
         } else {
             rebuildPiItemsFromSelected(selectedIds);
         }
@@ -7908,7 +7865,7 @@ $(document).ready(function () {
         const currentCountsMap = {};
         qbPiItems.forEach(item => {
             currentCountsMap[`${item.product_id}_${item.variant_index}`] = item.counted_qty;
-        });
+    });
 
         let allItems = [];
         selectedIds.forEach(id => {
@@ -7920,10 +7877,10 @@ $(document).ready(function () {
                         ...v,
                         counted_qty: countVal,
                         difference: (parseFloat(countVal) || 0) - (parseFloat(v.expected_qty) || 0)
-                    });
-                });
+    });
+    });
             }
-        });
+    });
 
         qbPiItems = allItems;
         renderQbPiTable();
@@ -7948,7 +7905,7 @@ $(document).ready(function () {
         $('#qbPiProductSelect option').each(function() {
             let v = $(this).val();
             if (v) allVals.push(v);
-        });
+    });
         $('#qbPiProductSelect').val(allVals).trigger('change');
     });
 
@@ -8049,7 +8006,7 @@ $(document).ready(function () {
         let count = 0;
         PI_COLUMNS.forEach(c => {
             if (prefs[c.key] !== false) count++;
-        });
+    });
         return Math.max(1, count);
     }
 
@@ -8059,7 +8016,7 @@ $(document).ready(function () {
             const isVisible = prefs[col.key] !== false;
             $(`#qbPiTable thead th[data-col-key="${col.key}"]`).toggle(isVisible);
             $(`#qbPiTable tbody tr td[data-col-key="${col.key}"]`).toggle(isVisible);
-        });
+    });
         const visibleCount = getPiVisibleColCount();
         $('#qbPiTable tbody tr td[colspan]').attr('colspan', visibleCount);
         if (typeof initPiTableColumnResizing === 'function') {
@@ -8087,7 +8044,7 @@ $(document).ready(function () {
                 </div>
             `;
             container.appendChild(colDiv);
-        });
+    });
 
         container.querySelectorAll('.pi-col-chk').forEach(chk => {
             chk.addEventListener('change', function() {
@@ -8096,8 +8053,8 @@ $(document).ready(function () {
                 currentPrefs[colKey] = this.checked;
                 savePiColPrefs(currentPrefs);
                 applyPiColVisibility(currentPrefs);
-            });
-        });
+    });
+    });
     }
 
     const customizePiModalEl = document.getElementById('customizePiColumnsModal');
@@ -8291,7 +8248,7 @@ $(document).ready(function () {
                     'width': w + 'px',
                     'min-width': w + 'px',
                     'max-width': w + 'px'
-                });
+    });
                 totalCalculatedWidth += w;
             } else {
                 const currentW = Math.round($th.outerWidth());
@@ -8300,7 +8257,7 @@ $(document).ready(function () {
                         'width': currentW + 'px',
                         'min-width': currentW + 'px',
                         'max-width': currentW + 'px'
-                    });
+    });
                     totalCalculatedWidth += currentW;
                 }
             }
@@ -8338,14 +8295,14 @@ $(document).ready(function () {
                         'width': newW + 'px',
                         'min-width': newW + 'px',
                         'max-width': newW + 'px'
-                    });
+    });
 
                     const parentW = $table.parent().width();
                     const newTableW = Math.max(parentW, startTableW + actualDiff);
                     $table.css({
                         'width': newTableW + 'px',
                         'min-width': newTableW + 'px'
-                    });
+    });
                 }
 
                 function onMouseUp() {
@@ -8364,7 +8321,7 @@ $(document).ready(function () {
 
                 $(document).on('mousemove', onMouseMove);
                 $(document).on('mouseup', onMouseUp);
-            });
+    });
 
             $resizer.on('dblclick', function(e) {
                 e.preventDefault();
@@ -8378,14 +8335,14 @@ $(document).ready(function () {
                     'width': '',
                     'min-width': '',
                     'max-width': ''
-                });
+    });
                 $table.css({
                     'width': '100%',
                     'min-width': '100%'
-                });
+    });
                 setTimeout(initPiTableColumnResizing, 60);
-            });
-        });
+    });
+    });
 
         if (totalCalculatedWidth > 0) {
             const parentWidth = $table.parent().width();
@@ -8393,7 +8350,7 @@ $(document).ready(function () {
             $table.css({
                 'width': finalTableWidth + 'px',
                 'min-width': finalTableWidth + 'px'
-            });
+    });
         }
     }
 
@@ -8519,7 +8476,7 @@ $(document).ready(function () {
                     </td>
                 </tr>
             `;
-        });
+    });
 
         $('#qbPiTableBody').html(html);
         recalcPiKpis();
@@ -8556,7 +8513,7 @@ $(document).ready(function () {
             netVariance += d;
             if (d === 0) matchedCount++;
             else diffCount++;
-        });
+    });
 
         $('#qbPiTotalCountItems').text(qbPiItems.length);
         $('#qbPiMatchedItemsCount').text(matchedCount);
@@ -8625,7 +8582,7 @@ $(document).ready(function () {
             const sku     = String(i.sku || '').toLowerCase();
 
             return barcode === query || serial === query || sku === query || code === query || code.includes(query) || name.includes(query) || pid === query;
-        });
+    });
 
         if (matchedIdx !== -1) {
             let item = qbPiItems[matchedIdx];
@@ -8650,11 +8607,11 @@ $(document).ready(function () {
                     showConfirmButton: false,
                     timer: 2200,
                     timerProgressBar: true
-                });
+    });
                 Toast.fire({
                     icon: 'success',
                     title: `+${qty} added to "${item.item_name}" (Total: ${item.counted_qty})`
-                });
+    });
             }
 
             $('#qbPiScanItemInput, #qbPiScanItemInputLoc').val('');
@@ -8666,7 +8623,7 @@ $(document).ready(function () {
                     title: 'Variant Not Found in Sheet',
                     text: `No matching variant found for "${rawQuery}" in current worksheet list. Try selecting its product or warehouse first.`,
                     confirmButtonColor: '#2563eb'
-                });
+    });
             } else {
                 alert(`No item matched "${rawQuery}" in current worksheet.`);
             }
@@ -8707,9 +8664,9 @@ $(document).ready(function () {
                         title: 'All counted quantities set to 0',
                         showConfirmButton: false,
                         timer: 2000
-                    });
+    });
                 }
-            });
+    });
         } else {
             if (confirm('Set counted quantity to 0 for all items in the count list?')) {
                 qbPiItems.forEach(i => i.counted_qty = 0);
@@ -8735,7 +8692,7 @@ $(document).ready(function () {
                     qbPiItems.forEach(i => i.counted_qty = i.expected_qty);
                     renderQbPiTable();
                 }
-            });
+    });
         } else {
             qbPiItems.forEach(i => i.counted_qty = i.expected_qty);
             renderQbPiTable();
@@ -8763,7 +8720,7 @@ $(document).ready(function () {
                     title: 'No Stock Discrepancies',
                     text: 'All counted items currently match system book stock (0 variance). There are no adjustments to post.',
                     confirmButtonColor: '#2563eb'
-                });
+    });
             } else {
                 alert('No stock count differences found to adjust.');
             }
@@ -8798,7 +8755,7 @@ $(document).ready(function () {
                             confirmButtonColor: '#059669'
                         }).then(() => {
                             window.location.reload();
-                        });
+    });
                     } else {
                         alert(resp.message || 'Physical inventory applied and timer restarted successfully!');
                         window.location.reload();
@@ -8813,12 +8770,12 @@ $(document).ready(function () {
                             title: 'Reconciliation Failed',
                             text: errText,
                             confirmButtonColor: '#dc2626'
-                        });
+    });
                     } else {
                         alert('Error: ' + errText);
                     }
                 }
-            });
+    });
         };
 
         if (typeof Swal !== 'undefined') {
@@ -8834,7 +8791,7 @@ $(document).ready(function () {
                 if (res.isConfirmed) {
                     proceedPost();
                 }
-            });
+    });
         } else {
             if (confirm(`Apply physical inventory reconciliation for ${diffItems.length} items with differences? Stock will be updated and cycle count timer restarted.`)) {
                 proceedPost();

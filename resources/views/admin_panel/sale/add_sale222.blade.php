@@ -1,6 +1,7 @@
 @extends('admin_panel.layout.app')
 
 @section('content')
+<script>document.body.classList.add('qb-fullscreen-mode');</script>
 <style>
     /* ==========================================================
        QUICKBOOKS POS "SALES RECEIPT" PIXEL-PERFECT REPLICA
@@ -92,7 +93,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 12px;
+        font-size: 1rem;
         font-weight: 600;
         overflow-x: auto;
         scrollbar-width: none;
@@ -102,7 +103,7 @@
     }
 
     .qb-title-text {
-        font-size: 13px;
+        font-size: 1rem;
         font-weight: 800;
         letter-spacing: 0.3px;
         color: #ffffff;
@@ -119,7 +120,7 @@
     }
 
     .qb-orders-label {
-        font-size: 11px;
+        font-size: 14px;
         font-weight: 700;
         letter-spacing: 0.5px;
         text-transform: uppercase;
@@ -145,7 +146,7 @@
         background: rgba(255, 255, 255, 0.12);
         border: 1px solid rgba(255, 255, 255, 0.24);
         color: #e2ecf8;
-        font-size: 11.5px;
+        font-size: 14px;
         font-weight: 600;
         cursor: pointer;
         user-select: none;
@@ -298,7 +299,7 @@
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 2px rgba(0, 0, 0, 0.2);
         color: #ffffff;
         font-weight: 700;
-        font-size: 12px;
+        font-size: 14px;
         padding: 4px 10px;
         display: inline-flex;
         align-items: center;
@@ -323,7 +324,7 @@
         width: 100%;
         height: 27px;
         padding: 2px 26px 2px 8px;
-        font-size: 12px;
+        font-size: 14px;
         font-weight: 500;
         color: #1e293b;
         background: #ffffff;
@@ -339,6 +340,7 @@
     .qb-search-input::placeholder {
         color: #72849a;
         font-style: italic;
+        font-size: 12px;
     }
 
     .qb-input-caret {
@@ -393,8 +395,8 @@
         top: calc(100% + 2px);
         left: 0;
         right: auto;
-        width: 1040px;
-        max-width: calc(100vw - 140px);
+        width: calc(100vw - 132px);
+        max-width: calc(100vw - 132px);
         min-width: 720px;
         max-height: 460px;
         background: #ffffff;
@@ -433,11 +435,13 @@
         border-bottom: 2px solid #64748b;
         border-right: 1px solid #94a3b8;
         color: #0f172a !important;
-        font-size: 11.5px;
+        font-size: 13px;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.3px;
-        padding: 7px 10px;
+        height: 24px !important;
+        padding: 2px 7px !important;
+        line-height: 1.1 !important;
         text-align: left;
         white-space: nowrap;
         user-select: none;
@@ -451,17 +455,46 @@
     }
 
     .qb-dropdown-table tbody td {
-        padding: 6px 10px;
+        padding: 2px 7px !important;
+        line-height: 1.1 !important;
         border-bottom: 1px solid #cbd5e1;
         border-right: 1px solid #e2e8f0;
-        font-size: 12px;
+        font-size: 17px;
         color: #0f172a !important;
         vertical-align: middle;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .qb-dropdown-table tbody td:last-child {
         border-right: none;
+    }
+
+    .qb-dropdown-thumb {
+        width: 24px;
+        height: 24px;
+        object-fit: cover;
+        border-radius: 3px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    .qb-col-resizer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 6px;
+        height: 100%;
+        cursor: col-resize;
+        user-select: none;
+        z-index: 20;
+    }
+    .qb-col-resizer:hover,
+    .qb-col-resizer.resizing {
+        background: rgba(37, 99, 235, 0.45);
     }
 
     .qb-dropdown-table tbody tr.qb-product-search-item {
@@ -551,17 +584,18 @@
         box-shadow: 0 2px 4px rgba(0,0,0,0.12);
     }
     .odoo-card-name {
-        font-size: 13.5px;
+        font-size: 15px;
         font-weight: 700;
         color: #1e293b;
         line-height: 1.25;
+        text-transform: capitalize;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
     .odoo-card-meta {
-        font-size: 11.5px;
-        color: #64748b;
+        font-size: 12px;
+        color: #475569;
         margin-top: 4px;
     }
     .odoo-card-footer {
@@ -574,7 +608,7 @@
     }
     .qb-odoo-customer-btn {
         height: 28px;
-        font-size: 11.5px;
+        font-size: 14px;
         font-weight: 700;
         padding: 0 10px;
         background: #ffffff;
@@ -626,19 +660,29 @@
 
     /* 3. Customer Status Banner */
     .qb-status-banner {
-        height: 26px !important;
-        min-height: 26px !important;
-        flex: 0 0 26px !important;
+        min-height: 34px !important;
+        height: auto !important;
+        flex: 0 0 auto !important;
         background: #fbfdff;
         border-bottom: 1px solid #cbd7e6;
-        padding: 0 12px;
+        padding: 3px 12px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 13px;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 1.05rem;
         font-weight: 700;
         color: #1e293b;
         user-select: none;
+    }
+    .qb-status-banner > div:first-child {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+    .qb-status-banner > div:last-child {
+        flex-shrink: 0;
+        flex-wrap: wrap;
     }
 
     /* Form Wrapper: stretches to fill all vertical space inside window */
@@ -665,8 +709,8 @@
 
     /* Left Action Sidebar */
     .qb-left-sidebar {
-        width: 156px !important;
-        flex: 0 0 156px !important;
+        width: clamp(146px, 11.5vw, 178px) !important;
+        flex: 0 0 clamp(146px, 11.5vw, 178px) !important;
         height: 100% !important;
         background: linear-gradient(180deg, #dbe4ee 0%, #cbd8e8 100%);
         border-right: 1px solid #adc1d7;
@@ -685,9 +729,11 @@
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 3px rgba(0, 0, 0, 0.2);
         color: #ffffff !important;
         font-weight: 700;
-        font-size: 11.5px;
+        font-size: clamp(12px, 0.85vw, 14px) !important;
         text-align: center;
-        padding: 7px 4px;
+        padding: 7px 6px;
+        white-space: normal;
+        word-break: normal;
         cursor: pointer;
         user-select: none;
         line-height: 1.25;
@@ -754,11 +800,15 @@
         border-bottom: 1px solid #aebfd4;
         border-right: 1px solid #c9d7e5;
         color: #193452;
-        font-size: 11.5px;
+        font-size: 1rem;
         font-weight: 700;
-        padding: 6px 10px;
+        height: 24px !important;
+        padding: 2px 7px !important;
+        line-height: 1.1 !important;
         text-align: left;
         white-space: nowrap;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
         user-select: none;
         position: sticky;
         top: 0;
@@ -766,27 +816,35 @@
     }
 
     .qb-grid-table td {
-        padding: 5px 10px;
+        padding: 2px 7px !important;
+        line-height: 1.1 !important;
         border-bottom: 1px solid #e2e8f0;
         border-right: 1px solid #edf2f7;
-        font-size: 12px;
+        font-size: 1rem;
         color: #1a202c;
         vertical-align: middle;
-        overflow: hidden;
-        text-overflow: ellipsis;
         white-space: nowrap;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        max-width: 0;
         cursor: pointer;
     }
+    .qb-grid-table td > div,
+    .qb-grid-table td > span {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 
-    /* Column Width Proportions & Alignments */
-    .qb-grid-table th.col-item-no, .qb-grid-table td.col-item-no { width: 7%; min-width: 70px; }
-    .qb-grid-table th.col-image, .qb-grid-table td.col-image { width: 44px; min-width: 44px; max-width: 48px; text-align: center; padding: 2px 4px !important; }
-    .qb-grid-table th.col-item-name, .qb-grid-table td.col-item-name { width: 17%; min-width: 125px; font-weight: 700; }
-    .qb-grid-table th.col-vendor-desc, .qb-grid-table td.col-vendor-desc { width: 16%; min-width: 120px; }
-    .qb-grid-table th.col-attribute, .qb-grid-table td.col-attribute { width: 9%; min-width: 80px; }
-    .qb-grid-table th.col-size, .qb-grid-table td.col-size { width: 9%; min-width: 80px; }
-    .qb-grid-table th.col-qty, .qb-grid-table td.col-qty { width: 6%; min-width: 60px; text-align: right; }
-    .qb-grid-table th.col-price, .qb-grid-table td.col-price { width: 9%; min-width: 85px; text-align: right; }
+    /* Column Width Proportions & Alignments (Auto-fit content & fill 100% row width) */
+    .qb-grid-table th.col-item-no, .qb-grid-table td.col-item-no { width: 1%; min-width: 72px; white-space: nowrap; }
+    .qb-grid-table th.col-image, .qb-grid-table td.col-image { width: 1%; min-width: 58px; text-align: center; padding: 2px 4px !important; }
+    .qb-grid-table th.col-item-name, .qb-grid-table td.col-item-name { width: auto; min-width: 160px; font-weight: 700; }
+    .qb-grid-table th.col-vendor-desc, .qb-grid-table td.col-vendor-desc { width: auto; min-width: 130px; }
+    .qb-grid-table th.col-attribute, .qb-grid-table td.col-attribute { width: 1%; min-width: 100px; white-space: nowrap; }
+    .qb-grid-table th.col-size, .qb-grid-table td.col-size { width: 1%; min-width: 100px; white-space: nowrap; }
+    .qb-grid-table th.col-qty, .qb-grid-table td.col-qty { width: 1%; min-width: 76px; white-space: nowrap; text-align: right; }
+    .qb-grid-table th.col-price, .qb-grid-table td.col-price { width: 1%; min-width: 84px; white-space: nowrap; text-align: right; }
     .qb-grid-table td.col-price {
         padding: 2px 4px !important;
         position: relative;
@@ -804,7 +862,7 @@
         max-width: 85px;
         height: 25px;
         padding: 1px 5px;
-        font-size: 12px;
+        font-size: 1rem;
         font-weight: 600;
         text-align: right;
         color: inherit;
@@ -837,8 +895,8 @@
     .qb-price-inline-input[type=number] {
         -moz-appearance: textfield;
     }
-    .qb-grid-table th.col-ext-price, .qb-grid-table td.col-ext-price { width: 9%; min-width: 90px; text-align: right; font-weight: 700; }
-    .qb-grid-table th.col-sales-desc, .qb-grid-table td.col-sales-desc { width: 14%; min-width: 110px; }
+    .qb-grid-table th.col-ext-price, .qb-grid-table td.col-ext-price { width: 1%; min-width: 92px; white-space: nowrap; text-align: right; font-weight: 700; }
+    .qb-grid-table th.col-sales-desc, .qb-grid-table td.col-sales-desc { width: auto; min-width: 170px; }
 
     /* Product Thumbnail Cell Styles */
     .qb-row-thumb {
@@ -881,6 +939,17 @@
         background: #e2e8f0;
         border-color: #94a3b8;
         color: #64748b;
+    }
+
+    /* Zebra Striping for Main Receipt Grid */
+    .qb-grid-table tbody tr.qb-row-odd td {
+        background-color: #ffffff;
+    }
+    .qb-grid-table tbody tr.qb-row-even td {
+        background-color: #dce8f8;
+    }
+    .qb-grid-table tbody tr[data-uid]:hover td {
+        background-color: #dbeafe;
     }
 
     /* Active Row Highlight: Pastel Mint Green */
@@ -946,13 +1015,13 @@
     /* 5. Bottom Summary Section (Compact, Space-Saving & Clean Modern POS Style) */
     .qb-summary-wrapper {
         flex: 0 0 auto !important;
-        padding: 4px 16px !important;
+        padding: 4px 12px !important;
         display: flex !important;
         justify-content: space-between !important;
         align-items: center !important;
         background: #f8fafc !important;
         border-top: 1px solid #e2e8f0 !important;
-        min-height: 36px !important;
+        min-height: 32px !important;
         gap: 12px !important;
         flex-wrap: wrap !important;
     }
@@ -960,44 +1029,47 @@
     .qb-summary-stats-strip {
         display: flex !important;
         align-items: center !important;
-        gap: 8px !important;
+        gap: 6px !important;
         flex-wrap: wrap !important;
     }
     .qb-stat-chip {
         display: inline-flex !important;
         align-items: center !important;
-        gap: 5px !important;
-        background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
+        gap: 4px !important;
+        background: rgba(255, 255, 255, 0.12) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
         border-radius: 4px !important;
-        padding: 2px 8px !important;
+        padding: 2px 7px !important;
         font-size: 11.5px !important;
-        color: #475569 !important;
+        line-height: 1.2 !important;
+        color: #cbd5e1 !important;
     }
     .qb-stat-chip.qb-chip-ret {
-        background: #fff5f5 !important;
-        border-color: #fecaca !important;
+        background: rgba(239, 68, 68, 0.2) !important;
+        border-color: rgba(248, 113, 113, 0.45) !important;
     }
     .qb-stat-lbl {
         font-weight: 500 !important;
-        color: #64748b !important;
+        color: #cbd5e1 !important;
     }
     .qb-stat-num {
         font-weight: 700 !important;
-        color: #0f172a !important;
+        color: #ffffff !important;
     }
 
     .qb-summary-fin-strip {
         display: flex !important;
+        flex-direction: row !important;
         align-items: center !important;
-        gap: 14px !important;
+        gap: 16px !important;
         flex-wrap: wrap !important;
     }
     .qb-fin-item {
         display: inline-flex !important;
         align-items: center !important;
         gap: 5px !important;
-        font-size: 12px !important;
+        font-size: 13px !important;
+        line-height: 1.2 !important;
         color: #334155 !important;
     }
     .qb-fin-lbl {
@@ -1012,17 +1084,14 @@
         display: inline-flex !important;
         align-items: baseline !important;
         gap: 6px !important;
-        padding-left: 10px !important;
-        margin-left: 4px !important;
-        border-left: 2px solid #cbd5e1 !important;
     }
     .qb-fin-total-lbl {
-        font-size: 13px !important;
+        font-size: 1.1rem !important;
         font-weight: 800 !important;
         color: #0f172a !important;
     }
     .qb-fin-total-val {
-        font-size: 16px !important;
+        font-size: 1.1rem !important;
         font-weight: 900 !important;
         color: #0f172a !important;
     }
@@ -1052,7 +1121,7 @@
         border-radius: 4px;
         color: #ffffff;
         font-weight: 700;
-        font-size: 12px;
+        font-size: 1rem !important;
         padding: 5px 16px;
         cursor: pointer;
         user-select: none;
@@ -1121,7 +1190,7 @@
         border-top: 1px solid #142231;
         display: flex;
         align-items: center;
-        justify-content: flex-end;
+        justify-content: space-between;
         padding: 0 12px;
         gap: 8px;
     }
@@ -1133,7 +1202,7 @@
         border-radius: 4px;
         padding: 5px 16px;
         font-weight: 700;
-        font-size: 12px;
+        font-size: 1rem;
         cursor: pointer;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
@@ -1149,7 +1218,7 @@
         border-radius: 4px;
         padding: 5px 18px;
         font-weight: 700;
-        font-size: 12px;
+        font-size: 1rem;
         cursor: pointer;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 2px rgba(0, 0, 0, 0.2);
     }
@@ -1245,7 +1314,7 @@
         background: #ffffff;
         border: 1.5px solid #714b67;
         color: #714b67;
-        font-size: 11px;
+        font-size: 14px;
         font-weight: 700;
         padding: 2px 8px;
         border-radius: 4px;
@@ -1340,7 +1409,7 @@
         justify-content: space-between;
         align-items: center;
         font-weight: 700;
-        font-size: 13.5px;
+        font-size: 1rem;
         flex: 0 0 auto;
         border-bottom: 2px solid #3d2337;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
@@ -1375,7 +1444,7 @@
     .qb-cat-tile {
         padding: 8px 6px;
         border-radius: 6px;
-        font-size: 11px;
+        font-size: 1rem;
         font-weight: 700;
         cursor: pointer;
         border: 1.5px solid #cbd5e1;
@@ -1436,7 +1505,7 @@
         border: 1.5px solid #cbd5e1;
         border-radius: 6px;
         padding: 6px 32px 6px 10px;
-        font-size: 12px;
+        font-size: 1rem;
         color: #0f172a;
         outline: none;
         transition: all 0.15s ease;
@@ -1452,7 +1521,7 @@
         top: 50%;
         transform: translateY(-50%);
         color: #64748b;
-        font-size: 12px;
+        font-size: 1rem;
     }
     /* Catalog Sub-Toolbar: Items Count & Price Toggle Slider */
     .qb-catalog-toolbar {
@@ -1462,12 +1531,12 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 11px;
+        font-size: 1rem;
         flex: 0 0 auto;
         user-select: none;
     }
     .qb-toggle-price-label {
-        font-size: 11px;
+        font-size: 1rem;
         font-weight: 600;
         color: #475569;
         cursor: pointer;
@@ -1602,7 +1671,7 @@
         transform: scale(1.05) !important;
     }
     .qb-card-top-badge {
-        font-size: 10.5px !important;
+        font-size: 1rem !important;
         font-weight: 700 !important;
         padding: 2px 7px !important;
         border-radius: 4px !important;
@@ -1627,11 +1696,11 @@
     .qb-card-title {
         font-weight: 800 !important;
         color: #000000 !important; /* Pure solid black for maximum visibility */
-        font-size: 14px !important;
+        font-size: 1rem !important;
         line-height: 1.25 !important;
         margin: 4px 0 5px 0 !important;
         display: block !important;
-        max-height: 42px !important;
+        max-height: 44px !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
         word-break: break-word !important;
@@ -1643,7 +1712,7 @@
     }
     .qb-card-sku {
         font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-        font-size: 11px !important;
+        font-size: 1rem !important;
         font-weight: 600 !important;
         color: #64748b !important;
         white-space: nowrap !important;
@@ -1654,7 +1723,7 @@
     }
     .qb-card-pcode {
         font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-        font-size: 10px !important;
+        font-size: 1rem !important;
         font-weight: 700 !important;
         color: #714b67 !important;
         background: #fdf2f8 !important;
@@ -1669,7 +1738,7 @@
     .qb-card-price {
         font-weight: 800 !important;
         color: #059669 !important; /* Emerald green price */
-        font-size: 13.5px !important;
+        font-size: 1rem !important;
         font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
         margin-top: 2px !important;
         position: relative !important;
@@ -2577,6 +2646,67 @@
         font-weight: 800;
         color: #94a3b8;
     }
+
+    /* Responsive Guards Across Laptop, Desktop & 24"+ Screens (Prevents UI Overlap) */
+    .qb-subheader-bar > button,
+    .qb-subheader-bar > .qb-icon-btn {
+        flex-shrink: 0;
+    }
+    .qb-search-box-wrap {
+        min-width: 140px;
+    }
+    @media (max-width: 1280px) {
+        .qb-subheader-bar {
+            gap: 6px !important;
+            padding: 0 8px !important;
+        }
+        .qb-btn-iwantto {
+            padding: 4px 8px;
+            font-size: 13px;
+        }
+        .qb-odoo-customer-btn,
+        .qb-catalog-top-toggle-btn {
+            padding: 3px 8px !important;
+            font-size: 12.5px !important;
+        }
+        .qb-pay-tab {
+            padding: 4px 11px !important;
+            font-size: 0.92rem !important;
+        }
+        .qb-due-label {
+            font-size: 15px !important;
+        }
+        .qb-due-value {
+            font-size: 19px !important;
+        }
+    }
+    @media (max-width: 1080px) {
+        .qb-subheader-bar {
+            height: auto !important;
+            min-height: 38px !important;
+            flex: 0 0 auto !important;
+            flex-wrap: wrap !important;
+            padding: 4px 8px !important;
+        }
+        .qb-payment-bar {
+            height: auto !important;
+            min-height: 38px !important;
+            flex: 0 0 auto !important;
+            flex-wrap: wrap !important;
+            gap: 6px !important;
+            padding: 4px 10px !important;
+        }
+        .qb-payment-tabs-group {
+            flex-wrap: wrap !important;
+        }
+        .qb-command-bar {
+            height: auto !important;
+            min-height: 42px !important;
+            flex: 0 0 auto !important;
+            flex-wrap: wrap !important;
+            padding: 4px 10px !important;
+        }
+    }
 </style>
 
 <div class="qb-window">
@@ -2600,8 +2730,8 @@
             </button>
         </div>
         <div class="d-flex align-items-center gap-1">
-            <button type="button" class="qb-win-tool-btn" id="btnToggleFullscreen" title="Toggle Fullscreen">
-                <i class="fas fa-expand"></i>
+            <button type="button" class="qb-win-tool-btn" id="btnToggleFullscreen" title="Restore Window">
+                <i class="fas fa-compress"></i>
             </button>
             <a href="{{ route('sale.index', [], false) }}" class="qb-win-close-btn" title="Close Receipt">
                 <i class="fas fa-times"></i>
@@ -2658,12 +2788,12 @@
     {{-- 3. CUSTOMER STATUS BANNER --}}
     <div class="qb-status-banner">
         <div class="d-flex align-items-center gap-2">
-            <div id="qbCustomerAvatarBadge" style="width: 24px; height: 24px; border-radius: 50%; background: #d97706; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">WK</div>
-            <div>
-                <span id="qbCustomerStatusLabel" class="fw-bold text-dark">Walk-in Customer</span>
-                <span id="qbCustomerDetailsText" class="text-secondary fw-semibold ms-2" style="font-size: 12px;"><span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace">Walk-in</span></span>
+            <div id="qbCustomerAvatarBadge" style="width: 28px; height: 28px; border-radius: 50%; background: #d97706; color: #fff; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">WK</div>
+            <div class="d-flex align-items-center flex-wrap">
+                <span id="qbCustomerStatusLabel" class="fw-bold text-dark" style="font-size: 16px;">Walk-in Customer</span>
+                <span id="qbCustomerDetailsText" class="text-secondary fw-semibold ms-2" style="font-size: 11px;"><span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace" style="font-size: 11px;">Walk-in</span></span>
             </div>
-            <button type="button" class="btn btn-xs btn-outline-warning text-dark py-0 px-1 ms-1" id="qbBtnResetCustomerBanner" title="Edit Walk-in Details (F3)" onclick="openQuickWalkinModal()" style="font-size: 10px; border-radius: 3px;">
+            <button type="button" class="btn btn-xs btn-outline-warning text-dark ms-1" id="qbBtnResetCustomerBanner" title="Edit Walk-in Details (F3)" onclick="openQuickWalkinModal()" style="font-size: 12px; padding: 2px 8px; border-radius: 4px;">
                 <i class="fas fa-user-edit"></i> Edit Walk-in
             </button>
         </div>
@@ -2675,8 +2805,8 @@
             <button type="button" class="qb-banner-toggle-btn" id="btnCustomizeSalesColumns" onclick="openCustomizeSalesColumnsModal(event)" data-toggle="modal" data-target="#modalCustomizeSalesColumns" data-bs-toggle="modal" data-bs-target="#modalCustomizeSalesColumns" title="Customize Columns (Show / Hide)">
                 <i class="fas fa-columns me-1 text-primary"></i> <span>Columns</span>
             </button>
-            <span class="badge bg-light text-primary border font-monospace px-2 py-1" id="qbInvoiceNoBadge">{{ $nextInvoiceNumber ?? 'INV-0001' }}</span>
-            <span class="text-muted" style="font-size: 11.5px;" id="qbDisplayDateText">{{ date('d-M-Y') }}</span>
+            <span class="badge bg-light text-primary border font-monospace px-2 py-1" id="qbInvoiceNoBadge" style="font-size: 14px;">{{ $nextInvoiceNumber ?? 'INV-0001' }}</span>
+            <span class="text-muted" style="font-size: 14px;" id="qbDisplayDateText">{{ date('d-M-Y') }}</span>
         </div>
     </div>
 
@@ -2727,11 +2857,9 @@
             {{-- Left Vertical Buttons Strip --}}
             <div class="qb-left-sidebar">
                 <button type="button" class="qb-side-btn" id="btnQuickPick" onclick="toggleCatalog(event)"><i class="fas fa-th-large me-1"></i> Catalog Slider</button>
-                <button type="button" class="qb-side-btn" id="btnAddNewItem">Add New Item</button>
                 <button type="button" class="qb-side-btn" id="btnGiveDiscount">Give Discount</button>
                 <button type="button" class="qb-side-btn" id="btnAcceptReturn">Accept Return</button>
                 <button type="button" class="qb-side-btn" id="btnCashierAssociate">Cashier/Associate</button>
-                <button type="button" class="qb-side-btn" id="btnShipItems">Ship Items</button>
                 <button type="button" class="qb-side-btn" id="btnShowMessages">Show Messages (1)</button>
                 <button type="button" class="qb-side-btn" id="btnChangeDate">Change Date</button>
             </div>
@@ -2744,19 +2872,14 @@
                             <tr title="Right-click table header anytime to customize columns">
                                 <th class="col-item-no">Item #</th>
                                 <th class="col-image text-center">Image</th>
-                                <th class="col-item-name">Item Name</th>
+                                <th class="col-item-name">Product Name</th>
+                                <th class="col-sales-desc">Sales Description</th>
                                 <th class="col-vendor-desc">Vendor Description</th>
                                 <th class="col-attribute">Attribute</th>
                                 <th class="col-size">Size</th>
                                 <th class="col-qty text-end">Qty</th>
                                 <th class="col-price text-end">Price</th>
                                 <th class="col-ext-price text-end">Ext Price</th>
-                                <th class="col-sales-desc">
-                                    <div class="d-flex align-items-center justify-content-between">
-                                        <span>Sales Description</span>
-                                        <i class="fas fa-columns text-primary ms-1" style="cursor: pointer; opacity: 0.85;" onclick="openCustomizeSalesColumnsModal(event)" title="Customize Columns (Show/Hide)"></i>
-                                    </div>
-                                </th>
                             </tr>
                         </thead>
                         <tbody id="salesTableBody">
@@ -2781,27 +2904,7 @@
 
                 {{-- 5. BOTTOM SUMMARY SECTION (Compact Modern Strip) --}}
                 <div class="qb-summary-wrapper">
-                    {{-- Left: Item & Qty Stats (Compact Pills) --}}
-                    <div class="qb-summary-stats-strip">
-                        <div class="qb-stat-chip" title="Number of distinct items sold">
-                            <span class="qb-stat-lbl">No. of Items Sold:</span>
-                            <span class="qb-stat-num" id="qbStatItemsSold">0</span>
-                        </div>
-                        <div class="qb-stat-chip" title="Total pieces / quantity sold">
-                            <span class="qb-stat-lbl">Total Qty Sold:</span>
-                            <span class="qb-stat-num" id="qbStatQtySold">0</span>
-                        </div>
-                        <div class="qb-stat-chip qb-chip-ret" title="Number of returned items">
-                            <span class="qb-stat-lbl">Items Returned:</span>
-                            <span class="qb-stat-num text-danger" id="qbStatItemsReturned">0</span>
-                        </div>
-                        <div class="qb-stat-chip qb-chip-ret" title="Total returned quantity">
-                            <span class="qb-stat-lbl">Qty Returned:</span>
-                            <span class="qb-stat-num text-danger" id="qbStatQtyReturned">0</span>
-                        </div>
-                    </div>
-
-                    {{-- Right: Financial Totals (Inline Row) --}}
+                    {{-- Right: Financial Totals (Vertical Stack Above Amount Due) --}}
                     <div class="qb-summary-fin-strip">
                         <div class="qb-fin-item">
                             <span class="qb-fin-lbl">SubTotal:</span>
@@ -2815,10 +2918,12 @@
                             <span class="qb-fin-lbl">Tax:</span>
                             <span class="qb-fin-val">0.00</span>
                         </div>
-                        <div class="qb-fin-total-box">
-                            <span class="qb-fin-total-lbl">Total:</span>
-                            <span class="qb-fin-total-val" id="qbStatGrandTotal">0.00</span>
-                        </div>
+                    </div>
+
+                    {{-- Right: Grand Total (Above Amount Due) --}}
+                    <div class="qb-fin-total-box">
+                        <span class="qb-fin-total-lbl">Total:</span>
+                        <span class="qb-fin-total-val" id="qbStatGrandTotal">0.00</span>
                     </div>
                 </div>
             </div>
@@ -2829,8 +2934,8 @@
             <div class="qb-payment-tabs-group">
                 <button type="button" class="qb-pay-tab active" data-method="cash" title="100% Cash Payment"><i class="fas fa-money-bill-wave me-1"></i> Cash</button>
                 <button type="button" class="qb-pay-tab" data-method="credit" title="Credit / Custom Amount Allocation"><i class="fas fa-file-invoice me-1"></i> Credit</button>
-                <button type="button" class="qb-pay-tab" data-method="debit" title="100% Bank / Card"><i class="fas fa-credit-card me-1"></i> Debit</button>
-                <button type="button" class="qb-pay-tab" data-method="check" title="100% Bank Check"><i class="fas fa-money-check me-1"></i> Check</button>
+                <button type="button" class="qb-pay-tab" data-method="debit" style="display: none !important;" title="100% Bank / Card"><i class="fas fa-credit-card me-1"></i> Debit</button>
+                <button type="button" class="qb-pay-tab" data-method="check" style="display: none !important;" title="100% Bank Check"><i class="fas fa-money-check me-1"></i> Check</button>
                 <button type="button" class="qb-pay-tab" data-method="gift" title="100% Gift Card"><i class="fas fa-gift me-1"></i> Gift</button>
                 <button type="button" class="qb-pay-tab" data-method="account" title="100% Customer Ledger (Main Customer Only)"><i class="fas fa-book me-1"></i> Account</button>
                 <button type="button" class="qb-pay-tab" data-method="split" style="background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); border-color: #0369a1;" title="Split Payment Across Accounts"><i class="fas fa-random me-1"></i> Split</button>
@@ -2850,10 +2955,30 @@
 
         {{-- 7. BOTTOM COMMAND ACTIONS BAR (DARK SLATE) --}}
         <div class="qb-command-bar">
-            <button type="button" class="qb-cmd-btn-dark" id="btnPutOnHold">Put on Hold</button>
-            <button type="button" class="qb-cmd-btn-dark" id="btnCancelReceipt" onclick="handleCancelReceipt(event)">Cancel</button>
-            <button type="button" class="qb-cmd-btn-blue" id="btnSaveOnly">Save Only</button>
-            <button type="button" class="qb-cmd-btn-blue" id="btnSaveAndPrint">Save & Print</button>
+            <div class="qb-summary-stats-strip">
+                <div class="qb-stat-chip" title="Number of distinct items sold">
+                    <span class="qb-stat-lbl">No. of Items Sold:</span>
+                    <span class="qb-stat-num" id="qbStatItemsSold">0</span>
+                </div>
+                <div class="qb-stat-chip" title="Total pieces / quantity sold">
+                    <span class="qb-stat-lbl">Total Qty Sold:</span>
+                    <span class="qb-stat-num" id="qbStatQtySold">0</span>
+                </div>
+                <div class="qb-stat-chip qb-chip-ret" title="Number of returned items">
+                    <span class="qb-stat-lbl">Items Returned:</span>
+                    <span class="qb-stat-num" style="color: #fca5a5 !important;" id="qbStatItemsReturned">0</span>
+                </div>
+                <div class="qb-stat-chip qb-chip-ret" title="Total returned quantity">
+                    <span class="qb-stat-lbl">Qty Returned:</span>
+                    <span class="qb-stat-num" style="color: #fca5a5 !important;" id="qbStatQtyReturned">0</span>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="qb-cmd-btn-dark" id="btnPutOnHold">Put on Hold</button>
+                <button type="button" class="qb-cmd-btn-dark" id="btnCancelReceipt" onclick="handleCancelReceipt(event)">Cancel</button>
+                <button type="button" class="qb-cmd-btn-blue" id="btnSaveOnly">Save Only</button>
+                <button type="button" class="qb-cmd-btn-blue" id="btnSaveAndPrint">Save & Print</button>
+            </div>
         </div>
     </form>
 </div>
@@ -2878,8 +3003,8 @@
             <i class="fas fa-th-large text-info"></i>
             <span>Product Catalog</span>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2 fw-bold text-nowrap" id="btnCloseCatalog" onclick="closeCatalog(event)" title="Hide Catalog Panel (ESC or F4)" style="font-size: 11px;">
-            <i class="fas fa-times me-1"></i> Hide Slider <kbd style="background: rgba(0,0,0,0.3); font-size: 9px; padding: 1px 4px; border-radius: 3px;">ESC</kbd>
+        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2 fw-bold text-nowrap" id="btnCloseCatalog" onclick="closeCatalog(event)" title="Hide Catalog Panel (ESC or F4)" style="font-size: 1rem;">
+            <i class="fas fa-times me-1"></i> Hide Slider <kbd style="background: rgba(0,0,0,0.3); font-size: 1rem; padding: 1px 4px; border-radius: 3px;">ESC</kbd>
         </button>
     </div>
     
@@ -2901,12 +3026,12 @@
     {{-- Catalog Toolbar: Item Count & Slide Radio/Toggle Button for Prices --}}
     <div class="qb-catalog-toolbar">
         <div class="d-flex align-items-center">
-            <i class="fas fa-cubes text-secondary me-1" style="font-size: 11px;"></i>
-            <span id="qbCatalogCountBadge" class="text-secondary fw-bold" style="font-size: 11px;">0 items</span>
+            <i class="fas fa-cubes text-secondary me-1" style="font-size: 1rem;"></i>
+            <span id="qbCatalogCountBadge" class="text-secondary fw-bold" style="font-size: 1rem;">0 items</span>
         </div>
         <div class="d-flex align-items-center gap-2">
             <span class="qb-toggle-price-label" id="qbTogglePriceLabel" title="Click to show/hide prices">
-                <i class="fas fa-eye text-primary me-1" id="qbTogglePriceIcon" style="font-size: 10.5px;"></i>
+                <i class="fas fa-eye text-primary me-1" id="qbTogglePriceIcon" style="font-size: 1rem;"></i>
                 <span id="qbTogglePriceText">Show Prices</span>
             </span>
             <label class="qb-switch" title="Toggle prices on product cards">
@@ -2949,8 +3074,8 @@
                         <i class="fas fa-user-tie text-primary me-1"></i> Carpenter Name
                     </label>
                     <div class="input-group input-group-sm">
-                        <select id="modal_carpenter_id" class="form-select form-select-sm fw-bold">
-                            <option value="">-- No Carpenter / None --</option>
+                        <select id="modal_carpenter_id" class="form-select form-select-sm fw-bold" style="border: 1.5px solid #94a3b8 !important; background-color: #ffffff !important; color: #0f172a !important; border-radius: 4px 0 0 4px !important; padding: 4px 8px !important; height: 34px !important;">
+                            <option value="">-- Select Carpenter --</option>
                             @if(isset($carpenters))
                                 @foreach($carpenters as $carp)
                                     <option value="{{ $carp->id }}" 
@@ -2975,7 +3100,7 @@
                         <label class="form-label fw-bold text-dark mb-1" style="font-size: 12px;">
                             <i class="fas fa-percentage text-success me-1"></i> Commission Type
                         </label>
-                        <select id="modal_carpenter_comm_type" class="form-select form-select-sm fw-bold">
+                        <select id="modal_carpenter_comm_type" class="form-select form-select-sm fw-bold" style="border: 1.5px solid #94a3b8 !important; background-color: #ffffff !important; color: #0f172a !important; border-radius: 4px !important; padding: 4px 8px !important; height: 34px !important;">
                             <option value="percentage">Percentage (%)</option>
                             <option value="fixed">Fixed Rupees (Rs.)</option>
                         </select>
@@ -2985,7 +3110,7 @@
                             <i class="fas fa-coins text-warning me-1"></i> Commission Value
                         </label>
                         <div class="input-group input-group-sm">
-                            <input type="number" id="modal_carpenter_comm_rate" class="form-control form-control-sm fw-bold text-end" step="0.01" min="0" placeholder="0.00" value="0">
+                            <input type="number" id="modal_carpenter_comm_rate" class="form-control form-control-sm fw-bold text-end" step="0.01" min="0" placeholder="0.00" value="0" style="border: 1.5px solid #94a3b8 !important; background-color: #ffffff !important; color: #0f172a !important; border-radius: 4px 0 0 4px !important; height: 34px !important;">
                             <span class="input-group-text fw-bold text-muted" id="modal_comm_unit_symbol">%</span>
                         </div>
                     </div>
@@ -3172,7 +3297,30 @@
                             'id' => (int) $a->id,
                             'title' => $a->title,
                             'head' => $hName,
+                            'balance' => (float) ($a->current_balance ?? $a->opening_balance ?? 0),
                             'is_cash' => (stripos($hName, 'cash') !== false || stripos($a->title, 'cash') !== false),
+                        ];
+                    })->values();
+
+                    $excludedSysCodes = ['AR', 'AP', 'SALES', 'PURCHASE', 'CASH'];
+                    $excludedSysTitles = ['accounts receivable', 'accounts payable', 'sales revenue', 'purchase expense', 'cash in hand', 'cash'];
+                    $chartAccountsSource = (isset($allAccounts) && $allAccounts->count()) ? $allAccounts : $modalAccounts;
+                    $chartAccountsJson = $chartAccountsSource->filter(function($a) use ($excludedSysCodes, $excludedSysTitles) {
+                        $code = strtoupper(trim($a->account_code ?? ''));
+                        $title = strtolower(trim($a->title ?? ''));
+                        $hName = strtolower(trim(optional($a->head)->name ?? ''));
+                        if (in_array($code, $excludedSysCodes, true)) return false;
+                        if (in_array($title, $excludedSysTitles, true)) return false;
+                        if (stripos($title, 'cash in hand') !== false || stripos($hName, 'cash in hand') !== false) return false;
+                        return true;
+                    })->map(function($a) {
+                        $hName = optional($a->head)->name ?: ($a->type ?: 'Account');
+                        return [
+                            'id' => (int) $a->id,
+                            'title' => $a->title,
+                            'head' => $hName,
+                            'code' => $a->account_code ?? '',
+                            'balance' => (float) ($a->current_balance ?? $a->opening_balance ?? 0),
                         ];
                     })->values();
                 @endphp
@@ -3547,15 +3695,15 @@
             <div class="modal-header py-2 text-white" style="background: linear-gradient(180deg, #1b4273 0%, #123055 100%);">
                 <div class="d-flex align-items-center gap-2">
                     <i class="fas fa-user-friends fs-5 text-white"></i>
-                    <h6 class="modal-title fw-bold text-white mb-0">Select Customer (Odoo Screen)</h6>
+                    <h6 class="modal-title fw-bold text-white mb-0">Select Customer</h6>
                     <span class="badge bg-white text-dark ms-2 fw-bold" id="odooCustHeaderCount" style="font-size: 11px;">0 Customers</span>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-success fw-bold px-2 py-1" id="btnOdooCreateNewCust" style="font-size: 11.5px;">
-                        <i class="fas fa-user-plus me-1"></i> + Create Customer
+                <div class="d-flex align-items-center gap-2" style="gap: 8px;">
+                    <button type="button" class="btn btn-sm btn-success fw-bold font-weight-bold px-2 py-1" id="btnOdooCreateNewCust" style="font-size: 13px !important; font-weight: 700 !important; background-color: #15803d !important; border-color: #166534 !important; color: #ffffff !important;">
+                        <i class="fas fa-user-plus me-1 mr-1"></i> + Create Customer
                     </button>
-                    <button type="button" class="btn btn-sm btn-warning text-dark fw-bold px-2 py-1" id="btnOdooSetWalkin" style="font-size: 11.5px;">
-                        <i class="fas fa-walking me-1"></i> Set Walk-in
+                    <button type="button" class="btn btn-sm btn-warning text-dark fw-bold font-weight-bold px-2 py-1" id="btnOdooSetWalkin" style="font-size: 13px !important; font-weight: 700 !important; color: #0f172a !important;">
+                        <i class="fas fa-walking me-1 mr-1"></i> Set Walk-in
                     </button>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -3614,21 +3762,31 @@
             </div>
             
             <div class="modal-body p-3 bg-light">
-                {{-- ERP Notice Banner --}}
-                <div class="alert alert-warning border border-warning-subtle py-2 px-3 small mb-3 text-dark d-flex align-items-start gap-2 shadow-sm" style="background-color: #fffbeb; font-size: 11.5px; border-radius: 6px;">
+                {{-- ERP Notice Banner (Hidden) --}}
+                <div class="alert alert-warning border border-warning-subtle py-2 px-3 small mb-3 text-dark d-none align-items-start gap-2 shadow-sm" style="display: none !important; background-color: #fffbeb; font-size: 11.5px; border-radius: 6px;">
                     <i class="fas fa-info-circle text-warning fs-6 mt-1"></i>
                     <div>
                         <strong>One-Time POS Customer:</strong> Ye details sirf is sale invoice aur reporting ke liye hain. Ye aap ke <u>Customer Master Directory</u> ya <u>Chart of Accounts (Ledger)</u> me save <b>nahi</b> hongi.
                     </div>
                 </div>
 
+                <style>
+                    #modalQuickWalkinCustomer .form-label {
+                        font-weight: 700 !important;
+                        color: #0f172a !important;
+                    }
+                    #modalQuickWalkinCustomer .form-control,
+                    #modalQuickWalkinCustomer .form-control::placeholder {
+                        font-size: 13px !important;
+                    }
+                </style>
                 <form id="formQuickWalkinCustomer" autocomplete="off" onsubmit="return false;">
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-dark d-flex justify-content-between align-items-center mb-1">
                             <span><i class="fas fa-user me-1 text-primary"></i> Customer Name <small class="text-danger fw-bold">*Required</small></span>
                             <span class="text-muted" style="font-size: 11px;">Default: Walk-in Customer</span>
                         </label>
-                        <input type="text" id="walkinModalName" class="form-control form-control-sm fs-6 fw-bold text-dark" placeholder="Customer Name daalen..." value="Walk-in Customer" required>
+                        <input type="text" id="walkinModalName" class="form-control form-control-sm fw-bold text-dark" placeholder="Enter customer name..." value="Walk-in Customer" required>
                         <div class="d-flex gap-1 mt-1">
                             <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2 walkin-quick-preset" data-name="Walk-in Customer" style="font-size: 10.5px;">Default Walk-in</button>
                             <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2 walkin-quick-preset" data-name="Cash Counter" style="font-size: 10.5px;">Cash Counter</button>
@@ -3641,13 +3799,13 @@
                             <label class="form-label small fw-bold text-dark mb-1">
                                 <i class="fas fa-phone-alt me-1 text-success"></i> Mobile / Phone <small class="text-muted fw-normal">(Optional)</small>
                             </label>
-                            <input type="text" id="walkinModalPhone" class="form-control form-control-sm font-monospace" placeholder="e.g. 0300-1234567 (Optional)">
+                            <input type="text" id="walkinModalPhone" class="form-control form-control-sm font-monospace" placeholder="Enter mobile / phone number (Optional)">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-dark mb-1">
                                 <i class="fas fa-id-card me-1 text-info"></i> CNIC / NTN <small class="text-muted fw-normal">(Optional)</small>
                             </label>
-                            <input type="text" id="walkinModalCnic" class="form-control form-control-sm font-monospace" placeholder="e.g. 42101-xxxxxxx-x (Optional)">
+                            <input type="text" id="walkinModalCnic" class="form-control form-control-sm font-monospace" placeholder="Enter CNIC / NTN number (Optional)">
                         </div>
                     </div>
 
@@ -3655,14 +3813,14 @@
                         <label class="form-label small fw-bold text-dark mb-1 d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-map-marker-alt me-1 text-danger"></i> Address / Site Delivery / Location <small class="text-muted fw-normal">(Optional)</small></span>
                         </label>
-                        <input type="text" id="walkinModalAddress" class="form-control form-control-sm" placeholder="e.g. Shop # 5, Timber Market or Site Delivery... (Optional)">
+                        <input type="text" id="walkinModalAddress" class="form-control form-control-sm" placeholder="Enter address / site delivery / location (Optional)">
                     </div>
 
                     <div class="mb-1">
                         <label class="form-label small fw-bold text-dark mb-1 d-flex justify-content-between align-items-center">
                             <span><i class="fas fa-comment-dots me-1 text-secondary"></i> Invoice Note / Vehicle No / Reference <small class="text-muted fw-normal">(Optional)</small></span>
                         </label>
-                        <input type="text" id="walkinModalRemarks" class="form-control form-control-sm" placeholder="e.g. Bike # KHI-5542 or Bill Reference... (Optional)">
+                        <input type="text" id="walkinModalRemarks" class="form-control form-control-sm" placeholder="Enter invoice note / vehicle no / reference (Optional)">
                     </div>
                 </form>
             </div>
@@ -3677,6 +3835,43 @@
                         <i class="fas fa-check-circle me-1"></i> Apply to Bill
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Modal: Chart of Accounts Picker (Excludes Cash in Hand) --}}
+<div class="modal fade" id="modalChartAccountPicker" tabindex="-1" aria-hidden="true" style="z-index: 1068;">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header text-white py-2" style="background: linear-gradient(180deg, #1b4273 0%, #123055 100%);">
+                <h6 class="modal-title fw-bold mb-0 text-white"><i class="fas fa-book me-2"></i> Select Account (Chart of Accounts)</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" data-dismiss="modal" onclick="$('#modalChartAccountPicker').modal('hide')" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="mb-2">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light border-secondary-subtle"><i class="fas fa-search text-secondary"></i></span>
+                        <input type="text" id="qbChartAccountSearchInput" class="form-control form-control-sm fw-semibold" placeholder="Search account by name, head or code..." autocomplete="off">
+                    </div>
+                </div>
+                <div class="table-responsive border rounded" style="max-height: 360px; overflow-y: auto; border-color: #aebfd4 !important;">
+                    <table class="table table-sm table-hover mb-0 align-middle" id="qbChartAccountPickerTable" style="font-size: 13px;">
+                        <thead class="sticky-top" style="background: linear-gradient(180deg, #f7f9fc 0%, #e2eaf3 100%); border-bottom: 1.5px solid #aebfd4; color: #193452;">
+                            <tr>
+                                <th class="py-2 px-2">Account Title</th>
+                                <th class="py-2 px-2">Head / Group</th>
+                                <th class="py-2 px-2">Code</th>
+                                <th class="py-2 px-2 text-end">Current Balance</th>
+                                <th class="py-2 px-2 text-center" style="width: 95px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="qbChartAccountPickerBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer py-2 bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal" data-bs-dismiss="modal" onclick="$('#modalChartAccountPicker').modal('hide')">Cancel</button>
             </div>
         </div>
     </div>
@@ -3941,14 +4136,14 @@
                         $salesCols = [
                             ['key' => 'col-item-no',     'label' => 'Item #'],
                             ['key' => 'col-image',       'label' => 'Image'],
-                            ['key' => 'col-item-name',   'label' => 'Item Name'],
+                            ['key' => 'col-item-name',   'label' => 'Product Name'],
+                            ['key' => 'col-sales-desc',  'label' => 'Sales Description'],
                             ['key' => 'col-vendor-desc', 'label' => 'Vendor Description'],
                             ['key' => 'col-attribute',   'label' => 'Attribute'],
                             ['key' => 'col-size',        'label' => 'Size'],
                             ['key' => 'col-qty',         'label' => 'Qty'],
                             ['key' => 'col-price',       'label' => 'Price'],
                             ['key' => 'col-ext-price',   'label' => 'Ext Price'],
-                            ['key' => 'col-sales-desc',  'label' => 'Sales Description'],
                         ];
                     @endphp
                     @foreach($salesCols as $sc)
@@ -3969,6 +4164,266 @@
             <div class="modal-footer py-2 px-3 bg-light border-top d-flex justify-content-between align-items-center">
                 <span class="text-muted fst-italic" style="font-size: 11px;"><i class="fas fa-info-circle me-1 text-primary"></i> Right-click table header anytime to open</span>
                 <button type="button" class="btn btn-primary btn-sm px-4 rounded-pill" data-bs-dismiss="modal" data-dismiss="modal" onclick="$('#modalCustomizeSalesColumns').modal('hide')">Apply &amp; Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Modal: QuickBooks POS Held Receipts Screen (Exact Desktop 12.0 Replica) --}}
+<style>
+    .qb-held-shell {
+        background: #dce5f1;
+        border: 1px solid #6b88ab;
+        border-radius: 4px;
+        overflow: hidden;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .qb-held-titlebar {
+        background: linear-gradient(180deg, #b8cde5 0%, #8eb0d6 100%);
+        border-bottom: 1px solid #6d8db3;
+        padding: 6px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #0f294a;
+    }
+    .qb-held-main-split {
+        display: flex;
+        height: 490px;
+        min-height: 420px;
+        background: #dce5f1;
+    }
+    .qb-held-sidebar {
+        width: 148px;
+        flex: 0 0 148px;
+        background: #cbd8e8;
+        border-right: 1px solid #9ab0ca;
+        padding: 10px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+    .qb-held-workspace {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background: #e9eff7;
+        padding: 6px 8px 8px 8px;
+    }
+    .qb-held-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+        flex-wrap: wrap;
+    }
+    .qb-held-btn {
+        background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+        border: 1px solid #8fa4be;
+        border-radius: 3px;
+        color: #0f172a;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 4px 12px;
+        cursor: pointer;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.85);
+    }
+    .qb-held-btn:hover:not(:disabled) {
+        background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+        border-color: #64748b;
+    }
+    .qb-held-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+    .qb-held-content-split {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        gap: 8px;
+    }
+    .qb-held-grid-wrap {
+        flex: 1 1 auto;
+        min-width: 0;
+        background: #ffffff;
+        border: 1px solid #8fa4be;
+        overflow: auto;
+    }
+    .qb-held-grid-table {
+        width: 100% !important;
+        border-collapse: collapse;
+        font-size: 12.5px;
+        color: #0f172a;
+    }
+    .qb-held-grid-table thead th {
+        background: linear-gradient(180deg, #f8fafc 0%, #dce5f1 100%);
+        border-bottom: 1px solid #8fa4be;
+        border-right: 1px solid #cbd5e1;
+        color: #0f294a;
+        font-weight: 700;
+        padding: 5px 8px;
+        white-space: nowrap;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        text-align: left;
+    }
+    .qb-held-grid-table tbody td {
+        padding: 5px 8px;
+        border-bottom: 1px solid #e2e8f0;
+        border-right: 1px solid #f1f5f9;
+        color: #0f172a !important;
+        white-space: nowrap;
+    }
+    .qb-held-grid-table tbody tr.held-receipt-row:hover td {
+        background-color: #eff6ff !important;
+        color: #0f172a !important;
+    }
+    .qb-held-grid-table tbody tr.held-receipt-row.qb-held-selected td {
+        background-color: #cfe4fb !important;
+        color: #0f172a !important;
+        font-weight: 600;
+    }
+    .qb-held-details-pane {
+        width: 395px;
+        flex: 0 0 395px;
+        background: #ffffff;
+        border: 1px solid #8fa4be;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .qb-held-watermark {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-12deg);
+        font-size: 46px;
+        font-weight: 800;
+        color: rgba(148, 163, 184, 0.25);
+        pointer-events: none;
+        user-select: none;
+        letter-spacing: 2px;
+    }
+</style>
+<div class="modal fade" id="modalHeldReceipts" tabindex="-1" aria-hidden="true" style="z-index: 1085;">
+    <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 1180px;">
+        <div class="modal-content qb-held-shell shadow-lg">
+            {{-- Title Bar --}}
+            <div class="qb-held-titlebar">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-pause-circle" style="color: #1e40af; font-size: 16px;"></i>
+                    <span class="fw-bold" style="font-size: 14px;">Held Receipts</span>
+                    <span class="badge bg-white text-dark border border-secondary-subtle ms-1" id="heldReceiptsCountBadge" style="font-size: 11px;">0 Held</span>
+                </div>
+                <button type="button" class="btn btn-link text-dark p-0 text-decoration-none shadow-none" data-dismiss="modal" data-bs-dismiss="modal" onclick="$('#modalHeldReceipts').modal('hide')" style="font-size: 16px; line-height: 1; cursor: pointer;"><i class="fas fa-times"></i></button>
+            </div>
+
+            {{-- Main Split: Left Blue Sidebar + Right Held Receipts Workspace --}}
+            <div class="qb-held-main-split">
+                {{-- Left QuickBooks Vertical Buttons Strip --}}
+                <div class="qb-held-sidebar">
+                    <button type="button" class="qb-side-btn" data-bs-dismiss="modal" data-dismiss="modal" onclick="$('#modalHeldReceipts').modal('hide')">Make a Sale</button>
+                    <button type="button" class="qb-side-btn" id="btnReprintHeld" disabled>Reprint</button>
+                    <button type="button" class="qb-side-btn" id="btnDeleteHeldReceipt" disabled>Delete</button>
+                </div>
+
+                {{-- Right Workspace --}}
+                <div class="qb-held-workspace">
+                    {{-- Top Toolbar --}}
+                    <div class="qb-held-toolbar">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="input-group input-group-sm" style="width: 240px;">
+                                <span class="input-group-text bg-white border-secondary-subtle"><i class="fas fa-search text-muted"></i></span>
+                                <input type="text" id="heldReceiptsSearch" class="form-control border-secondary-subtle" placeholder="Search...">
+                            </div>
+                            <select id="heldReceiptsDateFilter" class="form-select form-select-sm border-secondary-subtle" style="width: 135px;">
+                                <option value="30" selected>Last 30 Days</option>
+                                <option value="7">Last 7 Days</option>
+                                <option value="1">Today</option>
+                                <option value="all">All Time</option>
+                            </select>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="qb-held-btn" id="btnToggleHeldDetails">Show Details</button>
+                            <button type="button" class="qb-held-btn" id="btnUnholdSelected" disabled>Unhold</button>
+                        </div>
+                    </div>
+
+                    {{-- Split Grid + Details Pane --}}
+                    <div class="qb-held-content-split">
+                        {{-- Main Held Receipts Table --}}
+                        <div class="qb-held-grid-wrap">
+                            <table class="qb-held-grid-table" id="heldReceiptsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Receipt Type</th>
+                                        <th>Cashier</th>
+                                        <th>Full Name</th>
+                                        <th class="text-end">No. of Items</th>
+                                        <th class="text-end">Total</th>
+                                        <th class="text-end">Total Qty Sold</th>
+                                        <th>Payment</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="heldReceiptsTableBody">
+                                    {{-- Dynamically populated --}}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {{-- Right Details Panel (Toggled by Show Details / Hide Details) --}}
+                        <div id="heldDetailsPane" class="qb-held-details-pane d-none">
+                            <div class="p-2 px-3 bg-light border-bottom d-flex justify-content-between align-items-start" style="font-size: 12px;">
+                                <div>
+                                    <div class="text-dark fw-semibold" id="heldDetailDate">-</div>
+                                    <div class="text-secondary" id="heldDetailCashier">-</div>
+                                </div>
+                                <div class="text-end text-secondary">
+                                    <div class="fw-semibold text-dark" id="heldDetailCustomer">-</div>
+                                    <div>Store 1</div>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 overflow-auto position-relative bg-white">
+                                <div class="qb-held-watermark">Held</div>
+                                <table class="table table-sm mb-0" style="font-size: 11.5px; position: relative; z-index: 1;">
+                                    <thead class="table-light" style="border-bottom: 1px solid #cbd5e1;">
+                                        <tr>
+                                            <th>Item Name</th>
+                                            <th>Attribute</th>
+                                            <th>Size</th>
+                                            <th class="text-end">Qty</th>
+                                            <th class="text-end">Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="heldDetailItemsBody"></tbody>
+                                </table>
+                            </div>
+                            <div class="p-2 px-3 bg-light border-top" style="font-size: 12px;">
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-secondary">Subtotal</span>
+                                    <span class="fw-semibold text-dark" id="heldDetailSubtotal">0.00</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-secondary">Discount</span>
+                                    <span class="fw-semibold text-danger" id="heldDetailDiscount">0.00</span>
+                                </div>
+                                <div class="d-flex justify-content-between fw-bold text-dark border-top mt-1 pt-1" style="font-size: 13px;">
+                                    <span>Total</span>
+                                    <span id="heldDetailTotal">0.00</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-2 pt-1 border-top">
+                                    <span class="badge bg-light text-dark border font-monospace" id="heldDetailPaymentMethod">Cash</span>
+                                    <button type="button" class="qb-held-btn" id="btnReprintHeldPane">Reprint</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -4059,10 +4514,10 @@
                                                     <span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace px-2.5 py-1 fw-bold" style="font-size: 13.5px;" title="Combined P-Code">
                                                         P-Code: <span id="itemPreviewCombinedVal">-</span>
                                                     </span>
-                                                    <span class="badge text-white font-monospace px-2.5 py-1" style="background: #1e40af; font-size: 12px; font-weight: 700; border-radius: 4px;" title="Sky P-Code">
+                                                    <span class="badge text-white font-monospace px-2.5 py-1 d-none" style="background: #1e40af; font-size: 12px; font-weight: 700; border-radius: 4px;" title="Sky P-Code">
                                                         Sky: <span id="itemPreviewSkyVal">-</span>
                                                     </span>
-                                                    <span class="badge text-white font-monospace px-2.5 py-1" style="background: #0f172a; font-size: 12px; font-weight: 700; border-radius: 4px;" title="Root P-Code">
+                                                    <span class="badge text-white font-monospace px-2.5 py-1 d-none" style="background: #0f172a; font-size: 12px; font-weight: 700; border-radius: 4px;" title="Root P-Code">
                                                         Root: <span id="itemPreviewRotVal">-</span>
                                                     </span>
                                                     <span id="itemPreviewPCode" class="d-none">-</span>
@@ -4202,8 +4657,8 @@
                             <td class="spec-label">P-Code</td>
                             <td class="spec-value font-monospace" id="zpPCode">
                                 <span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace fw-bold me-1" style="font-size: 12px;" title="Combined P-Code">P-Code: <span id="zpCombinedVal">-</span></span>
-                                <span class="badge text-white font-monospace" style="background: #1e40af; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Sky: <span id="zpSkyVal">-</span></span>
-                                <span class="badge text-white font-monospace ms-1" style="background: #0f172a; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Root: <span id="zpRotVal">-</span></span>
+                                <span class="badge text-white font-monospace d-none" style="background: #1e40af; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Sky: <span id="zpSkyVal">-</span></span>
+                                <span class="badge text-white font-monospace ms-1 d-none" style="background: #0f172a; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Root: <span id="zpRotVal">-</span></span>
                             </td>
                         </tr>
                     </table>
@@ -4303,8 +4758,8 @@
                             <td class="spec-label">P-Code</td>
                             <td class="spec-value font-monospace" id="qePCode">
                                 <span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace fw-bold me-1" style="font-size: 12px;" title="Combined P-Code">P-Code: <span id="qeCombinedVal">-</span></span>
-                                <span class="badge text-white font-monospace" style="background: #1e40af; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Sky: <span id="qeSkyVal">-</span></span>
-                                <span class="badge text-white font-monospace ms-1" style="background: #0f172a; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Root: <span id="qeRotVal">-</span></span>
+                                <span class="badge text-white font-monospace d-none" style="background: #1e40af; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Sky: <span id="qeSkyVal">-</span></span>
+                                <span class="badge text-white font-monospace ms-1 d-none" style="background: #0f172a; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Root: <span id="qeRotVal">-</span></span>
                             </td>
                         </tr>
                     </table>
@@ -4589,16 +5044,16 @@ window.addEventListener('keydown', function(e) {
 window.SALES_GRID_COLUMNS = [
     { key: 'col-item-no',     label: 'Item #',             default: true },
     { key: 'col-image',       label: 'Image',              default: true },
-    { key: 'col-item-name',   label: 'Item Name',          default: true },
-    { key: 'col-vendor-desc', label: 'Vendor Description', default: true },
+    { key: 'col-item-name',   label: 'Product Name',       default: true },
+    { key: 'col-sales-desc',  label: 'Sales Description',  default: false },
+    { key: 'col-vendor-desc', label: 'Vendor Description', default: false },
     { key: 'col-attribute',   label: 'Attribute',          default: true },
     { key: 'col-size',        label: 'Size',               default: true },
     { key: 'col-qty',         label: 'Qty',                default: true },
     { key: 'col-price',       label: 'Price',              default: true },
-    { key: 'col-ext-price',   label: 'Ext Price',          default: true },
-    { key: 'col-sales-desc',  label: 'Sales Description',  default: true }
+    { key: 'col-ext-price',   label: 'Ext Price',          default: true }
 ];
-window.SALES_GRID_COL_STORAGE_KEY = 'kent_sales_grid_columns_v3';
+window.SALES_GRID_COL_STORAGE_KEY = 'kent_sales_grid_columns_v5';
 
 window.getSalesGridColPrefs = function() {
     const defaults = {};
@@ -4826,6 +5281,7 @@ $(document).ready(function() {
 
     // Global Payment Tender & Account Allocation State
     window.qbModalAccountsList = @json($modalAccountsJson ?? []);
+    window.qbChartAccountsList = @json($chartAccountsJson ?? []);
     window.orderPaymentAllocation = {
         method: 'cash',
         cashAmount: 0,
@@ -4900,6 +5356,7 @@ $(document).ready(function() {
             rangeBalance: $('#rangeBalance').val() || '0',
             statusLabel: $('#qbCustomerStatusLabel').text() || 'Walk-in Customer',
             detailsText: $('#qbCustomerDetailsText').text() || '',
+            customer_code: $('#qbCustomerAvatarBadge').data('custCode') || '',
             salesOfficerId: $('#salesOfficerId').val() || ''
         };
         orders[activeOrderIndex].carpenter = {
@@ -4926,6 +5383,7 @@ $(document).ready(function() {
         if (c && c.is_walkin === '0' && c.id) {
             setCustomer({
                 id: c.id,
+                customer_id: c.customer_code || '',
                 customer_name: c.walkin_name,
                 address: c.address,
                 mobile: c.tel,
@@ -5162,6 +5620,19 @@ $(document).ready(function() {
     const $itemInput = $('#qbItemSearchInput');
     const $itemResults = $('#qbItemSearchResults');
 
+    function isVariantActive(v) {
+        if (!v) return false;
+        if (v.is_active === 0 || v.is_active === '0' || v.is_active === false) return false;
+        let vd = v._vData;
+        if (!vd && v.variant_data) {
+            try { vd = JSON.parse(atob(v.variant_data)); } catch(e) {
+                try { vd = typeof v.variant_data === 'object' ? v.variant_data : JSON.parse(v.variant_data); } catch(e2) {}
+            }
+        }
+        if (vd && (vd.is_active === 0 || vd.is_active === '0' || vd.is_active === false)) return false;
+        return true;
+    }
+
     function renderItemDropdown(results) {
         window._qbCurrentItemResults = results || [];
 
@@ -5176,37 +5647,25 @@ $(document).ready(function() {
         }
 
         let html = `
-            <div class="qb-dropdown-header px-2 py-1 bg-light border-bottom text-muted d-flex justify-content-between align-items-center" style="font-size: 11px; font-weight: 600; background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="text-dark"><i class="fas fa-boxes me-1 text-primary"></i> <strong>PRODUCTS (${results.length})</strong></span>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace" style="font-size: 10px;">QuickBooks POS View</span>
-                </div>
-                <div class="text-secondary small d-flex align-items-center gap-2" style="font-size: 10.5px;">
-                    <span><kbd style="font-size: 9.5px; padding: 1px 4px; background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 3px;">↑</kbd> <kbd style="font-size: 9.5px; padding: 1px 4px; background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 3px;">↓</kbd> navigate</span>
-                    <span>&bull;</span>
-                    <span><kbd style="font-size: 9.5px; padding: 1px 4px; background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 3px;">Enter</kbd> / Click to select</span>
-                    <span>&bull;</span>
-                    <span><kbd style="font-size: 9.5px; padding: 1px 4px; background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 3px;">Esc</kbd> close</span>
-                </div>
-            </div>
             <div class="qb-dropdown-table-wrap">
                 <table class="qb-dropdown-table">
                     <thead>
                         <tr>
-                            <th class="col-qb-item-no" style="text-align: center; white-space: nowrap;">Item #</th>
+                            <th class="col-qb-item-no" style="text-align: center; white-space: nowrap;">U-Code</th>
+                            <th class="col-qb-image" style="text-align: center; white-space: nowrap; width: 46px;">Image</th>
                             <th class="col-qb-item-name" style="text-align: left; white-space: nowrap;">Item Name</th>
                             <th class="col-qb-desc" style="text-align: left; white-space: nowrap;">Description</th>
                             <th class="col-qb-attr" style="text-align: center; white-space: nowrap;">Attribute</th>
                             <th class="col-qb-size" style="text-align: center; white-space: nowrap;">Size</th>
-                            <th class="col-qb-stock" style="text-align: center; white-space: nowrap;">Stock</th>
-                            <th class="col-qb-price" style="text-align: right; white-space: nowrap;">Price</th>
-                            <th class="col-qb-pcode" style="text-align: center; white-space: nowrap; padding-right: 14px;">P-Code</th>
                         </tr>
                     </thead>
                     <tbody>
         `;
 
+        const firstActiveIdx = results.findIndex(r => isVariantActive(r));
+
         results.forEach((item, index) => {
+            const isActive = isVariantActive(item);
             const parsed = (typeof window.parseItemDetailsClean === 'function') 
                 ? window.parseItemDetailsClean(item) 
                 : {
@@ -5217,73 +5676,61 @@ $(document).ready(function() {
                 };
 
             const itemName = parsed.itemName || item.name || item.item_name || 'Item';
-            const desc = parsed.salesDesc || item.sales_desc || item.variant_name || item.name || item.text || '';
+            let desc = (parsed.salesDesc || item.sales_desc || item.variant_name || item.name || item.text || '').trim();
             const attr = parsed.attribute || item.attribute || item.color || '-';
             const size = parsed.size || item.size || '-';
+
+            // Strip product name prefix from description so only attributes show
+            if (itemName && desc.toLowerCase().startsWith(itemName.toLowerCase())) {
+                desc = desc.slice(itemName.length).trim();
+            }
+            if (desc.startsWith('(') && desc.endsWith(')')) {
+                desc = desc.slice(1, -1).trim();
+            }
+            if (!desc) {
+                desc = [attr, size].filter(v => v && v !== '-').join(' / ') || '-';
+            }
             const sku = item.sku || item.item_code || item.serial_no || '';
             const itemNumber = item.item_number ? String(item.item_number).trim() : '';
 
-            // Item # / SKU presentation (Dark high-contrast)
-            let itemNoHtml = '<span style="color: #64748b; font-weight: 700;">-</span>';
+            // U-Code presentation (Only unique code, or '-' if none)
+            let itemNoHtml = '<span style="color: #64748b; font-weight: 700; font-size: 17px;">-</span>';
             if (itemNumber) {
-                itemNoHtml = `<span class="badge" style="background: #1e3a8a; color: #ffffff !important; font-weight: 800; font-size: 11px; padding: 3px 7px; font-family: monospace;">#${escapeHtml(itemNumber)}</span>`;
-                if (sku && sku !== itemNumber && sku !== '-') {
-                    itemNoHtml += `<div class="font-monospace" style="font-size: 10px; font-weight: 800; color: #0f172a !important; margin-top: 1px;" title="SKU: ${escapeHtml(sku)}">${escapeHtml(sku)}</div>`;
-                }
-            } else if (sku && sku !== '-') {
-                itemNoHtml = `<span class="badge font-monospace" style="background: #e2e8f0; color: #0f172a !important; border: 1.5px solid #94a3b8; font-size: 11px; font-weight: 800; padding: 2px 7px;">${escapeHtml(sku)}</span>`;
+                itemNoHtml = `<span class="font-monospace" style="color: #1e3a8a !important; font-weight: 800; font-size: 17px;">${escapeHtml(itemNumber)}</span>`;
             }
 
-            // P-Codes (Dark amber high-contrast badge)
-            const itemSky = item.sky_p_code || item.p_code || (window.encodeToPCode ? window.encodeToPCode(item.price || item.retail_price || item.sale_price || 0) : '');
-            const itemRot = item.rot_p_code || (window.encodeToPCode ? window.encodeToPCode(item.wholesale_price || item.rootPrice || 0) : '');
-            const combPCode = window.formatCombinedPCode ? window.formatCombinedPCode(itemSky, itemRot) : (itemSky && itemRot ? `${itemSky}-${itemRot}` : (itemSky || itemRot));
-            const pCodeBadge = combPCode 
-                ? `<span class="badge font-monospace" style="background: #fef3c7; color: #78350f !important; border: 1.5px solid #d97706; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 4px;" title="P-Code: ${escapeHtml(combPCode)}">${escapeHtml(combPCode)}</span>` 
-                : '<span style="color: #64748b; font-weight: 700;">-</span>';
-
-            // Stock (High contrast badges)
-            const stockQty = parseFloat(item.stock_pieces !== undefined ? item.stock_pieces : (item.stock || 0));
-            const unitName = item.unit_name || item.unit || 'Pcs';
-            let stockHtml = '';
-            if (stockQty > 0) {
-                stockHtml = `<span class="badge font-monospace" style="background: #dcfce7; color: #14532d !important; border: 1.5px solid #16a34a; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 4px;"><i class="fas fa-check-circle me-1" style="font-size: 9.5px; color: #15803d;"></i>${stockQty} <small style="font-size: 10px;">${escapeHtml(unitName)}</small></span>`;
-            } else {
-                stockHtml = `<span class="badge font-monospace" style="background: #fee2e2; color: #991b1b !important; border: 1.5px solid #dc2626; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px;"><i class="fas fa-times-circle me-1" style="font-size: 9.5px; color: #b91c1c;"></i>Out of stock</span>`;
+            // Small thumbnail image
+            let itemImg = item.image || item.image_url || (item.raw && (item.raw.image || item.raw.image_url)) || '';
+            if (itemImg && typeof itemImg === 'string' && !itemImg.startsWith('http') && !itemImg.startsWith('/') && !itemImg.startsWith('data:')) {
+                itemImg = '/uploads/products/' + itemImg;
             }
+            const imgHtml = itemImg
+                ? `<img src="${escapeHtml(itemImg)}" alt="" class="qb-dropdown-thumb" onerror="this.outerHTML='<i class=\\'fas fa-image text-muted\\' style=\\'font-size:13px;opacity:0.4;\\'></i>'">`
+                : `<i class="fas fa-image text-muted" style="font-size: 13px; opacity: 0.4;"></i>`;
 
-            // Price (Bold dark font)
-            const rawPrice = parseFloat(item.price !== undefined ? item.price : (item.retail_price !== undefined ? item.retail_price : (item.sale_price || 0))) || 0;
-            const priceFormatted = rawPrice > 0 
-                ? rawPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) 
-                : '0.00';
-
-            // Attribute badge (Dark text, crisp border)
+            // Attribute (Plain text, no badge)
             const attrHtml = (attr && attr !== '-') 
-                ? `<span class="badge font-monospace" style="background: #f1f5f9; color: #0f172a !important; border: 1.5px solid #94a3b8; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px;">${escapeHtml(attr)}</span>` 
-                : '<span style="color: #64748b; font-weight: 700;">-</span>';
+                ? `<span style="color: #0f172a !important; font-size: 17px; font-weight: 700;">${escapeHtml(attr)}</span>` 
+                : '<span style="color: #64748b; font-weight: 700; font-size: 17px;">-</span>';
 
-            // Size badge (Dark text, crisp border)
+            // Size (Plain text, no badge)
             const sizeHtml = (size && size !== '-') 
-                ? `<span class="badge font-monospace" style="background: #f1f5f9; color: #0f172a !important; border: 1.5px solid #94a3b8; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px;">${escapeHtml(size)}</span>` 
-                : '<span style="color: #64748b; font-weight: 700;">-</span>';
+                ? `<span style="color: #0f172a !important; font-size: 17px; font-weight: 700;">${escapeHtml(size)}</span>` 
+                : '<span style="color: #64748b; font-weight: 700; font-size: 17px;">-</span>';
 
             html += `
-            <tr class="qb-autocomplete-item qb-product-search-item ${index === 0 ? 'selected' : ''}" data-index="${index}" data-json='${JSON.stringify(item).replace(/'/g, "&apos;")}'>
+            <tr class="qb-autocomplete-item ${isActive ? 'qb-product-search-item' : 'qb-product-search-item-disabled text-muted'} ${index === firstActiveIdx ? 'selected' : ''}" data-index="${index}" ${isActive ? `data-json='${JSON.stringify(item).replace(/'/g, "&apos;")}'` : 'style="opacity: 0.5; background: #f1f5f9; cursor: not-allowed;" title="This variant is disabled"'}>
                 <td style="text-align: center; vertical-align: middle; white-space: nowrap;">${itemNoHtml}</td>
+                <td style="text-align: center; vertical-align: middle; white-space: nowrap;">${imgHtml}</td>
                 <td style="vertical-align: middle; white-space: nowrap;" title="${escapeHtml(itemName)}">
-                    <strong style="font-size: 13px; font-weight: 800; color: #1e40af !important;">${escapeHtml(itemName)}</strong>
+                    <strong style="font-size: 17px; font-weight: 800; color: ${isActive ? '#1e40af' : '#64748b'} !important;">${escapeHtml(itemName)}</strong>
+                    ${!isActive ? '<span class="badge bg-danger ms-1" style="font-size: 10px; vertical-align: middle;">Disabled</span>' : ''}
                 </td>
                 <td style="vertical-align: middle; white-space: nowrap;" title="${escapeHtml(desc)}">
-                    <span style="font-size: 12.5px; font-weight: 700; color: #0f172a !important;">${escapeHtml(desc)}</span>
+                    <span style="font-size: 17px; font-weight: 700; color: ${isActive ? '#0f172a' : '#64748b'} !important;">${escapeHtml(desc)}</span>
                 </td>
                 <td style="text-align: center; vertical-align: middle; white-space: nowrap;">${attrHtml}</td>
                 <td style="text-align: center; vertical-align: middle; white-space: nowrap;">${sizeHtml}</td>
-                <td style="text-align: center; vertical-align: middle; white-space: nowrap;">${stockHtml}</td>
-                <td style="text-align: right; vertical-align: middle; white-space: nowrap;">
-                    <span class="font-monospace" style="font-size: 13px; font-weight: 900; color: #0f172a !important;">${priceFormatted}</span>
-                </td>
-                <td style="text-align: center; vertical-align: middle; white-space: nowrap; padding-right: 14px;">${pCodeBadge}</td>
             </tr>`;
         });
 
@@ -5297,7 +5744,191 @@ $(document).ready(function() {
             </div>
         `;
         $itemResults.html(html).show();
+        initResizableTableColumns($itemResults.find('.qb-dropdown-table')[0], 'qb_dropdown_col_widths');
     }
+
+    /**
+     * Enables drag-to-resize on table header columns and persists widths in localStorage.
+     */
+    function initResizableTableColumns(tableEl, storageKey) {
+        if (!tableEl) return;
+        const headers = tableEl.querySelectorAll('thead th');
+        if (!headers.length) return;
+
+        let savedWidths = {};
+        try {
+            savedWidths = JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
+        } catch (e) {
+            savedWidths = {};
+        }
+
+        const colKeys = Object.keys(savedWidths).filter(k => k !== '_containerW');
+        const hasSaved = colKeys.length > 0;
+        const measuredWidths = [];
+        const currentContainerW = tableEl.parentElement ? tableEl.parentElement.clientWidth : tableEl.getBoundingClientRect().width;
+        const savedContainerW = Number(savedWidths._containerW) || 0;
+        const scaleFactor = (savedContainerW > 0 && currentContainerW > 0) ? (currentContainerW / savedContainerW) : 1;
+
+        if (hasSaved) {
+            // Measure natural auto-layout widths before switching to fixed so unsaved 1% columns never collapse
+            headers.forEach((th) => {
+                const rawW = th.getBoundingClientRect().width;
+                measuredWidths.push(rawW > 0 ? Math.max(48, Math.round(rawW)) : 0);
+            });
+            tableEl.style.setProperty('table-layout', 'fixed', 'important');
+            if (scaleFactor !== 1) {
+                colKeys.forEach(k => {
+                    savedWidths[k] = Math.max(48, Math.round(savedWidths[k] * scaleFactor));
+                });
+                savedWidths._containerW = Math.round(currentContainerW);
+            }
+        }
+
+        const getVisibleHeaders = () => Array.from(headers).filter(h => {
+            const st = window.getComputedStyle(h);
+            return st.display !== 'none' && h.offsetParent !== null;
+        });
+
+        const rebalanceLastColumn = () => {
+            const vis = getVisibleHeaders();
+            if (!vis.length) return;
+            const lastTh = vis[vis.length - 1];
+            const containerW = tableEl.parentElement ? tableEl.parentElement.clientWidth : tableEl.getBoundingClientRect().width;
+            if (!containerW) return;
+            let otherSum = 0;
+            for (let i = 0; i < vis.length - 1; i++) {
+                otherSum += vis[i].getBoundingClientRect().width;
+            }
+            const lastW = Math.max(48, Math.round(containerW - otherSum));
+            lastTh.style.width = lastW + 'px';
+            lastTh.style.minWidth = lastW + 'px';
+            const lastKey = Array.from(lastTh.classList).find(c => c.startsWith('col-')) || ('col_' + Array.from(headers).indexOf(lastTh));
+            savedWidths[lastKey] = lastW;
+            savedWidths._containerW = Math.round(containerW);
+        };
+
+        headers.forEach((th, idx) => {
+            const colKey = Array.from(th.classList).find(c => c.startsWith('col-')) || ('col_' + idx);
+            if (hasSaved) {
+                const targetWidth = savedWidths[colKey] ? Math.max(48, savedWidths[colKey]) : measuredWidths[idx];
+                if (targetWidth) {
+                    th.style.width = targetWidth + 'px';
+                    th.style.minWidth = targetWidth + 'px';
+                }
+            }
+
+            if (th.querySelector('.qb-col-resizer')) return;
+
+            const resizer = document.createElement('div');
+            resizer.className = 'qb-col-resizer';
+            resizer.title = 'Drag to resize column';
+            th.appendChild(resizer);
+
+            resizer.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // Lock all current widths before switching to fixed layout so other columns don't jump
+                headers.forEach((h) => {
+                    const w = h.getBoundingClientRect().width;
+                    h.style.width = w + 'px';
+                    h.style.minWidth = w + 'px';
+                });
+                tableEl.style.setProperty('table-layout', 'fixed', 'important');
+                tableEl.style.setProperty('width', '100%', 'important');
+
+                const visibleHeaders = getVisibleHeaders();
+                const lastTh = visibleHeaders.length ? visibleHeaders[visibleHeaders.length - 1] : null;
+                const lastColKey = lastTh ? (Array.from(lastTh.classList).find(c => c.startsWith('col-')) || ('col_' + Array.from(headers).indexOf(lastTh))) : null;
+                const containerW = tableEl.parentElement ? tableEl.parentElement.clientWidth : tableEl.getBoundingClientRect().width;
+
+                let otherColsSum = 0;
+                if (lastTh) {
+                    visibleHeaders.forEach(vh => {
+                        if (vh !== th && vh !== lastTh) {
+                            otherColsSum += vh.getBoundingClientRect().width;
+                        }
+                    });
+                }
+
+                const startX = e.pageX;
+                const startWidth = th.getBoundingClientRect().width;
+                resizer.classList.add('resizing');
+
+                function onMouseMove(ev) {
+                    const newWidth = Math.max(40, Math.round(startWidth + (ev.pageX - startX)));
+                    th.style.width = newWidth + 'px';
+                    th.style.minWidth = newWidth + 'px';
+                    savedWidths[colKey] = newWidth;
+
+                    // Keep table filling 100% width: any freed space goes to lastTh,
+                    // and widening th pulls space back from lastTh first.
+                    if (lastTh && th !== lastTh && containerW > 0) {
+                        const newLastWidth = Math.max(40, Math.round(containerW - otherColsSum - newWidth));
+                        lastTh.style.width = newLastWidth + 'px';
+                        lastTh.style.minWidth = newLastWidth + 'px';
+                        if (lastColKey) {
+                            savedWidths[lastColKey] = newLastWidth;
+                        }
+                    }
+                }
+
+                function onMouseUp() {
+                    resizer.classList.remove('resizing');
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                    rebalanceLastColumn();
+                    try {
+                        localStorage.setItem(storageKey, JSON.stringify(savedWidths));
+                    } catch (err) {}
+                }
+
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            });
+        });
+
+        if (hasSaved) {
+            tableEl.style.setProperty('width', '100%', 'important');
+            rebalanceLastColumn();
+        }
+
+        if (!tableEl._qbResizeBound) {
+            tableEl._qbResizeBound = true;
+            let resizeTimer = null;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function() {
+                    if (tableEl.style.tableLayout === 'fixed') {
+                        const newContainerW = tableEl.parentElement ? tableEl.parentElement.clientWidth : tableEl.getBoundingClientRect().width;
+                        const prevW = Number(savedWidths._containerW) || 0;
+                        if (prevW > 0 && newContainerW > 0 && Math.abs(newContainerW - prevW) > 4) {
+                            const ratio = newContainerW / prevW;
+                            getVisibleHeaders().forEach((h, i) => {
+                                const k = Array.from(h.classList).find(c => c.startsWith('col-')) || ('col_' + i);
+                                const curW = h.getBoundingClientRect().width;
+                                const scaled = Math.max(48, Math.round(curW * ratio));
+                                h.style.width = scaled + 'px';
+                                h.style.minWidth = scaled + 'px';
+                                savedWidths[k] = scaled;
+                            });
+                            rebalanceLastColumn();
+                        }
+                    }
+                }, 120);
+            });
+        }
+    }
+
+    // Initialize resizable columns on main receipt grid
+    $(function() {
+        try {
+            localStorage.removeItem('qb_main_grid_col_widths');
+            localStorage.removeItem('qb_main_grid_col_widths_v2');
+            localStorage.removeItem('qb_main_grid_col_widths_v3');
+        } catch (e) {}
+        initResizableTableColumns(document.getElementById('qbMainGridTable'), 'qb_main_grid_col_widths_v4');
+    });
 
     function fetchAndShowItemDropdown(term = '') {
         $custResults.hide();
@@ -5317,10 +5948,11 @@ $(document).ready(function() {
         });
     }
 
-    // Click on Item Input -> Open Dropdown only if text has been entered
-    $itemInput.on('click', function() {
+    // Click on Item Input -> Open Dropdown immediately (even when empty)
+    $itemInput.on('click', function(e) {
+        e.stopPropagation();
         const val = $(this).val().trim();
-        if (val.length > 0 && !$itemResults.is(':visible')) {
+        if (!$itemResults.is(':visible')) {
             fetchAndShowItemDropdown(val);
         }
     });
@@ -5378,10 +6010,13 @@ $(document).ready(function() {
                 data: { term: term, for: 'sale' },
                 success: function(data) {
                     const results = data.results || [];
-                    if (results.length > 0) {
+                    const activeResults = results.filter(r => isVariantActive(r));
+                    if (activeResults.length > 0) {
                         $itemInput.val('').focus();
                         $itemResults.hide().empty();
-                        proceedToAddItem(results[0]);
+                        proceedToAddItem(activeResults[0]);
+                    } else if (results.length > 0) {
+                        Swal.fire('Variant Disabled', 'This variant is disabled and cannot be added to a sale.', 'warning');
                     }
                 }
             });
@@ -5455,7 +6090,7 @@ $(document).ready(function() {
         }
 
         let html = `
-            <div class="px-2 py-1 bg-light border-bottom text-muted d-flex justify-content-between align-items-center" style="font-size: 10.5px; font-weight: 600;">
+            <div class="px-2 py-2 bg-light border-bottom text-dark d-flex justify-content-between align-items-center" style="font-size: 13px; font-weight: 700;">
                 <span><i class="fas fa-user-friends me-1 text-primary"></i> CUSTOMERS (${customers.length})</span>
                 <a href="javascript:void(0)" onclick="openOdooCustomerPicker(); $custResults.hide();" class="text-primary text-decoration-none fw-bold"><i class="fas fa-external-link-alt me-1"></i> Full Directory (F2)</a>
             </div>
@@ -5469,23 +6104,23 @@ $(document).ready(function() {
 
             let balBadge = '';
             if (prev > 0) {
-                balBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-1">Dues: Rs. ${prev.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
+                balBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1" style="font-size: 13px; font-weight: 700;">Dues: Rs. ${prev.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
             } else if (prev < 0) {
-                balBadge = `<span class="badge bg-success-subtle text-success border border-success-subtle px-1">Adv: Rs. ${Math.abs(prev).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
+                balBadge = `<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size: 13px; font-weight: 700;">Adv: Rs. ${Math.abs(prev).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
             } else {
-                balBadge = `<span class="badge bg-light text-muted border px-1">Bal: Rs. 0.00</span>`;
+                balBadge = `<span class="badge bg-light text-dark border px-2 py-1" style="font-size: 13px; font-weight: 600;">Bal: Rs. 0.00</span>`;
             }
 
             html += `
-            <div class="qb-autocomplete-item qb-customer-search-item ${index === 0 ? 'selected' : ''}" data-json='${JSON.stringify(c).replace(/'/g, "&apos;")}'>
+            <div class="qb-autocomplete-item qb-customer-search-item ${index === 0 ? 'selected' : ''}" data-json='${JSON.stringify(c).replace(/'/g, "&apos;")}' style="font-size: 13px; padding: 8px 10px;">
                 <div class="d-flex align-items-center gap-2" style="flex: 1; min-width: 0;">
-                    <div style="width:26px; height:26px; border-radius:50%; background:${bgCol}; color:#fff; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${initials}</div>
+                    <div style="width:32px; height:32px; border-radius:50%; background:${bgCol}; color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${initials}</div>
                     <div style="min-width: 0;">
-                        <div class="text-truncate">
-                            <strong class="text-dark">${c.customer_name}</strong>
-                            <small class="text-muted ms-1 font-monospace">(${c.customer_id || ''})</small>
+                        <div class="text-truncate" style="font-size: 13px;">
+                            <strong style="color: #0f172a; font-size: 13px; font-weight: 700;">${c.customer_name}</strong>
+                            <span class="ms-1 font-monospace" style="color: #334155; font-size: 13px; font-weight: 600;">(${c.customer_id || ''})</span>
                         </div>
-                        ${c.mobile ? '<small class="text-secondary"><i class="fas fa-phone-alt me-1" style="font-size:9px;"></i>' + c.mobile + '</small>' : ''}
+                        ${c.mobile ? '<div style="color: #1e293b; font-size: 13px; font-weight: 500;"><i class="fas fa-phone-alt me-1" style="font-size: 11px; color: #2563eb;"></i>' + c.mobile + '</div>' : ''}
                     </div>
                 </div>
                 <div class="text-end flex-shrink-0 ms-2">
@@ -5496,7 +6131,7 @@ $(document).ready(function() {
 
         html += `
             </div>
-            <div class="p-2 border-top bg-light d-flex justify-content-between align-items-center" style="font-size:11px;">
+            <div class="p-2 border-top bg-light d-flex justify-content-between align-items-center" style="font-size:13px;">
                 <a href="javascript:void(0)" onclick="openQuickWalkinModal(); $custResults.hide();" class="text-warning-emphasis fw-bold text-decoration-none">
                     <i class="fas fa-walking me-1"></i> Quick Walk-in (F3)
                 </a>
@@ -5526,10 +6161,11 @@ $(document).ready(function() {
         });
     }
 
-    // Click on Customer Input -> Open Dropdown only if text has been entered
-    $custInput.on('click', function() {
+    // Click on Customer Input -> Open Dropdown immediately (even when empty)
+    $custInput.on('click', function(e) {
+        e.stopPropagation();
         const val = $(this).val().trim();
-        if (val.length > 0 && !$custResults.is(':visible')) {
+        if (!$custResults.is(':visible')) {
             fetchAndShowCustDropdown(val);
         }
     });
@@ -5610,16 +6246,16 @@ $(document).ready(function() {
         const bgCol = getAvatarColor(c.customer_name);
 
         // Update Odoo-style customer banner
-        $('#qbCustomerAvatarBadge').text(initials).css('background', bgCol).show();
+        $('#qbCustomerAvatarBadge').text(initials).css('background', bgCol).data('custCode', c.customer_id || '').show();
         $('#qbCustomerStatusLabel').html(`<span class="text-dark fw-bold">${c.customer_name}</span>`);
 
         let balBadge = '';
         if (prev > 0) {
-            balBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1">Ledger: Rs. ${prev.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} (Dues)</span>`;
+            balBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1" style="font-size: 11px;">Ledger: Rs. ${prev.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} (Dues)</span>`;
         } else if (prev < 0) {
-            balBadge = `<span class="badge bg-success-subtle text-success border border-success-subtle ms-1">Ledger: Rs. ${Math.abs(prev).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} (Advance)</span>`;
+            balBadge = `<span class="badge bg-success-subtle text-success border border-success-subtle ms-1" style="font-size: 11px;">Ledger: Rs. ${Math.abs(prev).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} (Advance)</span>`;
         } else {
-            balBadge = `<span class="badge bg-light text-muted border ms-1">Ledger: Rs. 0.00</span>`;
+            balBadge = `<span class="badge bg-light text-muted border ms-1" style="font-size: 11px;">Ledger: Rs. 0.00</span>`;
         }
 
         $('#qbCustomerDetailsText').html(`[Code: ${c.customer_id || '-'}] | Mobile: ${c.mobile || '-'} ${balBadge}`);
@@ -5658,7 +6294,7 @@ $(document).ready(function() {
         $('#qbCustomerAvatarBadge').text(initials).css('background', '#d97706').show();
         $('#qbCustomerStatusLabel').html(`<span class="text-dark fw-bold">${name === 'Walk-in Customer' ? 'Walk-in Customer' : 'Walk-in: ' + name}</span>`);
 
-        let details = '<span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace">Walk-in</span>';
+        let details = '<span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace" style="font-size: 11px;">Walk-in</span>';
         if (phone) details += ` <span class="text-secondary ms-1"><i class="fas fa-phone-alt me-1" style="font-size:9.5px;"></i>${phone}</span>`;
         if (address) details += ` <span class="text-secondary ms-1 text-truncate" style="max-width:180px;"><i class="fas fa-map-marker-alt me-1" style="font-size:9.5px;"></i>${address}</span>`;
         $('#qbCustomerDetailsText').html(details);
@@ -5854,11 +6490,11 @@ $(document).ready(function() {
 
             let balBadge = '';
             if (prev > 0) {
-                balBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="fas fa-arrow-circle-up me-1"></i> Dues: Rs. ${prev.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
+                balBadge = `<span class="badge bg-danger-subtle text-danger border border-danger-subtle" style="font-size:12px;"><i class="fas fa-arrow-circle-up me-1"></i> Dues: Rs. ${prev.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
             } else if (prev < 0) {
-                balBadge = `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fas fa-arrow-circle-down me-1"></i> Adv: Rs. ${Math.abs(prev).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
+                balBadge = `<span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:12px;"><i class="fas fa-arrow-circle-down me-1"></i> Adv: Rs. ${Math.abs(prev).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
             } else {
-                balBadge = `<span class="badge bg-light text-muted border">Bal: Rs. 0.00</span>`;
+                balBadge = `<span class="badge bg-light text-muted border" style="font-size:12px;">Bal: Rs. 0.00</span>`;
             }
 
             html += `
@@ -5868,11 +6504,11 @@ $(document).ready(function() {
                     <div style="flex:1; min-width:0;">
                         <div class="d-flex align-items-center justify-content-between">
                             <span class="odoo-card-name" title="${c.customer_name}">${c.customer_name}</span>
-                            ${isSelected ? '<span class="badge bg-success text-white px-2 py-0" style="font-size:10px;"><i class="fas fa-check me-1"></i> Active</span>' : ''}
+                            ${isSelected ? '<span class="badge bg-success text-white px-2 py-0" style="font-size:12px;"><i class="fas fa-check me-1"></i> Active</span>' : ''}
                         </div>
                         <div class="text-secondary small font-monospace mt-1">
-                            <span class="badge bg-light text-dark border" style="font-size:10.5px;">${c.customer_id || 'ID: ' + c.id}</span>
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1" style="font-size:10px;">${c.customer_type || 'Main Customer'}</span>
+                            <span class="badge bg-light text-dark border" style="font-size:12px;">${c.customer_id || 'ID: ' + c.id}</span>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1" style="font-size:12px;">${c.customer_type || 'Main Customer'}</span>
                         </div>
                     </div>
                 </div>
@@ -5884,7 +6520,7 @@ $(document).ready(function() {
 
                 <div class="odoo-card-footer">
                     <div>${balBadge}</div>
-                    <button type="button" class="btn btn-sm ${isSelected ? 'btn-success' : 'btn-outline-primary'} py-0 px-2 fw-bold" style="font-size:11px;">
+                    <button type="button" class="btn btn-sm ${isSelected ? 'btn-success' : 'btn-outline-primary'} py-0 px-2 fw-bold" style="font-size:12px;">
                         ${isSelected ? '<i class="fas fa-check me-1"></i> Selected' : 'Select'}
                     </button>
                 </div>
@@ -6052,6 +6688,7 @@ $(document).ready(function() {
 
         const rawPrice = parseFloat(item.price || item.retail_price || item.sale_price_per_piece || 0);
         const itemNumber = item.sku || item.item_code || item.serial_no || (pId || '457');
+        const uniqueCode = item.item_number ? String(item.item_number).trim() : '';
         const parsed = window.parseItemDetailsClean(item);
         const itemName = parsed.itemName;
         const vendorDesc = item.vendor_desc || item.category || item.brand || item.product_name || 'Khunty';
@@ -6124,6 +6761,7 @@ $(document).ready(function() {
             productId: pId,
             image: itemImg,
             itemNumber: itemNumber,
+            uniqueCode: uniqueCode,
             itemName: itemName,
             vendorDesc: vendorDesc,
             attribute: attribute,
@@ -6182,6 +6820,9 @@ $(document).ready(function() {
             if (typeof renderOrderTabs === 'function') {
                 renderOrderTabs();
             }
+            if (typeof window.updateHoldButtonState === 'function') {
+                window.updateHoldButtonState();
+            }
             return;
         }
 
@@ -6194,7 +6835,8 @@ $(document).ready(function() {
             const extPrice = (row.qty * row.price) - ((row.qty * row.price) * (row.discount / 100));
             const isRet = row.isReturn || row.qty < 0;
             const isSelected = (row.uid === selectedRowUid);
-            const rowClass = (isRet ? 'qb-return-row ' : '') + (isSelected ? 'qb-active-row' : '');
+            const stripeClass = (index % 2 === 1) ? 'qb-row-even ' : 'qb-row-odd ';
+            const rowClass = stripeClass + (isRet ? 'qb-return-row ' : '') + (isSelected ? 'qb-active-row' : '');
 
             let rSky = row.pCode || (window.encodeToPCode && row.price > 0 ? window.encodeToPCode(row.price) : '');
             let rRot = row.rotCode || (window.encodeToPCode && row.rootPrice > 0 ? window.encodeToPCode(row.rootPrice) : '');
@@ -6205,7 +6847,7 @@ $(document).ready(function() {
             const trHtml = `
             <tr class="${rowClass}" data-uid="${row.uid}" style="cursor: pointer;">
                 <td class="col-item-no">
-                    <strong>${row.itemNumber}</strong>
+                    <strong>${escapeHtml(row.uniqueCode || (row.raw && row.raw.item_number ? String(row.raw.item_number).trim() : '') || '-')}</strong>
                     ${returnBadgeHtml}
                 </td>
                 <td class="col-image text-center align-middle" style="padding: 2px 4px;">
@@ -6229,13 +6871,14 @@ $(document).ready(function() {
                         ` : ''}
                     </div>
                 </td>
+                <td class="col-sales-desc">${row.salesDesc}</td>
                 <td class="col-vendor-desc">${row.vendorDesc}</td>
                 <td class="col-attribute">${row.attribute}</td>
                 <td class="col-size">
                     ${row.size}
                     ${pCodeHtml}
                 </td>
-                <td class="col-qty text-end fw-bold">${row.qty}</td>
+                <td class="col-qty text-end fw-bold">${row.qty} <span class="text-muted fw-semibold" style="font-size: 0.85em;">${escapeHtml(row.uomName || row.unit || 'Pcs')}</span></td>
                 <td class="col-price text-end" data-uid="${row.uid}" title="Click to edit price">
                     <div class="qb-price-inline-wrap">
                         <input type="number" 
@@ -6250,7 +6893,6 @@ $(document).ready(function() {
                     </div>
                 </td>
                 <td class="col-ext-price text-end fw-bold">${extPrice.toFixed(2)}</td>
-                <td class="col-sales-desc">${row.salesDesc}</td>
             </tr>`;
 
             $tbody.append(trHtml);
@@ -6288,6 +6930,9 @@ $(document).ready(function() {
         }
         if (typeof applySalesGridColVisibility === 'function') {
             applySalesGridColVisibility();
+        }
+        if (typeof window.updateHoldButtonState === 'function') {
+            window.updateHoldButtonState();
         }
     }
 
@@ -6848,11 +7493,11 @@ $(document).ready(function() {
                 orderPaymentAllocation.cashAmount = netRefundAmount;
                 orderPaymentAllocation.bankAmount = 0;
                 orderPaymentAllocation.khataAmount = 0;
-            } else if (orderPaymentAllocation.method === 'account' || orderPaymentAllocation.method === 'credit') {
+            } else if (orderPaymentAllocation.method === 'credit') {
                 orderPaymentAllocation.cashAmount = 0;
                 orderPaymentAllocation.bankAmount = 0;
                 orderPaymentAllocation.khataAmount = netRefundAmount;
-            } else if (orderPaymentAllocation.method === 'debit' || orderPaymentAllocation.method === 'check' || orderPaymentAllocation.method === 'gift') {
+            } else if (orderPaymentAllocation.method === 'account' || orderPaymentAllocation.method === 'debit' || orderPaymentAllocation.method === 'check' || orderPaymentAllocation.method === 'gift') {
                 orderPaymentAllocation.cashAmount = 0;
                 orderPaymentAllocation.bankAmount = netRefundAmount;
                 orderPaymentAllocation.khataAmount = 0;
@@ -6878,7 +7523,7 @@ $(document).ready(function() {
             $('.qb-amount-due-banner .qb-due-label').text('Amount Due');
 
             // Payment allocation adjustment on total change
-            if (isWalkin && (orderPaymentAllocation.method === 'account' || orderPaymentAllocation.method === 'credit' || orderPaymentAllocation.khataAmount > 0)) {
+            if (isWalkin && (orderPaymentAllocation.method === 'credit' || orderPaymentAllocation.khataAmount > 0)) {
                 orderPaymentAllocation.method = 'cash';
                 orderPaymentAllocation.cashAmount = grandTotal;
                 orderPaymentAllocation.bankAmount = 0;
@@ -6892,8 +7537,8 @@ $(document).ready(function() {
                 orderPaymentAllocation.khataAmount = 0;
             } else if (orderPaymentAllocation.method === 'account') {
                 orderPaymentAllocation.cashAmount = 0;
-                orderPaymentAllocation.bankAmount = 0;
-                orderPaymentAllocation.khataAmount = grandTotal;
+                orderPaymentAllocation.bankAmount = grandTotal;
+                orderPaymentAllocation.khataAmount = 0;
             } else if (orderPaymentAllocation.method === 'debit' || orderPaymentAllocation.method === 'check') {
                 orderPaymentAllocation.cashAmount = 0;
                 orderPaymentAllocation.bankAmount = grandTotal;
@@ -7119,8 +7764,13 @@ $(document).ready(function() {
                 badgeHtml = `<i class="fas fa-hand-holding-usd text-success me-1"></i> Cash Refund: <strong>${cashTitle} (Rs. ${orderPaymentAllocation.cashAmount.toFixed(2)})</strong>`;
             } else if (orderPaymentAllocation.method === 'debit' || orderPaymentAllocation.method === 'check' || orderPaymentAllocation.method === 'gift') {
                 badgeHtml = `<i class="fas fa-university text-primary me-1"></i> Bank Refund: <strong>${bankTitle} (Rs. ${orderPaymentAllocation.bankAmount.toFixed(2)})</strong>`;
-            } else if (orderPaymentAllocation.method === 'account' || orderPaymentAllocation.method === 'credit') {
+            } else if (orderPaymentAllocation.method === 'credit') {
                 badgeHtml = `<i class="fas fa-book text-warning me-1"></i> Credit to Ledger: <strong>${custName} Ledger (Rs. ${orderPaymentAllocation.khataAmount.toFixed(2)})</strong>`;
+            } else if (orderPaymentAllocation.method === 'account') {
+                const matchedAcc = (window.qbChartAccountsList || []).find(a => String(a.id) === String(bankAccId));
+                const accTitle = orderPaymentAllocation.selectedAccountTitle || (matchedAcc ? matchedAcc.title : bankTitle);
+                const accBal = matchedAcc ? parseFloat(matchedAcc.balance || 0) : parseFloat(orderPaymentAllocation.selectedAccountBalance || 0);
+                badgeHtml = `<i class="fas fa-book text-primary me-1"></i> Account Refund: <strong>${escapeHtml(accTitle)} (Rs. ${orderPaymentAllocation.bankAmount.toFixed(2)})</strong> <span class="badge bg-light text-dark border ms-1">Bal: Rs. ${accBal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
             }
         } else {
             if (orderPaymentAllocation.method === 'split') {
@@ -7143,7 +7793,10 @@ $(document).ready(function() {
                     badgeHtml = `<i class="fas fa-file-invoice text-warning me-1"></i> Credit: <strong>${custName} Ledger (Rs. ${orderPaymentAllocation.khataAmount.toFixed(2)})</strong>`;
                 }
             } else if (orderPaymentAllocation.method === 'account') {
-                badgeHtml = `<i class="fas fa-book text-warning me-1"></i> Account: <strong>${custName} Ledger (Rs. ${orderPaymentAllocation.khataAmount.toFixed(2)})</strong>`;
+                const matchedAcc = (window.qbChartAccountsList || []).find(a => String(a.id) === String(bankAccId));
+                const accTitle = orderPaymentAllocation.selectedAccountTitle || (matchedAcc ? matchedAcc.title : bankTitle);
+                const accBal = matchedAcc ? parseFloat(matchedAcc.balance || 0) : parseFloat(orderPaymentAllocation.selectedAccountBalance || 0);
+                badgeHtml = `<i class="fas fa-book text-primary me-1"></i> ${escapeHtml(accTitle)}: <strong>Rs. ${orderPaymentAllocation.bankAmount.toFixed(2)}</strong> <span class="badge bg-light text-dark border ms-1">Bal: Rs. ${accBal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
             } else {
                 badgeHtml = `<i class="fas fa-book text-secondary me-1"></i> Account: <strong>${cashTitle}</strong>`;
             }
@@ -7511,7 +8164,7 @@ $(document).ready(function() {
         } else if (khata > 0.009 && (cash > 0.009 || bank > 0.009)) {
             orderPaymentAllocation.method = 'split';
         } else if (khata > 0.009) {
-            orderPaymentAllocation.method = 'account';
+            orderPaymentAllocation.method = 'credit';
         } else if (bank > 0.009 && cash > 0.009) {
             orderPaymentAllocation.method = 'split';
         } else if (bank > 0.009) {
@@ -7541,7 +8194,7 @@ $(document).ready(function() {
     // ==============================================================
     // 6. PAYMENT TABS INTERACTION
     // ==============================================================
-    $('.qb-pay-tab').on('click', function() {
+    $(document).on('click', '.qb-pay-tab', function() {
         const m = $(this).data('method');
         const rawTotal = parseFloat($('#qbStatGrandTotal').text()) || 0;
         const isNetRefund = (rawTotal < -0.009);
@@ -7575,43 +8228,8 @@ $(document).ready(function() {
         }
 
         if (m === 'account') {
-            if (isWalkin) {
-                Swal.fire({
-                    title: 'Customer Required',
-                    text: isNetRefund
-                        ? 'Walk-in customer ledger refund is not possible because walk-in customers do not have a ledger. Please return cash or transfer via bank, or select a customer.'
-                        : 'Account (Ledger) sale is only for registered / main customers. Walk-in customer must pay full amount. Please select a customer first.',
-                    icon: 'warning',
-                    confirmButtonText: '<i class="fas fa-user-plus me-1"></i> Select Customer',
-                    confirmButtonColor: '#2563eb'
-                }).then(() => {
-                    $('#qbCustomerSearchInput').focus();
-                });
-                return;
-            }
-
-            $('.qb-pay-tab').removeClass('active');
-            $(this).addClass('active');
-            currentActivePaymentMethod = 'account';
-
-            orderPaymentAllocation.method = 'account';
-            orderPaymentAllocation.cashAmount = 0;
-            orderPaymentAllocation.bankAmount = 0;
-            orderPaymentAllocation.khataAmount = grandTotal;
-            orderPaymentAllocation.extraSplits = [];
-
-            if (isNetRefund) {
-                $('#qbAmountDueVal').text('Rs. ' + grandTotal.toFixed(2));
-            } else {
-                $('#qbAmountDueVal').text(grandTotal.toFixed(2));
-            }
-            $('#inputCashReceived').val('0.00');
-            $('#inputCardAmount').val('0.00');
-            $('#inputPaymentMethod').val('account');
-
-            syncPaymentAccounts();
-            if (typeof saveCurrentOrderState === 'function') {
-                saveCurrentOrderState();
+            if (typeof window.openChartAccountPickerModal === 'function') {
+                window.openChartAccountPickerModal();
             }
             return;
         }
@@ -7672,6 +8290,100 @@ $(document).ready(function() {
         if (typeof saveCurrentOrderState === 'function') {
             saveCurrentOrderState();
         }
+    });
+
+    // Chart of Accounts Picker Modal (Account button)
+    window.renderChartAccountPickerRows = function(filterTerm = '') {
+        const list = Array.isArray(window.qbChartAccountsList) ? window.qbChartAccountsList : [];
+        const q = String(filterTerm || '').trim().toLowerCase();
+        const filtered = q
+            ? list.filter(a =>
+                String(a.title || '').toLowerCase().includes(q) ||
+                String(a.head || '').toLowerCase().includes(q) ||
+                String(a.code || '').toLowerCase().includes(q)
+            )
+            : list;
+
+        const $tbody = $('#qbChartAccountPickerBody');
+        if (!filtered.length) {
+            $tbody.html('<tr><td colspan="5" class="text-center text-muted py-4">No matching accounts found.</td></tr>');
+            return;
+        }
+
+        const selectedId = String(orderPaymentAllocation.bankAccountId || '');
+        let html = '';
+        filtered.forEach(acc => {
+            const bal = parseFloat(acc.balance || 0);
+            const balFormatted = Math.abs(bal).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const balText = (bal < 0 ? '-' : '') + 'Rs. ' + balFormatted;
+            const balClass = bal < 0 ? 'text-danger' : 'text-success';
+            const isActive = (currentActivePaymentMethod === 'account' && String(acc.id) === selectedId);
+            html += `
+                <tr class="qb-chart-acc-row ${isActive ? 'table-primary' : ''}" data-acc-id="${acc.id}" style="cursor: pointer; font-size: 14px; color: #000000;">
+                    <td class="fw-bold" style="color: #000000 !important; font-size: 14px !important;">${escapeHtml(acc.title)}</td>
+                    <td style="font-size: 14px !important;"><span class="badge bg-light border" style="color: #000000 !important; font-size: 14px !important;">${escapeHtml(acc.head || 'Account')}</span></td>
+                    <td class="font-monospace" style="color: #000000 !important; font-size: 14px !important;">${escapeHtml(acc.code || '-')}</td>
+                    <td class="text-end font-monospace fw-bold ${balClass}" style="font-size: 14px !important;">${balText}</td>
+                    <td class="text-center" style="font-size: 14px !important;">
+                        <button type="button" class="btn btn-xs btn-primary px-2 py-0 btn-select-chart-acc" data-acc-id="${acc.id}" style="font-size: 14px !important;">
+                            ${isActive ? 'Selected' : 'Select'}
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+        $tbody.html(html);
+    };
+
+    window.openChartAccountPickerModal = function() {
+        $('#qbChartAccountSearchInput').val('');
+        window.renderChartAccountPickerRows('');
+        $('#modalChartAccountPicker').modal('show');
+        setTimeout(() => { $('#qbChartAccountSearchInput').focus(); }, 200);
+    };
+
+    $(document).on('input', '#qbChartAccountSearchInput', function() {
+        window.renderChartAccountPickerRows($(this).val());
+    });
+
+    $(document).on('click', '.qb-chart-acc-row, .btn-select-chart-acc', function(e) {
+        e.stopPropagation();
+        const accId = $(this).data('acc-id');
+        const acc = (window.qbChartAccountsList || []).find(a => String(a.id) === String(accId));
+        if (!acc) return;
+
+        const rawTotal = parseFloat($('#qbStatGrandTotal').text()) || 0;
+        const isNetRefund = (rawTotal < -0.009);
+        const grandTotal = isNetRefund ? Math.abs(rawTotal) : Math.max(0, rawTotal);
+
+        $('.qb-pay-tab').removeClass('active');
+        $('.qb-pay-tab[data-method="account"]').addClass('active');
+        currentActivePaymentMethod = 'account';
+
+        orderPaymentAllocation.method = 'account';
+        orderPaymentAllocation.cashAmount = 0;
+        orderPaymentAllocation.bankAmount = grandTotal;
+        orderPaymentAllocation.khataAmount = 0;
+        orderPaymentAllocation.bankAccountId = acc.id;
+        orderPaymentAllocation.selectedAccountTitle = acc.title;
+        orderPaymentAllocation.selectedAccountBalance = parseFloat(acc.balance || 0);
+        orderPaymentAllocation.extraSplits = [];
+
+        if (isNetRefund) {
+            $('#qbAmountDueVal').text('Rs. ' + grandTotal.toFixed(2));
+        } else {
+            $('#qbAmountDueVal').text('0.00');
+        }
+        $('#inputCashReceived').val('0.00');
+        $('#inputCardAmount').val(grandTotal.toFixed(2));
+        $('#inputPaymentMethod').val('account');
+
+        syncPaymentAccounts();
+        if (typeof saveCurrentOrderState === 'function') {
+            saveCurrentOrderState();
+        }
+
+        $('#modalChartAccountPicker').modal('hide');
     });
 
     // ==============================================================
@@ -7764,7 +8476,7 @@ $(document).ready(function() {
             const badgeClass = isStock ? 'in-stock' : 'out-stock';
             const badgeText = isStock ? `${stockQty} in stock` : 'Out of stock';
             const price = parseFloat(p.price || 0).toFixed(2);
-            const varBadge = hasVar ? `<span class="badge" style="background:#f3e8ff; color:#714b67; border:1px solid #d8b4fe; font-size:10px; font-weight:700;">▦ Matrix</span>` : '';
+            const varBadge = hasVar ? `<span class="badge" style="background:#f3e8ff; color:#714b67; border:1px solid #d8b4fe; font-size:1rem; font-weight:700;">▦ Matrix</span>` : '';
             const itemName = p.name || p.item_name || ('Item #' + p.id);
             const safeName = escapeHtml(itemName);
             const skuText = p.sku || p.item_code || ('#' + p.id);
@@ -7781,7 +8493,7 @@ $(document).ready(function() {
             if (currentQ && Array.isArray(p.variant_numbers)) {
                 const matchedV = p.variant_numbers.find(vn => String(vn).toLowerCase().includes(currentQ));
                 if (matchedV) {
-                    matchedVarBadge = `<span class="badge" style="background: #1e3a8a; color: #fff; font-size: 9.5px; font-weight: 700; padding: 2px 5px;" title="Matched Variant #${escapeHtml(matchedV)}">Var #${escapeHtml(matchedV)}</span>`;
+                    matchedVarBadge = `<span class="badge" style="background: #1e3a8a; color: #fff; font-size: 1rem; font-weight: 700; padding: 2px 5px;" title="Matched Variant #${escapeHtml(matchedV)}">Var #${escapeHtml(matchedV)}</span>`;
                 }
             }
 
@@ -8227,6 +8939,9 @@ $(document).ready(function() {
 
             updateMatrixPickerCombinations(product, variants, attrKeys);
         });
+
+        // Apply initial disabled states for universally disabled/excluded attribute values
+        updateMatrixPickerCombinations(product, variants, attrKeys);
     }
 
     function extractProductAttributesForPicker(product, variants) {
@@ -8342,7 +9057,7 @@ $(document).ready(function() {
                 testAttrs[attrKey] = val;
 
                 const hasValidVariant = variants.some(v => {
-                    return Object.entries(testAttrs).every(([k, vVal]) => {
+                    return isVariantActive(v) && Object.entries(testAttrs).every(([k, vVal]) => {
                         return !vVal || v._attrs[k] === vVal;
                     });
                 });
@@ -8369,7 +9084,11 @@ $(document).ready(function() {
                 return attrKeys.every(k => v._attrs[k] === currentSelectedMatrixAttrs[k]);
             });
 
-            if (matched) {
+            if (matched && !isVariantActive(matched)) {
+                currentMatchedMatrixVariant = null;
+                $('#pickerSelectedVariantInfo').html('<span class="text-danger small"><i class="fas fa-ban me-1"></i> This variant is disabled</span>');
+                $('#btnPickerAddMatrixVariant').prop('disabled', true).html('<i class="fas fa-ban me-1"></i> Disabled');
+            } else if (matched) {
                 currentMatchedMatrixVariant = matched;
 
                 const salePrice = matched.retail_price !== undefined ? matched.retail_price : (matched.price !== undefined ? matched.price : (product.sale_price_per_piece || 0));
@@ -8418,8 +9137,8 @@ $(document).ready(function() {
                     <strong class="text-dark text-capitalize font-monospace" style="font-size: 12px; margin-left: 4px;">${escapeHtml(matched.name || product.item_name)}</strong>
                     ${vSerial ? `<span class="badge font-monospace" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 11px; padding: 3px 7px; border-radius: 4px; margin-left: 4px;">[${escapeHtml(vSerial)}]</span>` : ''}
                     ${vLocation ? `<span class="badge font-monospace" style="background: #f8fafc; color: #334155; border: 1px solid #e2e8f0; font-size: 11px; padding: 3px 7px; border-radius: 4px; margin-left: 4px;"><i class="fas fa-map-marker-alt text-danger" style="margin-right: 4px;"></i>${escapeHtml(vLocation)}</span>` : ''}
-                    <span class="badge font-monospace" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 11px; padding: 3px 7px; border-radius: 4px; margin-left: 4px;">Sky: ${escapeHtml(vSkyPCode)}</span>
-                    <span class="badge font-monospace" style="background: #f0fdf4; color: #065f46; border: 1px solid #bbf7d0; font-size: 11px; padding: 3px 7px; border-radius: 4px; margin-left: 4px;">Rot: ${escapeHtml(vRotPCode)}</span>
+                    <span class="badge font-monospace d-none" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 11px; padding: 3px 7px; border-radius: 4px; margin-left: 4px;">Sky: ${escapeHtml(vSkyPCode)}</span>
+                    <span class="badge font-monospace d-none" style="background: #f0fdf4; color: #065f46; border: 1px solid #bbf7d0; font-size: 11px; padding: 3px 7px; border-radius: 4px; margin-left: 4px;">Rot: ${escapeHtml(vRotPCode)}</span>
                     <span class="text-muted small" style="margin-left: 6px;">(Stock: <strong>${stockQty}</strong> ${unit})</span>
                 `);
 
@@ -8480,12 +9199,16 @@ $(document).ready(function() {
             const pCode = combP || '-';
             const price = parseFloat(v.retail_price !== undefined ? v.retail_price : (v.price || 0)).toFixed(2);
             const isStock = stockPieces > 0;
+            const isActive = isVariantActive(v);
 
             const tr = `
-                <tr>
+                <tr class="${!isActive ? 'table-secondary' : ''}" ${!isActive ? 'style="opacity: 0.52;"' : ''}>
                     <td class="text-center font-monospace">${itemNum ? `<span class="badge" style="background:#1e3a8a; color:#fff; font-family:monospace; font-size:11px; padding:2px 6px;">#${escapeHtml(itemNum)}</span>` : '<span class="text-muted">-</span>'}</td>
                     <td class="text-center font-monospace">${escapeHtml(serialNo)}</td>
-                    <td><strong>${escapeHtml(v.name || (productBase ? productBase.item_name || productBase.name : 'Variant'))}</strong></td>
+                    <td>
+                        <strong>${escapeHtml(v.name || (productBase ? productBase.item_name || productBase.name : 'Variant'))}</strong>
+                        ${!isActive ? '<span class="badge bg-danger ms-1" style="font-size:9px;">Disabled</span>' : ''}
+                    </td>
                     <td class="text-center">${escapeHtml(size)}</td>
                     <td class="text-center"><span class="badge bg-light text-dark border">${escapeHtml(color)}</span></td>
                     <td class="text-center">
@@ -8498,10 +9221,10 @@ $(document).ready(function() {
                     </td>
                     <td class="text-end fw-bold text-dark">Rs. ${price}</td>
                     <td class="text-center">
-                        <button type="button" class="btn btn-sm btn-primary fw-bold px-2 py-1 btn-select-matrix-variant"
-                                data-variant='${JSON.stringify(v).replace(/'/g, "&apos;")}'>
-                            <i class="fas fa-check me-1"></i> Select
-                        </button>
+                        ${isActive
+                            ? `<button type="button" class="btn btn-sm btn-primary fw-bold px-2 py-1 btn-select-matrix-variant" data-variant='${JSON.stringify(v).replace(/'/g, "&apos;")}'><i class="fas fa-check me-1"></i> Select</button>`
+                            : `<button type="button" class="btn btn-sm btn-secondary fw-bold px-2 py-1" disabled title="This variant is disabled"><i class="fas fa-ban me-1"></i> Disabled</button>`
+                        }
                     </td>
                 </tr>
             `;
@@ -8649,6 +9372,10 @@ $(document).ready(function() {
 
     window.proceedToAddItem = function(item) {
         if (!item) return;
+        if (!isVariantActive(item)) {
+            Swal.fire('Variant Disabled', 'This variant is disabled and cannot be added to a sale.', 'warning');
+            return;
+        }
         const meta = extractItemMetadata(item);
         pendingSaleItem = meta;
 
@@ -9502,8 +10229,8 @@ $(document).ready(function() {
             }
         }
 
-        const unpaidKhata = (typeof orderPaymentAllocation !== 'undefined' && orderPaymentAllocation.khataAmount) ? orderPaymentAllocation.khataAmount : (currentActivePaymentMethod === 'account' || currentActivePaymentMethod === 'credit' ? (parseFloat($('#qbStatGrandTotal').text()) || 0) : 0);
-        if (actionType === 'sale' && isWalkin && (unpaidKhata > 0.05 || currentActivePaymentMethod === 'account')) {
+        const unpaidKhata = (typeof orderPaymentAllocation !== 'undefined' && orderPaymentAllocation.khataAmount) ? orderPaymentAllocation.khataAmount : (currentActivePaymentMethod === 'credit' ? (parseFloat($('#qbStatGrandTotal').text()) || 0) : 0);
+        if (actionType === 'sale' && isWalkin && unpaidKhata > 0.05) {
             Swal.fire({
                 title: 'Customer Required',
                 text: 'Account / Ledger sale is only for registered / main customers. Walk-in customer must pay in full. Please select a customer first.',
@@ -9612,29 +10339,443 @@ $(document).ready(function() {
         });
     }
 
-    // "Put on Hold" (Booking Draft)
-    $('#btnPutOnHold').on('click', function() {
-        processSubmission('booking', function(savedId) {
-            Swal.fire({
-                title: 'Put on Hold',
-                text: `Sales Receipt placed on hold / booking (ID #${savedId}).`,
-                icon: 'info',
-                timer: 1500,
-                showConfirmButton: false
-            }).then(() => {
-                if (orders.length > 1) {
-                    orders.splice(activeOrderIndex, 1);
-                    orders.forEach((o, i) => o.number = i + 1);
-                    if (activeOrderIndex >= orders.length) activeOrderIndex = orders.length - 1;
-                    loadOrderState(activeOrderIndex);
-                } else {
-                    orders[0] = createEmptyOrder(1);
-                    loadOrderState(0);
-                    refreshInvoiceNumber();
+    // ==============================================================
+    // QUICKBOOKS POS STYLE: PUT ON HOLD & HELD RECEIPTS SYSTEM
+    // ==============================================================
+    const HELD_RECEIPTS_STORAGE_KEY = 'kent_qb_held_receipts_v1';
+    let selectedHeldId = null;
+    let showHeldDetailsPane = false;
+
+    function getHeldReceipts() {
+        try {
+            const raw = localStorage.getItem(HELD_RECEIPTS_STORAGE_KEY);
+            const list = raw ? JSON.parse(raw) : [];
+            return Array.isArray(list) ? list : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveHeldReceipts(list) {
+        try {
+            localStorage.setItem(HELD_RECEIPTS_STORAGE_KEY, JSON.stringify(list || []));
+        } catch (e) {}
+    }
+
+    window.updateHoldButtonState = function() {
+        const $btn = $('#btnPutOnHold');
+        if (!$btn.length) return;
+        const heldCount = getHeldReceipts().length;
+
+        if (gridRows.length > 0) {
+            $btn.html('Put on Hold').attr('title', 'Put current receipt on hold');
+        } else if (heldCount > 0) {
+            $btn.html(`Held Receipts <span class="badge bg-warning text-dark ms-1" style="font-size:10px;">${heldCount}</span>`).attr('title', 'View & Unhold held receipts');
+        } else {
+            $btn.html('Put on Hold').attr('title', 'Add items to put receipt on hold');
+        }
+    };
+
+    function formatHeldDateTime(isoStr) {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return isoStr || '-';
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
+               d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+
+    function renderHeldReceiptDetails(rec) {
+        const $pane = $('#heldDetailsPane');
+        if (!showHeldDetailsPane || !rec) {
+            $pane.addClass('d-none').removeClass('d-flex');
+            return;
+        }
+        $pane.removeClass('d-none').addClass('d-flex');
+
+        $('#heldDetailDate').text('Date ' + formatHeldDateTime(rec.heldAt));
+        $('#heldDetailCashier').text(rec.cashier || 'Staff');
+        $('#heldDetailCustomer').text(rec.customerDisplayName || 'Walk-in Customer');
+        $('#heldDetailPaymentMethod').text((rec.paymentMethod || 'cash').toUpperCase());
+
+        const $itemsBody = $('#heldDetailItemsBody').empty();
+        (rec.gridRows || []).forEach(r => {
+            const qty = parseFloat(r.qty || 0);
+            const price = parseFloat(r.price || 0);
+            $itemsBody.append(`
+                <tr>
+                    <td class="fw-semibold text-dark">${escapeHtml(r.itemName || 'Item')}</td>
+                    <td class="text-secondary">${escapeHtml(r.attribute || '-')}</td>
+                    <td class="text-secondary">${escapeHtml(r.size || '-')}</td>
+                    <td class="text-end">${qty}</td>
+                    <td class="text-end">${price.toFixed(2)}</td>
+                </tr>
+            `);
+        });
+
+        $('#heldDetailSubtotal').text('Rs. ' + parseFloat(rec.subTotal || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        $('#heldDetailDiscount').text('Rs. ' + parseFloat(rec.discountAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        $('#heldDetailTotal').text('Rs. ' + parseFloat(rec.grandTotal || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    }
+
+    function renderHeldReceiptsTable() {
+        const allHeld = getHeldReceipts();
+        const q = ($('#heldReceiptsSearch').val() || '').trim().toLowerCase();
+        const daysFilter = $('#heldReceiptsDateFilter').val() || '30';
+        const now = Date.now();
+
+        const filtered = allHeld.filter(rec => {
+            if (daysFilter !== 'all') {
+                const days = parseInt(daysFilter, 10);
+                const heldMs = new Date(rec.heldAt).getTime();
+                if (!isNaN(heldMs)) {
+                    if (days === 1) {
+                        const todayStr = new Date().toDateString();
+                        if (new Date(heldMs).toDateString() !== todayStr) return false;
+                    } else if ((now - heldMs) > days * 86400000) {
+                        return false;
+                    }
                 }
+            }
+            if (q) {
+                const haystack = [
+                    rec.customerDisplayName || '',
+                    rec.cashier || '',
+                    formatHeldDateTime(rec.heldAt),
+                    ...(rec.gridRows || []).map(r => r.itemName || '')
+                ].join(' ').toLowerCase();
+                if (!haystack.includes(q)) return false;
+            }
+            return true;
+        });
+
+        $('#heldReceiptsCountBadge').text(`${allHeld.length} Held`);
+        const $tbody = $('#heldReceiptsTableBody').empty();
+
+        if (!filtered.length) {
+            selectedHeldId = null;
+            $tbody.html(`
+                <tr>
+                    <td colspan="9" class="text-center py-5 text-muted">
+                        <i class="fas fa-inbox fa-2x mb-2 d-block text-secondary"></i>
+                        No held receipts found.
+                    </td>
+                </tr>
+            `);
+            $('#btnUnholdSelected, #btnDeleteHeldReceipt, #btnReprintHeld').prop('disabled', true);
+            renderHeldReceiptDetails(null);
+            return;
+        }
+
+        if (!selectedHeldId || !filtered.find(r => r.holdId === selectedHeldId)) {
+            selectedHeldId = filtered[0].holdId;
+        }
+
+        let selectedRec = null;
+        filtered.forEach(rec => {
+            const isSel = (rec.holdId === selectedHeldId);
+            if (isSel) selectedRec = rec;
+            $tbody.append(`
+                <tr class="held-receipt-row ${isSel ? 'qb-held-selected' : ''}" data-hold-id="${escapeHtml(rec.holdId)}" style="cursor: pointer;">
+                    <td>${escapeHtml(formatHeldDateTime(rec.heldAt))}</td>
+                    <td>Held</td>
+                    <td>${escapeHtml(rec.receiptType || 'Regular Sales')}</td>
+                    <td>${escapeHtml(rec.cashier || 'Staff')}</td>
+                    <td>${escapeHtml(rec.customerDisplayName || 'Walk-in Customer')}</td>
+                    <td class="text-end">${rec.itemCount || 0}</td>
+                    <td class="text-end fw-semibold">${parseFloat(rec.grandTotal || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="text-end">${rec.totalQty || 0}</td>
+                    <td>${escapeHtml((rec.paymentMethod || 'None').toUpperCase())}</td>
+                </tr>
+            `);
+        });
+
+        $('#btnUnholdSelected, #btnDeleteHeldReceipt, #btnReprintHeld').prop('disabled', !selectedRec);
+        renderHeldReceiptDetails(selectedRec);
+    }
+
+    function openHeldReceiptsModal() {
+        selectedHeldId = null;
+        $('#heldReceiptsSearch').val('');
+        renderHeldReceiptsTable();
+        $('#modalHeldReceipts').modal('show');
+    }
+
+    function unholdReceipt(holdId) {
+        const list = getHeldReceipts();
+        const idx = list.findIndex(r => r.holdId === holdId);
+        if (idx === -1) return;
+
+        const rec = list[idx];
+        list.splice(idx, 1);
+        saveHeldReceipts(list);
+
+        if (!orders || !orders[activeOrderIndex]) {
+            orders = [createEmptyOrder(1)];
+            activeOrderIndex = 0;
+        }
+
+        orders[activeOrderIndex].gridRows = JSON.parse(JSON.stringify(rec.gridRows || []));
+        orders[activeOrderIndex].selectedRowUid = (rec.gridRows && rec.gridRows.length) ? rec.gridRows[0].uid : null;
+        orders[activeOrderIndex].paymentMethod = rec.paymentMethod || 'cash';
+        if (rec.paymentAllocation) {
+            orders[activeOrderIndex].paymentAllocation = JSON.parse(JSON.stringify(rec.paymentAllocation));
+        }
+        if (rec.customer) {
+            orders[activeOrderIndex].customer = JSON.parse(JSON.stringify(rec.customer));
+        }
+        if (rec.carpenter) {
+            orders[activeOrderIndex].carpenter = JSON.parse(JSON.stringify(rec.carpenter));
+        }
+        orders[activeOrderIndex].notes = rec.notes || '';
+
+        loadOrderState(activeOrderIndex);
+        updateHoldButtonState();
+        $('#modalHeldReceipts').modal('hide');
+        if (typeof showAlert === 'function') {
+            showAlert('success', 'Receipt restored from hold.');
+        }
+    }
+
+    function deleteHeldReceipt(holdId) {
+        const list = getHeldReceipts();
+        const next = list.filter(r => r.holdId !== holdId);
+        saveHeldReceipts(next);
+        selectedHeldId = null;
+        renderHeldReceiptsTable();
+        updateHoldButtonState();
+    }
+
+    // "Put on Hold" / "Held Receipts" Button Click
+    $('#btnPutOnHold').on('click', function() {
+        if (gridRows.length > 0) {
+            saveCurrentOrderState();
+            const currOrder = orders[activeOrderIndex] || {};
+            let subTotal = 0;
+            let rowDiscountTotal = 0;
+            let totalQty = 0;
+
+            gridRows.forEach(r => {
+                const qty = parseFloat(r.qty || 0);
+                const price = parseFloat(r.price || 0);
+                const discPct = parseFloat(r.discount || 0);
+                const gross = qty * price;
+                const disc = gross * (discPct / 100);
+                subTotal += gross;
+                rowDiscountTotal += disc;
+                totalQty += Math.abs(qty);
             });
+
+            const billDisc = parseFloat($('#discountAmount').val() || 0) || 0;
+            const totalDiscount = rowDiscountTotal + billDisc;
+            const grandTotal = subTotal - totalDiscount;
+
+            const cust = currOrder.customer || {};
+            const custDisplay = (cust.is_walkin === '0' && cust.walkin_name)
+                ? cust.walkin_name
+                : (cust.walkin_name && cust.walkin_name !== 'Walk-in Customer' ? cust.walkin_name : 'Walk-in Customer');
+
+            const heldSnapshot = {
+                holdId: 'hold_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                heldAt: new Date().toISOString(),
+                receiptType: grandTotal < 0 ? 'Return' : 'Regular Sales',
+                cashier: window.currentUserName || 'Staff',
+                customer: JSON.parse(JSON.stringify(cust)),
+                customerDisplayName: custDisplay,
+                gridRows: JSON.parse(JSON.stringify(gridRows)),
+                paymentMethod: currentActivePaymentMethod || 'cash',
+                paymentAllocation: JSON.parse(JSON.stringify(orderPaymentAllocation || {})),
+                carpenter: JSON.parse(JSON.stringify(currOrder.carpenter || {})),
+                notes: currOrder.notes || '',
+                itemCount: gridRows.length,
+                totalQty: totalQty,
+                subTotal: subTotal,
+                discountAmount: totalDiscount,
+                grandTotal: grandTotal
+            };
+
+            const heldList = getHeldReceipts();
+            heldList.unshift(heldSnapshot);
+            saveHeldReceipts(heldList);
+
+            // Clear active receipt immediately (QuickBooks POS style)
+            if (orders.length > 1) {
+                orders.splice(activeOrderIndex, 1);
+                orders.forEach((o, i) => o.number = i + 1);
+                if (activeOrderIndex >= orders.length) activeOrderIndex = orders.length - 1;
+                loadOrderState(activeOrderIndex);
+            } else {
+                orders[0] = createEmptyOrder(1);
+                loadOrderState(0);
+                if (typeof refreshInvoiceNumber === 'function') refreshInvoiceNumber();
+            }
+            updateHoldButtonState();
+            if (typeof showAlert === 'function') {
+                showAlert('info', 'Receipt placed on hold.');
+            }
+        } else {
+            const heldList = getHeldReceipts();
+            if (heldList.length > 0) {
+                openHeldReceiptsModal();
+            } else if (typeof showAlert === 'function') {
+                showAlert('warning', 'Please add items to put a receipt on hold.');
+            }
+        }
+    });
+
+    // Held Receipts Modal Interactions
+    $(document).on('click', '.held-receipt-row', function() {
+        selectedHeldId = $(this).data('hold-id');
+        renderHeldReceiptsTable();
+    });
+
+    $(document).on('dblclick', '.held-receipt-row', function() {
+        const id = $(this).data('hold-id');
+        if (id) unholdReceipt(id);
+    });
+
+    $('#btnToggleHeldDetails').on('click', function() {
+        showHeldDetailsPane = !showHeldDetailsPane;
+        $(this).text(showHeldDetailsPane ? 'Hide Details' : 'Show Details');
+        renderHeldReceiptsTable();
+    });
+
+    $('#btnUnholdSelected').on('click', function() {
+        if (selectedHeldId) unholdReceipt(selectedHeldId);
+    });
+
+    $('#btnReprintHeld, #btnReprintHeldPane').on('click', function() {
+        if (!selectedHeldId) return;
+        const rec = getHeldReceipts().find(r => r.holdId === selectedHeldId);
+        if (!rec) return;
+        const companyName = @json(\App\Models\Setting::get('company_name', 'Kent Hardware'));
+        const rowsHtml = (rec.gridRows || []).map((r, idx) => {
+            const qty = parseFloat(r.qty || 0);
+            const price = parseFloat(r.price || 0);
+            const discPct = parseFloat(r.discount || 0);
+            const lineTotal = (qty * price) * (1 - (discPct / 100));
+            const metaParts = [r.attribute, r.size].filter(v => v && v !== '-').join(' / ');
+            const unitTxt = r.unitName ? ` <span style="color:#64748b;font-size:11px;">${escapeHtml(r.unitName)}</span>` : '';
+            return `
+            <tr>
+                <td style="text-align:center;color:#64748b;">${idx + 1}</td>
+                <td>
+                    <div style="font-weight:700;color:#0f172a;">${escapeHtml(r.itemName || 'Item')}</div>
+                    ${metaParts ? `<div style="font-size:11px;color:#64748b;">${escapeHtml(metaParts)}</div>` : ''}
+                </td>
+                <td style="text-align:center;font-weight:600;">${qty}${unitTxt}</td>
+                <td style="text-align:right;">${price.toFixed(2)}</td>
+                <td style="text-align:center;color:#64748b;">${discPct > 0 ? discPct.toFixed(1) + '%' : '-'}</td>
+                <td style="text-align:right;font-weight:700;color:#0f172a;">${lineTotal.toFixed(2)}</td>
+            </tr>`;
+        }).join('');
+        const subTotal = parseFloat(rec.subTotal ?? rec.grandTotal ?? 0);
+        const discAmt = parseFloat(rec.discountAmount || 0);
+        const grandTotal = parseFloat(rec.grandTotal || 0);
+        const holdRef = String(rec.holdId || '').replace(/^hold_/, 'HOLD-').slice(0, 18);
+        const w = window.open('', '_blank', 'width=820,height=720');
+        if (w) {
+            w.document.write(`<!doctype html><html><head><title>Held Invoice - ${escapeHtml(holdRef)}</title>
+            <style>
+                * { box-sizing: border-box; }
+                body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #1e293b; background: #f1f5f9; margin: 0; padding: 24px; }
+                .inv-sheet { max-width: 760px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 26px 28px; box-shadow: 0 4px 16px rgba(15,23,42,0.08); }
+                .inv-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1e3a8a; padding-bottom: 14px; margin-bottom: 18px; }
+                .inv-brand { font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px; }
+                .inv-sub { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+                .inv-title-box { text-align: right; }
+                .inv-badge { display: inline-block; background: #1e3a8a; color: #ffffff; font-size: 12px; font-weight: 800; letter-spacing: 0.8px; padding: 4px 12px; border-radius: 4px; }
+                .inv-meta-grid { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+                .inv-box { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 5px; padding: 10px 14px; font-size: 12.5px; line-height: 1.55; }
+                .inv-box-title { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #475569; margin-bottom: 4px; }
+                table.inv-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+                table.inv-table thead th { background: #1e293b; color: #ffffff; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; padding: 8px 10px; border: 1px solid #1e293b; }
+                table.inv-table tbody td { padding: 8px 10px; border: 1px solid #e2e8f0; vertical-align: middle; font-size: 12.5px; }
+                table.inv-table tbody tr:nth-child(even) { background: #f8fafc; }
+                .inv-summary-wrap { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+                .inv-notes { flex: 1; font-size: 12px; color: #475569; background: #fffbeb; border: 1px solid #fde68a; border-radius: 5px; padding: 8px 12px; }
+                .inv-totals { width: 260px; border: 1px solid #cbd5e1; border-radius: 5px; overflow: hidden; }
+                .inv-tot-row { display: flex; justify-content: space-between; padding: 7px 12px; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; }
+                .inv-tot-row.grand { background: #1e3a8a; color: #ffffff; font-weight: 800; font-size: 14.5px; border-bottom: none; }
+                .inv-footer { margin-top: 22px; padding-top: 10px; border-top: 1px dashed #cbd5e1; text-align: center; font-size: 11px; color: #64748b; }
+                @media print { body { background: #ffffff; padding: 0; } .inv-sheet { border: none; box-shadow: none; padding: 10px; max-width: 100%; } }
+            </style></head>
+            <body>
+                <div class="inv-sheet">
+                    <div class="inv-header">
+                        <div>
+                            <div class="inv-brand">${escapeHtml(companyName)}</div>
+                            <div class="inv-sub">Sales Receipt / Held Invoice Copy</div>
+                        </div>
+                        <div class="inv-title-box">
+                            <span class="inv-badge">HELD INVOICE</span>
+                            <div style="margin-top:6px;font-size:12px;color:#334155;"><strong>Ref:</strong> ${escapeHtml(holdRef)}</div>
+                            <div style="font-size:11.5px;color:#64748b;">${escapeHtml(formatHeldDateTime(rec.heldAt))}</div>
+                        </div>
+                    </div>
+                    <div class="inv-meta-grid">
+                        <div class="inv-box">
+                            <div class="inv-box-title">Bill To / Customer</div>
+                            <div style="font-weight:700;font-size:13.5px;color:#0f172a;">${escapeHtml(rec.customerDisplayName || 'Walk-in Customer')}</div>
+                            ${rec.customer && rec.customer.walkin_phone ? `<div style="color:#475569;">Phone: ${escapeHtml(rec.customer.walkin_phone)}</div>` : ''}
+                        </div>
+                        <div class="inv-box">
+                            <div class="inv-box-title">Receipt Details</div>
+                            <div><strong>Cashier:</strong> ${escapeHtml(rec.cashier || 'Staff')}</div>
+                            <div><strong>Type:</strong> ${escapeHtml(rec.receiptType || 'Regular Sales')} &bull; <span style="color:#b45309;font-weight:700;">On Hold</span></div>
+                        </div>
+                    </div>
+                    <table class="inv-table">
+                        <thead>
+                            <tr>
+                                <th style="width:36px;text-align:center;">#</th>
+                                <th style="text-align:left;">Item &amp; Description</th>
+                                <th style="width:90px;text-align:center;">Qty</th>
+                                <th style="width:95px;text-align:right;">Price</th>
+                                <th style="width:70px;text-align:center;">Disc</th>
+                                <th style="width:110px;text-align:right;">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                    <div class="inv-summary-wrap">
+                        <div style="flex:1;">
+                            ${rec.notes ? `<div class="inv-notes"><strong>Notes:</strong> ${escapeHtml(rec.notes)}</div>` : ''}
+                        </div>
+                        <div class="inv-totals">
+                            <div class="inv-tot-row"><span>Sub Total</span><span>Rs. ${subTotal.toFixed(2)}</span></div>
+                            <div class="inv-tot-row"><span>Discount</span><span>Rs. ${discAmt.toFixed(2)}</span></div>
+                            <div class="inv-tot-row grand"><span>Total</span><span>Rs. ${grandTotal.toFixed(2)}</span></div>
+                        </div>
+                    </div>
+                    <div class="inv-footer">This is a held invoice copy. Resume this receipt from Held Receipts to complete payment.</div>
+                </div>
+                <script>window.onload=function(){window.print();};<\/script>
+            </body></html>`);
+            w.document.close();
+        }
+    });
+
+    $('#btnDeleteHeldReceipt').on('click', function() {
+        if (!selectedHeldId) return;
+        const idToDelete = selectedHeldId;
+        Swal.fire({
+            title: 'Delete Held Receipt?',
+            text: 'This held receipt will be permanently removed.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            confirmButtonText: 'Yes, Delete'
+        }).then((res) => {
+            if (res.isConfirmed) {
+                deleteHeldReceipt(idToDelete);
+            }
         });
     });
+
+    $('#heldReceiptsSearch').on('input', renderHeldReceiptsTable);
+    $('#heldReceiptsDateFilter').on('change', renderHeldReceiptsTable);
+
+    // Initialize Hold / Held Receipts button state on page load
+    updateHoldButtonState();
 
     // Universal Modal Dismiss Handler (Supports Bootstrap 4, Bootstrap 5, & direct jQuery)
     $(document).on('click', '[data-bs-dismiss="modal"], [data-dismiss="modal"], .btn-close', function(e) {
@@ -10297,10 +11438,6 @@ $(document).ready(function() {
                     </div>
                 </div>
                 <div class="qb-uom-price-col">
-                    <div class="qb-uom-price-val">
-                        <span class="qb-uom-currency">Rs.</span>
-                        <span class="qb-uom-amount">${uPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-                    </div>
                     ${(stockInUnit !== undefined && stockInUnit !== null) ? `
                         <div class="qb-uom-stock-hint">
                             <i class="fas fa-boxes"></i> Avail: <b>${stockInUnit}</b> ${escapeHtml(u.name)}

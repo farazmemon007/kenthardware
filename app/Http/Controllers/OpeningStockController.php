@@ -107,8 +107,13 @@ class OpeningStockController extends Controller
 
         // Stats Counters for top summary cards
         $allProductsCount = Product::count();
-        
-        $products = $query->latest('id')->paginate($perPage)->appends($request->query());
+
+        // Only load a product if explicitly selected or filtered; otherwise show empty state
+        if (!empty($productId) || !empty($search) || !empty($categoryId) || !empty($brandId)) {
+            $products = $query->latest('id')->paginate($perPage)->appends($request->query());
+        } else {
+            $products = collect();
+        }
 
         // Transform products into expandable / matrix items
         $items = [];

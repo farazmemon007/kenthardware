@@ -1105,7 +1105,7 @@
                 align-items: center !important;
                 padding: 4px 6px !important;
                 border-radius: 6px !important;
-                color: #94a3b8 !important;
+                color: #ffffff !important;
                 font-size: 11.5px !important;
                 font-weight: 500 !important;
                 transition: all 0.15s ease !important;
@@ -1116,7 +1116,7 @@
             body.product-page-body .rt_nav_header.product-navbar-mode .top_nav .product-nav-inline .page-navigation > .nav-item > .nav-link i.menu_icon {
                 font-size: 11.5px !important;
                 margin-right: 4px !important;
-                color: #64748b !important;
+                color: #ffffff !important;
                 transition: color 0.15s ease !important;
                 flex-shrink: 0 !important;
             }
@@ -1124,11 +1124,13 @@
                 font-size: 11.5px !important;
                 line-height: 1 !important;
                 white-space: nowrap !important;
+                color: #ffffff !important;
             }
             body.product-page-body .rt_nav_header.product-navbar-mode .top_nav .product-nav-inline .page-navigation > .nav-item > .nav-link .menu-arrow {
                 font-size: 8.5px !important;
                 margin-left: 3px !important;
-                opacity: 0.6 !important;
+                color: #ffffff !important;
+                opacity: 0.9 !important;
                 flex-shrink: 0 !important;
             }
             body.product-page-body .rt_nav_header.product-navbar-mode .top_nav .product-nav-inline .page-navigation > .nav-item:hover > .nav-link,
