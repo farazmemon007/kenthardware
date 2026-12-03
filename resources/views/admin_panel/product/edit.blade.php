@@ -16210,7 +16210,31 @@
 
                 }
 
-
+                // Pack all non-file variant_*[] arrays into a single JSON field to avoid 413 / max_input_vars limits
+                const variantsPayload = {};
+                const variantKeysToDelete = [];
+                for (const [key, val] of formData.entries()) {
+                    if (key.startsWith('variant_') && key.endsWith('[]')) {
+                        if (val instanceof File) continue;
+                        const baseKey = key.slice(0, -2);
+                        if (!variantsPayload[baseKey]) variantsPayload[baseKey] = [];
+                        variantsPayload[baseKey].push(val);
+                        if (!variantKeysToDelete.includes(key)) variantKeysToDelete.push(key);
+                    }
+                }
+                variantKeysToDelete.forEach(k => formData.delete(k));
+                const rawVarFiles = formData.getAll('variant_image_file[]');
+                if (rawVarFiles.length > 0) {
+                    formData.delete('variant_image_file[]');
+                    rawVarFiles.forEach((f, idx) => {
+                        if (f instanceof File && f.size > 0) {
+                            formData.append(`variant_image_file[${idx}]`, f);
+                        }
+                    });
+                }
+                if (Object.keys(variantsPayload).length > 0) {
+                    formData.set('variants_payload_json', JSON.stringify(variantsPayload));
+                }
 
                 fetch(formEl.action, {
 

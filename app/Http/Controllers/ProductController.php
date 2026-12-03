@@ -2760,9 +2760,25 @@ class ProductController extends Controller
         }
     }
 
+    /**
+     * Unpack packed variants_payload_json into request inputs so large variant matrices
+     * don't hit PHP max_input_vars / max_multipart_body_parts / 413 limits.
+     */
+    private function unpackVariantsPayload(Request $request): void
+    {
+        if ($request->filled('variants_payload_json')) {
+            $decoded = json_decode($request->input('variants_payload_json'), true);
+            if (is_array($decoded) && !empty($decoded)) {
+                $request->merge($decoded);
+            }
+        }
+    }
+
     // Shared validation rules
     private function validateProductRequest(Request $request)
     {
+        $this->unpackVariantsPayload($request);
+
         $rules = [
             'product_name' => 'required|string|max:255',
             'category_id' => 'required',
