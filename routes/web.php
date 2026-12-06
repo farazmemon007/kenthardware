@@ -179,6 +179,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/product', [ProductController::class, 'Product'])->middleware('permission:products.view')->name('product');
     Route::get('/products', [ProductController::class, 'Product'])->middleware('permission:products.view')->name('products.index');
+    Route::get('/products/pos-item-list', [ProductController::class, 'posItemList'])->middleware('permission:products.view')->name('products.pos-item-list');
     Route::get('/productview/{id}', [ProductController::class, 'productview'])->name('productview');
     Route::get('/products/search', [ProductController::class, 'searchProducts'])->name('products.search');
 

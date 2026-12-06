@@ -4030,8 +4030,8 @@
 
         /* Sticky Scrollable Container for Matrix Table */
         #variantsContainer .table-responsive {
-            max-height: 68vh;
-            min-height: 220px;
+            max-height: calc(100vh - 210px);
+            min-height: 500px;
             overflow-y: auto !important;
             overflow-x: auto !important;
             position: relative;
@@ -5192,7 +5192,8 @@
                 overflow-x: hidden;
                 padding-bottom: 6px;
             }
-            #tab-variants.active {
+            #tab-variants.active,
+            #tab-variants-matrix.active {
                 flex: 1 1 0;
                 min-height: 0;
                 display: flex !important;
@@ -5449,6 +5450,25 @@
                         <button type="button" class="odoo-tab-link" data-tab="tab-variants">Attributes & Variants</button>
 
                     </li>
+
+                    <li class="odoo-tab-item" id="tabVariantsMatrixItem" style="display: none;">
+
+                        <button type="button" class="odoo-tab-link" data-tab="tab-variants-matrix">Variants Matrix</button>
+
+                    </li>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const vb = document.getElementById('variantsBody');
+                            const tabItem = document.getElementById('tabVariantsMatrixItem');
+                            if (!vb || !tabItem) return;
+                            const syncMatrixTab = () => {
+                                const hasRows = vb.querySelectorAll('tr').length > 0;
+                                tabItem.style.display = hasRows ? '' : 'none';
+                            };
+                            syncMatrixTab();
+                            new MutationObserver(syncMatrixTab).observe(vb, { childList: true });
+                        });
+                    </script>
 
                     <li class="odoo-tab-item" style="display: none !important;">
 
@@ -5870,9 +5890,9 @@
 
 
 
-                                        {{-- Reference --}}
+                                        {{-- Reference (Hidden - auto-generated) --}}
 
-                                        <div class="form-row-item">
+                                        <div class="form-row-item" style="display: none;">
 
                                             <label class="field-label">Reference</label>
 
@@ -6035,6 +6055,10 @@
                         </div>
 
 
+
+                    </div>
+
+                    <div class="odoo-tab-pane" id="tab-variants-matrix">
 
                         {{-- 2. GENERATED VARIANTS MATRIX (MAXIMIZED OPENING STOCK MATRIX) --}}
 
@@ -16726,6 +16750,46 @@
             if (window.applySavedColumnOrder) window.applySavedColumnOrder();
             if (window.initDraggableVariantColumns) window.initDraggableVariantColumns();
             if (window.initVariantColResizers) window.initVariantColResizers();
+
+            // Vertical Tab navigation: Tab moves to same column in next row, Shift+Tab to previous row
+            const variantsTableEl = document.getElementById('variantsTable');
+            if (variantsTableEl && !variantsTableEl.dataset.verticalTabBound) {
+                variantsTableEl.dataset.verticalTabBound = '1';
+                variantsTableEl.addEventListener('keydown', function(e) {
+                    if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return;
+                    const el = e.target;
+                    if (!el || !el.matches('input:not([type="hidden"]), select, textarea')) return;
+                    const td = el.closest('td');
+                    const tr = el.closest('tr');
+                    const tbody = tr && tr.closest('tbody');
+                    if (!td || !tr || !tbody) return;
+
+                    const colIdx = Array.from(tr.children).indexOf(td);
+                    const focusableSel = 'input:not([type="hidden"]):not([disabled]):not([readonly]), select:not([disabled]), textarea:not([disabled]):not([readonly])';
+                    const tdFocusables = Array.from(td.querySelectorAll(focusableSel)).filter(f => f.offsetParent !== null);
+                    const elemIdx = Math.max(0, tdFocusables.indexOf(el));
+
+                    const rows = Array.from(tbody.children).filter(r => r.tagName === 'TR' && r.offsetParent !== null);
+                    const rowIdx = rows.indexOf(tr);
+                    if (rowIdx === -1) return;
+
+                    const dir = e.shiftKey ? -1 : 1;
+                    for (let i = rowIdx + dir; i >= 0 && i < rows.length; i += dir) {
+                        const targetTd = rows[i].children[colIdx];
+                        if (!targetTd) continue;
+                        const targetFocusables = Array.from(targetTd.querySelectorAll(focusableSel)).filter(f => f.offsetParent !== null);
+                        const targetEl = targetFocusables[elemIdx] || targetFocusables[0];
+                        if (targetEl) {
+                            e.preventDefault();
+                            targetEl.focus();
+                            if (targetEl.tagName === 'INPUT' && typeof targetEl.select === 'function') {
+                                targetEl.select();
+                            }
+                            return;
+                        }
+                    }
+                });
+            }
 
         });
 

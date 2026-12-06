@@ -576,6 +576,60 @@ class ProductController extends Controller
         }));
     }
 
+    private function applyProductSearchFilter($query, ?string $search): void
+    {
+        $s = trim((string) $search);
+        if ($s === '') {
+            return;
+        }
+        $searchTokens = preg_split('/[\s\/,]+/', $s, -1, PREG_SPLIT_NO_EMPTY);
+        foreach ($searchTokens as $tok) {
+            $query->where(function ($q) use ($tok) {
+                $q->where('item_name', 'like', "%{$tok}%")
+                    ->orWhere('item_code', 'like', "%{$tok}%")
+                    ->orWhere('item_number', 'like', "%{$tok}%")
+                    ->orWhere('barcode_path', 'like', "%{$tok}%")
+                    ->orWhere('p_code', 'like', "%{$tok}%")
+                    ->orWhere('rot_p_code', 'like', "%{$tok}%")
+                    ->orWhere('color', 'like', "%{$tok}%")
+                    ->orWhere('attributes_data', 'like', "%{$tok}%")
+                    ->orWhereHas('brand', function ($bq) use ($tok) {
+                        $bq->where('name', 'like', "%{$tok}%");
+                    })
+                    ->orWhereHas('category_relation', function ($cq) use ($tok) {
+                        $cq->where('name', 'like', "%{$tok}%");
+                    })
+                    ->orWhereHas('sub_category_relation', function ($sq) use ($tok) {
+                        $sq->where('name', 'like', "%{$tok}%");
+                    })
+                    ->orWhereHas('warehouseStocks', function ($wq) use ($tok) {
+                        $wq->where('remarks', 'like', "%{$tok}%")
+                            ->orWhere('variant_name', 'like', "%{$tok}%")
+                            ->orWhereHas('warehouse', function ($wh) use ($tok) {
+                                $wh->where('warehouse_name', 'like', "%{$tok}%")
+                                    ->orWhere('location', 'like', "%{$tok}%");
+                            })
+                            ->orWhereHas('storageLocation', function ($sl) use ($tok) {
+                                $sl->where('name', 'like', "%{$tok}%")
+                                    ->orWhere('code', 'like', "%{$tok}%");
+                            });
+                    });
+
+                if (str_contains($tok, '-')) {
+                    $parts = explode('-', $tok, 2);
+                    $sPart = trim($parts[0]);
+                    $rPart = trim($parts[1]);
+                    if ($sPart !== '' && $rPart !== '') {
+                        $q->orWhere(function ($sub) use ($sPart, $rPart) {
+                            $sub->where('p_code', 'like', "%{$sPart}%")
+                                ->where('rot_p_code', 'like', "%{$rPart}%");
+                        });
+                    }
+                }
+            });
+        }
+    }
+
     // ===== List page =====
     public function product(Request $request)
     {
@@ -588,13 +642,7 @@ class ProductController extends Controller
 
         // ── Filters ──
         if ($request->filled('search')) {
-            $s = $request->search;
-            $query->where(function ($q) use ($s) {
-                $q->where('item_name', 'like', "%$s%")
-                  ->orWhere('item_code', 'like', "%$s%")
-                  ->orWhere('item_number', 'like', "%$s%")
-                  ->orWhere('color', 'like', "%$s%");
-            });
+            $this->applyProductSearchFilter($query, $request->search);
         }
 
         if ($request->filled('category_id')) {
@@ -624,6 +672,160 @@ class ProductController extends Controller
             })->count();
 
         return view('admin_panel.product.index', compact('products', 'categories', 'brands', 'allProductsList', 'warehousesList', 'shopsList', 'storageLocationsList', 'dueCycleCount'));
+    }
+
+    public function posItemList(Request $request)
+    {
+        $perPage = 25;
+        $page = max(1, (int) $request->input('page', 1));
+        $offset = ($page - 1) * $perPage;
+        $targetCount = $offset + $perPage + 1; // +1 to detect has_more without full scan
+
+        $search = trim((string) $request->input('search', ''));
+        $searchTokens = $search !== '' ? preg_split('/[\s\/,]+/', strtolower($search), -1, PREG_SPLIT_NO_EMPTY) : [];
+        $filter = $request->input('status', 'all');
+
+        $query = Product::with([
+            'brand',
+            'warehouseStocks.warehouse',
+            'warehouseStocks.storageLocation',
+        ])->withSum('warehouseStocks', 'total_pieces')
+          ->latest();
+
+        if ($search !== '') {
+            $this->applyProductSearchFilter($query, $search);
+        }
+
+        if ($filter === 'active') {
+            $query->where('is_active', true);
+        } elseif ($filter === 'inactive') {
+            $query->where('is_active', false);
+        }
+
+        $collectedRows = [];
+        $query->chunk(25, function ($productsChunk) use (&$collectedRows, $targetCount, $searchTokens, $filter) {
+            foreach ($productsChunk as $p) {
+                $vars = json_decode($p->color, true);
+                $hasVars = is_array($vars) && count($vars) > 0;
+                $rowsList = $hasVars ? $vars : [null];
+
+                $wsLocStr = $p->warehouseStocks->map(function ($ws) {
+                    return trim(($ws->remarks ?? '') . ' ' . ($ws->warehouse->warehouse_name ?? '') . ' ' . ($ws->warehouse->location ?? '') . ' ' . ($ws->storageLocation->name ?? '') . ' ' . ($ws->storageLocation->code ?? ''));
+                })->implode(' ');
+
+                foreach ($rowsList as $v) {
+                    $isVar          = is_array($v);
+                    $itemNo         = $isVar ? (($v['serial_no'] ?? '') ?: (($v['item_number'] ?? '') ?: ($p->item_number ?: $p->item_code))) : ($p->item_number ?: $p->item_code);
+                    $uniqueSerialNo = $isVar ? ($v['item_number'] ?? '') : ($p->item_number ?? '');
+                    $attrVal        = $isVar ? ($v['color'] ?? '') : '';
+                    $sizeVal        = $isVar ? ($v['size'] ?? '') : ($p->size_mode ?? '');
+                    $locVal         = $isVar ? ($v['location'] ?? '') : '';
+                    $qty            = $isVar ? (float) ($v['stock'] ?? 0) : (float) ($p->warehouse_stocks_sum_total_pieces ?? $p->total_stock_qty ?? 0);
+                    $skyP           = $isVar ? ($v['sky_p_code'] ?? ($v['p_code'] ?? '')) : ($p->p_code ?? '');
+                    $rotP           = $isVar ? ($v['rot_p_code'] ?? '') : ($p->rot_p_code ?? '');
+                    $pCode          = ($skyP && $rotP) ? "{$skyP}-{$rotP}" : ($skyP ?: $rotP);
+                    $price          = $isVar ? number_format((float) ($v['sale_price'] ?? $p->sale_price_per_piece ?? 0), 2) : number_format((float) ($p->sale_price_per_piece ?? 0), 2);
+                    $varActive      = $isVar ? (($v['is_active'] ?? 1) == 1 && $p->is_active) : (bool) $p->is_active;
+                    $varNameStr     = $isVar ? ($v['name'] ?? '') : '';
+
+                    // Combine all attributes into a single display string
+                    $allAttributes  = '';
+                    if ($varNameStr !== '' && preg_match('/\(([^()]+)\)\s*$/', $varNameStr, $attrMatch)) {
+                        $allAttributes = trim($attrMatch[1]);
+                    }
+                    if ($allAttributes === '') {
+                        $allAttributes = implode(' / ', array_filter(
+                            [$attrVal, $sizeVal],
+                            fn($val) => $val !== '' && $val !== '-' && $val !== 'std'
+                        ));
+                    }
+                    $rawImg         = ($isVar && !empty($v['image'])) ? $v['image'] : ($p->image ?: $p->web_main_image);
+                    $imageUrl       = '';
+                    if (!empty($rawImg)) {
+                        $imageUrl = str_starts_with($rawImg, 'http') ? $rawImg : asset('uploads/products/' . ltrim($rawImg, '/'));
+                    }
+                    $salesDesc      = $varNameStr ?: $p->item_name;
+
+                    if ($filter === 'active' && !$varActive) continue;
+                    if ($filter === 'inactive' && $varActive) continue;
+                    if ($filter === 'in_stock' && $qty <= 0) continue;
+                    if ($filter === 'out_of_stock' && $qty > 0) continue;
+
+                    $searchHay = strtolower(trim(implode(' ', array_filter([
+                        $itemNo,
+                        $uniqueSerialNo,
+                        $p->item_code ?? '',
+                        $p->item_number ?? '',
+                        $p->barcode_path ?? '',
+                        $p->item_name ?? '',
+                        $p->brand->name ?? '',
+                        $varNameStr,
+                        $allAttributes,
+                        $attrVal,
+                        $sizeVal,
+                        $locVal,
+                        $p->remarks ?? '',
+                        $wsLocStr,
+                        $pCode,
+                    ]))));
+
+                    if (!empty($searchTokens)) {
+                        $allMatch = true;
+                        foreach ($searchTokens as $tok) {
+                            if (!str_contains($searchHay, $tok)) {
+                                $allMatch = false;
+                                break;
+                            }
+                        }
+                        if (!$allMatch) continue;
+                    }
+
+                    $collectedRows[] = [
+                        'product_id'       => $p->id,
+                        'varActive'        => $varActive,
+                        'qty'              => $qty,
+                        'qty_display'      => rtrim(rtrim(number_format($qty, 2, '.', ''), '0'), '.') ?: '0',
+                        'edit_url'         => route('products.edit', $p->id),
+                        'print_url'        => route('product.barcode', $p->id),
+                        'search_hay'       => $searchHay,
+                        'item_no'          => $itemNo,
+                        'unique_serial_no' => $uniqueSerialNo,
+                        'image_url'        => \App\Http\Controllers\VariantImageController::resolveImageUrl($isVar ? ($v['image'] ?? ($p->image ?: $p->web_main_image)) : ($p->image ?: $p->web_main_image)),
+                        'image_url'        => $imageUrl,
+                        'item_name'        => $p->item_name,
+                        'sales_desc'       => $salesDesc,
+                        'brand_name'       => $p->brand->name ?? '',
+                        'attr_val'         => $allAttributes,
+                        'size_val'         => $sizeVal,
+                        'loc_val'          => $locVal,
+                        'p_code'           => $pCode,
+                        'price'            => $price,
+                    ];
+
+                    if (count($collectedRows) >= $targetCount) {
+                        return false; // Stop chunking early
+                    }
+                }
+            }
+        });
+
+        $rows = array_slice($collectedRows, $offset, $perPage);
+        $hasMore = count($collectedRows) > ($offset + $perPage);
+        $currentPage = $page;
+
+        if ($request->ajax() || $request->boolean('ajax')) {
+            return response()->json([
+                'html' => view('admin_panel.product.partials.pos_item_rows', compact('rows'))->render(),
+                'has_more' => $hasMore,
+                'next_page' => $page + 1,
+                'count' => count($rows),
+            ]);
+        }
+
+        $categories = Category::orderBy('name')->get();
+        $brands     = Brand::orderBy('name')->get();
+
+        return view('admin_panel.product.pos_item_list', compact('rows', 'hasMore', 'currentPage', 'categories', 'brands'));
     }
 
     public function productview($id)

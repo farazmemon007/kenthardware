@@ -904,12 +904,14 @@
     .qb-main-toolbar {
         background: #ffffff;
         border-bottom: 2px solid #e2e8f0;
-        padding: 10px 16px;
+        padding: 8px 12px;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 8px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .qb-btn-iwantto {
@@ -926,6 +928,8 @@
         box-shadow: 0 1px 3px rgba(0,0,0,0.12);
         cursor: pointer;
         transition: background 0.15s;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
     .qb-btn-iwantto:hover { background: #15803d !important; color: #ffffff !important; }
     
@@ -961,12 +965,14 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        flex: 1 1 320px;
-        max-width: 520px;
+        flex: 1 1 240px;
+        min-width: 180px;
+        max-width: 380px;
     }
     .qb-search-input-wrap {
         position: relative;
         flex: 1;
+        min-width: 120px;
     }
     .qb-search-input-wrap i {
         position: absolute;
@@ -1002,6 +1008,7 @@
         color: #334155;
         background: #ffffff;
         outline: none;
+        flex-shrink: 0;
     }
 
     .qb-toolbar-btn {
@@ -1019,6 +1026,7 @@
         transition: all 0.15s;
         text-decoration: none !important;
         white-space: nowrap;
+        flex-shrink: 0;
     }
     .qb-toolbar-btn:hover {
         background: #f8fafc;
@@ -3090,6 +3098,9 @@
                 <button type="button" class="qb-toolbar-btn" id="qbToggleDetailsBtn" title="Toggle Item Details Panel (F8)">
                     <i class="fas fa-columns text-primary"></i> <span id="qbToggleDetailsLabel">Show Details</span> <span class="text-muted" style="font-size:10.5px;">(F8)</span>
                 </button>
+                <a href="{{ route('products.pos-item-list') }}" class="qb-toolbar-btn" title="Open QuickBooks POS Desktop Item List">
+                    <i class="fas fa-desktop text-success"></i> QB Item List
+                </a>
                 <a href="{{ url('create_prodcut') }}" class="qb-toolbar-btn qb-toolbar-btn-primary" title="Add New Inventory Item">
                     <i class="fas fa-plus"></i> Add Item
                 </a>
