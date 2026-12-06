@@ -5634,9 +5634,10 @@ $(document).ready(function() {
     }
 
     function renderItemDropdown(results) {
-        window._qbCurrentItemResults = results || [];
+        const activeResults = (results || []).filter(r => isVariantActive(r));
+        window._qbCurrentItemResults = activeResults;
 
-        if (!results || !results.length) {
+        if (!activeResults.length) {
             $itemResults.html(`
                 <div class="p-4 text-muted text-center" style="font-size:12px;">
                     <i class="fas fa-box-open fa-2x text-secondary mb-2 d-block"></i>
@@ -5662,10 +5663,10 @@ $(document).ready(function() {
                     <tbody>
         `;
 
-        const firstActiveIdx = results.findIndex(r => isVariantActive(r));
+        const firstActiveIdx = 0;
 
-        results.forEach((item, index) => {
-            const isActive = isVariantActive(item);
+        activeResults.forEach((item, index) => {
+            const isActive = true;
             const parsed = (typeof window.parseItemDetailsClean === 'function') 
                 ? window.parseItemDetailsClean(item) 
                 : {
@@ -5739,7 +5740,7 @@ $(document).ready(function() {
                 </table>
             </div>
             <div class="qb-dropdown-footer px-2 py-1 bg-light border-top text-muted d-flex justify-content-between align-items-center" style="font-size: 10.5px; background: #f8fafc;">
-                <span class="text-secondary"><i class="fas fa-info-circle me-1 text-info"></i> Total <strong>${results.length}</strong> matching item(s)</span>
+                <span class="text-secondary"><i class="fas fa-info-circle me-1 text-info"></i> Total <strong>${activeResults.length}</strong> matching item(s)</span>
                 <span class="text-secondary fst-italic">Press Enter or click row to select</span>
             </div>
         `;
@@ -8785,7 +8786,7 @@ $(document).ready(function() {
             const results = (searchRes && searchRes[0] && searchRes[0].results) ? searchRes[0].results : (searchRes && searchRes.results ? searchRes.results : []);
             const fullProduct = (prodRes && prodRes[0] && prodRes[0].id) ? prodRes[0] : (productBase || {});
 
-            currentMatrixVariants = results;
+            currentMatrixVariants = results.filter(v => isVariantActive(v));
             currentMatrixProduct = fullProduct;
 
             // Normalize variants attributes
@@ -8949,7 +8950,7 @@ $(document).ready(function() {
         let nameParts = [];
         let hasNamePattern = false;
 
-        variants.forEach(v => {
+        variants.filter(v => isVariantActive(v)).forEach(v => {
             let vName = v.name || v.variant_name || '';
             let match = vName.match(/\((.*?)\)/);
             if (match && match[1]) {
@@ -9035,7 +9036,7 @@ $(document).ready(function() {
             if (colors.length > 0) attrMap[colorLabel] = colors;
             if (sizes.length > 0) attrMap[sizeLabel] = sizes;
 
-            variants.forEach(v => {
+            variants.filter(v => isVariantActive(v)).forEach(v => {
                 v._attrs = {};
                 if (colors.length > 0) v._attrs[colorLabel] = v.color || v.variant_color || '-';
                 if (sizes.length > 0) v._attrs[sizeLabel] = v.size || v.variant_size || '-';
@@ -9178,7 +9179,7 @@ $(document).ready(function() {
             return;
         }
 
-        variants.forEach(v => {
+        variants.filter(v => isVariantActive(v)).forEach(v => {
             let vData = null;
             if (v.variant_data) {
                 try {

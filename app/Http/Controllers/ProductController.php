@@ -192,7 +192,7 @@ class ProductController extends Controller
         $perPage = !empty($productId) ? 50 : (!empty($term) ? 40 : 10);
         $products = $query->paginate($perPage); // Lazy loading
 
-        $results = $products->getCollection()->flatMap(function ($p) use ($term, $productId, $searchTokens) {
+        $results = $products->getCollection()->flatMap(function ($p) use ($term, $productId, $searchTokens, $context) {
             $stockPieces = (float) ($p->warehouse_stocks_sum_total_pieces ?? 0);
             $ppb = $p->pieces_per_box > 0 ? $p->pieces_per_box : 1;
 
@@ -230,6 +230,9 @@ class ProductController extends Controller
 
                 $expanded = [];
                 foreach ($variants as $vIdx => $v) {
+                    if ($context === 'sale' && isset($v['is_active']) && ((int) $v['is_active'] === 0 || $v['is_active'] === false)) {
+                        continue;
+                    }
                     $vSize = (isset($v['size']) && $v['size'] !== '-') ? trim($v['size']) : '';
                     $vColor = (isset($v['color']) && $v['color'] !== '-') ? trim($v['color']) : '';
                     $vBaseName = trim($v['name'] ?? $p->item_name);
