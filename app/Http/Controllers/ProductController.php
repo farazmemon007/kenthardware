@@ -125,7 +125,7 @@ class ProductController extends Controller
         }
 
         $query = Product::query()
-            ->select('id', 'item_name', 'item_code', 'item_number', 'barcode_path', 'size_mode', 'unit_id', 'brand_id', 'height', 'width', 'pieces_per_box', 'purchase_price_per_box', 'purchase_price_per_m2', 'purchase_price_per_piece', 'pieces_per_m2', 'purchase_discount_percent', 'sale_discount_percent', 'color', 'sale_price_per_piece', 'wholesale_price', 'p_code', 'rot_p_code', 'uom_data', 'image', 'web_main_image', 'can_be_sold', 'can_be_purchased')
+            ->select('id', 'item_name', 'item_code', 'item_number', 'barcode_path', 'size_mode', 'unit_id', 'brand_id', 'height', 'width', 'pieces_per_box', 'purchase_price_per_box', 'purchase_price_per_m2', 'purchase_price_per_piece', 'pieces_per_m2', 'purchase_discount_percent', 'sale_discount_percent', 'color', 'attributes_data', 'sale_price_per_piece', 'wholesale_price', 'p_code', 'rot_p_code', 'uom_data', 'image', 'web_main_image', 'can_be_sold', 'can_be_purchased')
             ->with(['unit', 'brand', 'warehouseStocks'])
             ->withSum('warehouseStocks', 'total_pieces') /* Sum PIECES, not boxes */
             ->where('is_active', true); /* Only active products */
@@ -396,6 +396,8 @@ class ProductController extends Controller
                         'color' => !empty($vColor) ? $vColor : '-',
                         'attribute' => !empty($vColor) ? $vColor : '-',
                         'size' => !empty($vSize) ? $vSize : '-',
+                        'attributes' => $v['attributes'] ?? ($v['attribute_values'] ?? null),
+                        'attributes_data' => $p->attributes_data,
                         'size_mode' => $p->size_mode,
                         'unit_name' => $vUnitName,
                         'pieces_per_box' => $vPpb,

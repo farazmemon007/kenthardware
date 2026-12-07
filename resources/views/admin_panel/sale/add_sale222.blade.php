@@ -8947,10 +8947,78 @@ $(document).ready(function() {
 
     function extractProductAttributesForPicker(product, variants) {
         let attrMap = {};
+        const activeVariants = variants.filter(v => isVariantActive(v));
+
+        // 1. Prefer structured attributes_data from product (or first variant)
+        let rawAttrData = (product && product.attributes_data) || (activeVariants[0] && activeVariants[0].attributes_data) || null;
+        if (typeof rawAttrData === 'string') {
+            try { rawAttrData = JSON.parse(rawAttrData); } catch (e) { rawAttrData = null; }
+        }
+
+        if (Array.isArray(rawAttrData) && rawAttrData.length > 0) {
+            const attrDefs = rawAttrData
+                .map(a => ({
+                    name: String(a.name || a.attribute_name || a.label || '').trim(),
+                    values: Array.isArray(a.values) ? a.values.map(val => String(val).trim()).filter(Boolean) : []
+                }))
+                .filter(a => a.name !== '' && a.values.length > 0);
+
+            if (attrDefs.length > 0) {
+                activeVariants.forEach(v => {
+                    v._attrs = {};
+                    const vAttrsObj = (v.attributes && typeof v.attributes === 'object') ? v.attributes
+                        : (v._vData && v._vData.attributes && typeof v._vData.attributes === 'object') ? v._vData.attributes
+                        : (v._vData && v._vData.attribute_values && typeof v._vData.attribute_values === 'object') ? v._vData.attribute_values
+                        : null;
+
+                    let vName = v.name || v.variant_name || '';
+                    let match = vName.match(/\((.*?)\)/);
+                    let nameTokens = (match && match[1]) ? match[1].split(/\s+\/\s+/).map(s => s.trim()).filter(Boolean) : [];
+                    let vColor = (v.color && v.color !== '-') ? String(v.color).trim() : '';
+                    let vSize = (v.size && v.size !== '-') ? String(v.size).trim() : '';
+
+                    attrDefs.forEach((def, idx) => {
+                        let resolvedVal = '';
+                        if (vAttrsObj && vAttrsObj[def.name] !== undefined && vAttrsObj[def.name] !== '') {
+                            resolvedVal = String(vAttrsObj[def.name]).trim();
+                        } else {
+                            // Match against nameTokens, vColor, or vSize
+                            const candidates = [...nameTokens, vColor, vSize].filter(Boolean);
+                            const matched = candidates.find(c => def.values.includes(c));
+                            if (matched) {
+                                resolvedVal = matched;
+                            } else if (nameTokens[idx]) {
+                                resolvedVal = nameTokens[idx];
+                            }
+                        }
+                        if (resolvedVal) {
+                            v._attrs[def.name] = resolvedVal;
+                            if (!attrMap[def.name]) attrMap[def.name] = [];
+                            if (!attrMap[def.name].includes(resolvedVal)) attrMap[def.name].push(resolvedVal);
+                        }
+                    });
+                });
+
+                // Preserve original order from attributes_data
+                attrDefs.forEach(def => {
+                    if (attrMap[def.name] && attrMap[def.name].length > 0) {
+                        const ordered = def.values.filter(val => attrMap[def.name].includes(val));
+                        const extras = attrMap[def.name].filter(val => !ordered.includes(val));
+                        attrMap[def.name] = [...ordered, ...extras];
+                    }
+                });
+
+                if (Object.keys(attrMap).length > 0) {
+                    return attrMap;
+                }
+            }
+        }
+
+        // 2. Fallback: extract from variant name pattern "(Val1 / Val2)"
         let nameParts = [];
         let hasNamePattern = false;
 
-        variants.filter(v => isVariantActive(v)).forEach(v => {
+        activeVariants.forEach(v => {
             let vName = v.name || v.variant_name || '';
             let match = vName.match(/\((.*?)\)/);
             if (match && match[1]) {
@@ -8962,7 +9030,7 @@ $(document).ready(function() {
             }
         });
 
-        if (hasNamePattern && nameParts.length === variants.length) {
+        if (hasNamePattern && nameParts.length === activeVariants.length) {
             let numParts = nameParts[0].length;
             let partDefs = [];
 
@@ -9207,7 +9275,7 @@ $(document).ready(function() {
                     <td class="text-center font-monospace">${itemNum ? `<span class="badge" style="background:#1e3a8a; color:#fff; font-family:monospace; font-size:11px; padding:2px 6px;">#${escapeHtml(itemNum)}</span>` : '<span class="text-muted">-</span>'}</td>
                     <td class="text-center font-monospace">${escapeHtml(serialNo)}</td>
                     <td>
-                        <strong>${escapeHtml(v.name || (productBase ? productBase.item_name || productBase.name : 'Variant'))}</strong>
+                        <strong>${escapeHtml(v.variant_name || v.name || (productBase ? productBase.item_name || productBase.name : 'Variant'))}</strong>
                         ${!isActive ? '<span class="badge bg-danger ms-1" style="font-size:9px;">Disabled</span>' : ''}
                     </td>
                     <td class="text-center">${escapeHtml(size)}</td>
