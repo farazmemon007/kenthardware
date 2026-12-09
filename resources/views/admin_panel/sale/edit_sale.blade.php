@@ -891,6 +891,7 @@
                                                         <input type="hidden" class="item-rot-pcode-hidden" name="rot_p_code[]" value="{{ $item->rot_p_code ?? '' }}">
                                                         <input type="hidden" class="product-id-hidden" name="product_id[]" value="{{ $item->product_id }}">
                                                         <input type="hidden" name="is_manual[]" value="{{ $item->is_manual ? 1 : 0 }}">
+                                                        <input type="hidden" name="sales_description[]" value="{{ $item->sales_description ?: ($item->product_name ?: (($prod->item_name ?? 'Item') . $variantLabel)) }}">
                                                         <input type="hidden" class="variant-data-hidden" name="color[]" value="{{ $item->color ?? '' }}">
                                                         <input type="hidden" class="item-code-display" value="{{ $prod->item_code ?? '' }}">
                                                         <input type="hidden" class="size-h" value="{{ $prod->height ?? '-' }}">
@@ -1025,6 +1026,7 @@
                                                     <input type="hidden" class="item-rot-pcode-hidden" name="rot_p_code[]">
                                                     <input type="hidden" class="product-id-hidden" name="product_id[]">
                                                     <input type="hidden" name="is_manual[]" value="0">
+                                                    <input type="hidden" name="sales_description[]" value="">
                                                     <input type="hidden" class="variant-data-hidden" name="color[]">
                                                     <input type="hidden" class="item-code-display">
                                                     <input type="hidden" class="size-h"><input type="hidden" class="size-w"><input type="hidden" class="size-mode-text">

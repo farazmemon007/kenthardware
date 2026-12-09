@@ -1267,6 +1267,8 @@ class SaleController extends Controller
             'product_id.*' => 'nullable|exists:products,id',
             'qty' => $hasReturns ? 'nullable|array' : 'required|array|min:1',
             'warehouse_id' => 'nullable|array',
+            'sales_description' => 'nullable|array',
+            'sales_description.*' => 'nullable|string|max:1000',
         ];
 
         if ($isWalkin) {
@@ -1386,6 +1388,7 @@ class SaleController extends Controller
             $defaultWhId = auth()->user()->warehouse_id ?? 1;
             $warehouses = $request->warehouse_id ?? [];
             $discounts = $request->item_disc ?? [];
+            $salesDescriptions = $request->input('sales_description', []);
 
             $manualItemsForLedger = [];
 
@@ -1628,6 +1631,8 @@ class SaleController extends Controller
                 $saleItem->color = $colorVal;
                 $saleItem->warehouse_id = !empty($warehouses[$index]) ? $warehouses[$index] : $defaultWhId;
                 $saleItem->product_name = $productName; // Store name snapshot
+                $salesDescription = trim((string) ($salesDescriptions[$index] ?? ''));
+                $saleItem->sales_description = $salesDescription !== '' ? $salesDescription : null;
 
                 $saleItem->qty = $storedQtyBox; // Store as Box equivalent for consistency
                 $saleItem->total_pieces = $totalPieces;
@@ -2864,6 +2869,7 @@ class SaleController extends Controller
                 'is_manual' => $item->is_manual,
                 'product_id' => $item->product_id,
                 'item_name' => $item->is_manual ? ($item->product_name ?? 'Manual Product') . ' (Manual)' : ($item->product_name ?? $item->product->item_name ?? 'Item'),
+                'sales_description' => $item->sales_description,
                 'item_code' => $item->product->item_code ?? '',
                 'brand' => $item->product->brand->name ?? '',
                 'unit' => !empty($item->uom_name) ? $item->uom_name : ($item->product->unit->name ?? ''), // QuickBooks UOM or standard unit

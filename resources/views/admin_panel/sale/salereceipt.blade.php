@@ -401,12 +401,13 @@
                             $colorStr = $item['color_val'];
                         }
                         $variantStr = implode(' | ', array_filter([$sizeStr, $colorStr]));
+                        $salesDescription = trim((string) ($item['sales_description'] ?? ''));
                     @endphp
                     <tr>
                         <td style="width: 6%;">{{ $loop->iteration }}</td>
                         <td style="width: 53%;">
-                            <span class="item-name">{{ $item['item_name'] }}</span>
-                            @if($variantStr && $variantStr !== '{' && trim($variantStr) !== '')
+                            <span class="item-name">{{ $salesDescription !== '' ? $salesDescription : $item['item_name'] }}</span>
+                            @if($salesDescription === '' && $variantStr && $variantStr !== '{' && trim($variantStr) !== '')
                                 <span class="item-variant">{{ $variantStr }}</span>
                             @endif
                         </td>

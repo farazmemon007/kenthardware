@@ -372,7 +372,7 @@ class ProductController extends Controller
                     $v['current_stock'] = $vStockDisplay;
                     $variantJson = json_encode($v);
 
-                    $vImg = !empty($v['image']) ? $v['image'] : ($p->image ?: $p->web_main_image);
+                    $vImg = !empty($v['image']) ? $v['image'] : null;
                     $imageUrl = null;
                     if (!empty($vImg)) {
                         $imageUrl = str_starts_with($vImg, 'http') ? $vImg : asset('uploads/products/' . $vImg);
@@ -799,7 +799,7 @@ class ProductController extends Controller
                             fn($val) => $val !== '' && $val !== '-' && $val !== 'std'
                         ));
                     }
-                    $rawImg         = ($isVar && !empty($v['image'])) ? $v['image'] : ($p->image ?: $p->web_main_image);
+                    $rawImg         = $isVar ? (!empty($v['image']) ? $v['image'] : '') : ($p->image ?: $p->web_main_image);
                     $imageUrl       = '';
                     if (!empty($rawImg)) {
                         $imageUrl = str_starts_with($rawImg, 'http') ? $rawImg : asset('uploads/products/' . ltrim($rawImg, '/'));

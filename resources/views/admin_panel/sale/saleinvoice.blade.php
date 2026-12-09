@@ -406,11 +406,14 @@
                         if ($vColor) $vExtra[] = $vColor;
                         $vExtraStr = count($vExtra) > 0 ? ' (' . implode(', ', $vExtra) . ')' : '';
 
-                        $productTitle = $item['item_name'];
-                        if ($vName && strtolower(trim($vName)) !== strtolower(trim($productTitle))) {
+                        $salesDescription = trim((string) ($item['sales_description'] ?? ''));
+                        $productTitle = $salesDescription !== '' ? $salesDescription : $item['item_name'];
+                        if ($salesDescription === '' && $vName && strtolower(trim($vName)) !== strtolower(trim($productTitle))) {
                             $productTitle .= ' — ' . $vName;
                         }
-                        $productTitle .= $vExtraStr;
+                        if ($salesDescription === '') {
+                            $productTitle .= $vExtraStr;
+                        }
                     @endphp
 
                     <tr>

@@ -4462,7 +4462,7 @@
 </div>
 
 {{-- Modal: Product Image Preview & Details (QuickBooks / Odoo Clean Style) --}}
-<div class="modal fade" id="modalItemImagePreview" tabindex="-1" aria-hidden="true" style="z-index: 1085;">
+<div class="modal fade" id="modalItemImagePreview" tabindex="-1" aria-hidden="true" style="z-index: 10050 !important;">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 860px;">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 6px; overflow: hidden; border: 1.5px solid #1e3a5f;">
             {{-- QuickBooks POS / Odoo Clean Header --}}
@@ -5738,7 +5738,7 @@ $(document).ready(function() {
                 itemImg = '/uploads/products/' + itemImg;
             }
             const imgHtml = itemImg
-                ? `<img src="${escapeHtml(itemImg)}" alt="" class="qb-dropdown-thumb" onerror="this.outerHTML='<i class=\\'fas fa-image text-muted\\' style=\\'font-size:13px;opacity:0.4;\\'></i>'">`
+                ? `<img src="${escapeHtml(itemImg)}" alt="" class="qb-dropdown-thumb" style="cursor: zoom-in;" title="Click to view large image" onerror="this.outerHTML='<i class=\\'fas fa-image text-muted\\' style=\\'font-size:13px;opacity:0.4;\\'></i>'">`
                 : `<i class="fas fa-image text-muted" style="font-size: 13px; opacity: 0.4;"></i>`;
 
             // Attribute (Plain text, no badge)
@@ -6053,6 +6053,66 @@ $(document).ready(function() {
                     }
                 }
             });
+        }
+    });
+
+    // Click on thumbnail inside Item Search Dropdown -> open enlarged image modal without selecting/adding row
+    $(document).on('click', '#qbItemSearchResults .qb-dropdown-thumb', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const $tr = $(this).closest('tr.qb-product-search-item');
+        const index = $tr.data('index');
+        let item = (typeof index !== 'undefined' && window._qbCurrentItemResults && window._qbCurrentItemResults[index])
+            ? window._qbCurrentItemResults[index]
+            : $tr.data('json');
+        const imgUrl = $(this).attr('src') || (item && (item.image || item.image_url)) || '';
+        if (!imgUrl) return;
+
+        const parsed = (item && typeof window.parseItemDetailsClean === 'function')
+            ? window.parseItemDetailsClean(item)
+            : {
+                itemName: (item && (item.name || item.item_name)) || 'Item Preview',
+                salesDesc: (item && (item.sales_desc || item.variant_name || item.name)) || '',
+                attribute: (item && (item.attribute || item.color)) || '-',
+                size: (item && item.size) || '-'
+            };
+
+        const itemNum = (item && item.item_number) ? String(item.item_number).trim() : '';
+        const skyVal = (item && (item.sky_p_code || item.p_code)) || '---';
+        const rotVal = (item && item.rot_p_code) || '---';
+        const combVal = (item && item.combined_p_code) || (skyVal !== '---' && rotVal !== '---' ? `${skyVal}-${rotVal}` : (skyVal !== '---' ? skyVal : rotVal));
+        const price = parseFloat((item && (item.retail_price ?? item.price)) || 0);
+        const stockQty = (item && (item.stock_pieces ?? item.stock)) ?? 0;
+
+        $('#itemPreviewModalTitle').text(parsed.itemName || 'Item Preview');
+        $('#itemPreviewModalSubtitle').text((itemNum ? '#' + itemNum + ' • ' : '') + (parsed.salesDesc || parsed.itemName || ''));
+        $('#itemPreviewName').text(parsed.itemName || '-');
+        $('#itemPreviewSalesDesc').text(parsed.salesDesc || '-');
+        $('#itemPreviewItemNo').text(itemNum || '-');
+        $('#itemPreviewAttribute').text(parsed.attribute || '-');
+        $('#itemPreviewSize').text(parsed.size || '-');
+        $('#itemPreviewSkyVal').text(skyVal);
+        $('#itemPreviewRotVal').text(rotVal);
+        $('#itemPreviewCombinedVal').text(combVal || '---');
+        $('#itemPreviewPCode').text(combVal || '---');
+        $('#itemPreviewVendor').text((item && (item.brand || item.vendor_desc)) || '-');
+        $('#itemPreviewPrice').text('Rs. ' + price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        $('#itemPreviewUnitBadge').html(`<span class="badge bg-light text-primary border font-monospace px-2.5 py-1" style="font-size: 13px; font-weight: 700;">${escapeHtml((item && (item.unit_name || item.base_unit_name)) || 'Pcs')}</span>`);
+        $('#itemPreviewStockVal').text(stockQty);
+
+        $('#itemPreviewModalImg').attr('src', imgUrl).show();
+        $('#itemPreviewModalNoImg').hide();
+        $('#itemPreviewOpenNewTab').attr('href', imgUrl).css('display', 'inline-flex');
+        $('#modalItemImagePreview').modal('show');
+        setTimeout(function() {
+            $('.modal-backdrop').last().css('z-index', 10040);
+        }, 10);
+    });
+
+    // Click anywhere outside the preview image/card inside modalItemImagePreview -> close modal
+    $(document).on('click', '#modalItemImagePreview', function(e) {
+        if (!$(e.target).closest('.modal-content').length) {
+            $('#modalItemImagePreview').modal('hide');
         }
     });
 
@@ -7659,7 +7719,7 @@ $(document).ready(function() {
         $itemContainer.empty();
 
         // Also purge any legacy loose inputs directly inside #saleForm
-        $('#saleForm > input[name="product_id[]"], #saleForm > input[name="qty[]"], #saleForm > input[name="price_per_piece[]"], #saleForm > input[name="total[]"], #saleForm > input[name="gross_amount[]"], #saleForm > input[name="carton_qty[]"], #saleForm > input[name="total_pieces[]"], #saleForm > input[name="item_disc[]"], #saleForm > input[name="color[]"], #saleForm > input[name="size_display[]"], #saleForm > input[name="p_code[]"], #saleForm > input[name="rot_p_code[]"], #saleForm > input[name="warehouse_id[]"], #saleForm > input[name="visible_price[]"], #saleForm > input[name="discount_type[]"], #saleForm > input[name="is_manual[]"], #saleForm > input[name="manual_product_name[]"]').remove();
+        $('#saleForm > input[name="product_id[]"], #saleForm > input[name="qty[]"], #saleForm > input[name="price_per_piece[]"], #saleForm > input[name="total[]"], #saleForm > input[name="gross_amount[]"], #saleForm > input[name="carton_qty[]"], #saleForm > input[name="total_pieces[]"], #saleForm > input[name="item_disc[]"], #saleForm > input[name="color[]"], #saleForm > input[name="size_display[]"], #saleForm > input[name="p_code[]"], #saleForm > input[name="rot_p_code[]"], #saleForm > input[name="warehouse_id[]"], #saleForm > input[name="visible_price[]"], #saleForm > input[name="discount_type[]"], #saleForm > input[name="is_manual[]"], #saleForm > input[name="manual_product_name[]"], #saleForm > input[name="sales_description[]"]').remove();
         $('#saleForm > input[name="return_product_id[]"], #saleForm > input[name="return_qty[]"], #saleForm > input[name="return_price[]"], #saleForm > input[name="return_color[]"], #saleForm > input[name="return_is_manual[]"], #saleForm > input[name="return_sale_item_id[]"], #saleForm > input[name="original_sale_id"]').remove();
 
         let origSaleIdSet = false;
@@ -7689,6 +7749,7 @@ $(document).ready(function() {
                     <input type="hidden" name="product_id[]" value="${row.productId || ''}">
                     <input type="hidden" name="is_manual[]" value="${row.isManual ? 1 : 0}">
                     <input type="hidden" name="manual_product_name[]" value="${escapeHtml(row.isManual ? (row.salesDesc || row.itemName || 'Miscellaneous') : row.itemName)}">
+                    <input type="hidden" name="sales_description[]" value="${escapeHtml(row.salesDesc || '')}">
                     <input type="hidden" name="qty[]" value="${Math.abs(row.qty)}">
                     <input type="hidden" name="carton_qty[]" value="${Math.abs(row.qty)}">
                     <input type="hidden" name="total_pieces[]" value="${totalPiecesVal}">
