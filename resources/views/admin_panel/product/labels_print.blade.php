@@ -208,7 +208,7 @@
             background: #ffffff;
             border: {{ $layout === 'a4' ? '0.5px dashed #94a3b8' : '1px dashed #cbd5e1' }};
             border-radius: 2px;
-            padding: 2.2mm 2mm;
+            padding: 1.4mm 1.8mm;
             display: flex;
             flex-direction: column;
             justify-content: space-evenly;
@@ -222,9 +222,9 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Line 1: Unique Variant Serial No */
+        /* Line 1: Variant Serial No (ITEM #) */
         .sticker-line-serial {
-            font-size: 13.5pt;
+            font-size: 11.5pt;
             font-weight: 900;
             color: #000000;
             width: 100%;
@@ -232,13 +232,13 @@
             overflow: hidden;
             text-overflow: ellipsis;
             text-align: center;
-            line-height: 1.15;
+            line-height: 1.1;
             letter-spacing: 0.3px;
         }
 
         /* Line 2: P-CODE */
         .sticker-line-2 {
-            font-size: 11.5pt;
+            font-size: 10pt;
             font-weight: 800;
             color: #000000;
             width: 100%;
@@ -246,13 +246,13 @@
             overflow: hidden;
             text-overflow: ellipsis;
             text-align: center;
-            line-height: 1.15;
+            line-height: 1.1;
             letter-spacing: 0.2px;
         }
 
         /* Line 3: LOCATION */
         .sticker-line-3 {
-            font-size: 10pt;
+            font-size: 8.5pt;
             font-weight: 700;
             color: #000000;
             width: 100%;
@@ -260,7 +260,22 @@
             overflow: hidden;
             text-overflow: ellipsis;
             text-align: center;
-            line-height: 1.15;
+            line-height: 1.1;
+        }
+
+        .sticker-barcode-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            margin-top: 0.4mm;
+        }
+        .sticker-barcode-wrap svg {
+            width: 34mm;
+            max-width: 34mm;
+            height: 7.5mm;
+            display: block;
         }
 
         /* ══════════════════════════════════════════════════════════
@@ -329,11 +344,11 @@
             @media print {
                 html, body {
                     width: 38mm !important;
-                    height: 26mm !important;
+                    height: auto !important;
                     margin: 0 !important;
                     padding: 0 !important;
                     background: #ffffff !important;
-                    overflow: hidden !important;
+                    overflow: visible !important;
                     -webkit-print-color-adjust: exact !important;
                     print-color-adjust: exact !important;
                 }
@@ -347,6 +362,9 @@
                     margin: 0 !important;
                     padding: 0 !important;
                     width: 38mm !important;
+                    box-shadow: none !important;
+                    border: none !important;
+                    background: transparent !important;
                 }
 
                 .label-sticker {
@@ -363,11 +381,16 @@
                     break-inside: avoid !important;
                     margin: 0 !important;
                     overflow: hidden !important;
-                    padding: 2.2mm 2mm !important;
+                    padding: 1.4mm 1.8mm !important;
                     display: flex !important;
                     flex-direction: column !important;
                     justify-content: space-evenly !important;
                     align-items: center !important;
+                }
+
+                .label-sticker:last-child {
+                    page-break-after: auto !important;
+                    break-after: auto !important;
                 }
             }
         @endif
@@ -418,7 +441,7 @@
                 @if($layout === 'a4')
                     <i class="fas fa-info-circle text-primary me-1"></i> <strong>A4 Sheet Mode</strong>: HP LaserJet / Desktop printers will print all labels in a grid on a single A4 page.
                 @else
-                    <i class="fas fa-info-circle text-primary me-1"></i> <strong>Thermal Roll Mode</strong>: In the print dialog, select your Thermal printer and set <em>Margins: None</em>.
+                    <i class="fas fa-info-circle text-primary me-1"></i> <strong>TSC TTP-244 Pro (Thermal Roll)</strong>: Select <em>TSC TTP-244 Pro</em>, Paper: <em>38&times;26mm</em>, Margins: <em>None</em>, Scale: <em>100%</em>, Headers &amp; footers: <em>Off</em>.
                 @endif
             </div>
         </div>
@@ -428,9 +451,9 @@
     <div class="labels-preview-wrap">
         @forelse($labelsToPrint as $label)
             <div class="label-sticker">
-                <!-- Line 1: Unique Variant Serial No -->
+                <!-- Line 1: Variant Serial No (ITEM #) -->
                 <div class="sticker-line-serial">
-                    {{ $label['serial_no'] ?: ($label['code_serial'] ?: '—') }}
+                    {{ $label['code_serial'] ?: ($label['serial_no'] ?: '—') }}
                 </div>
 
                 <!-- Line 2: P-CODE -->
@@ -442,6 +465,13 @@
                 <div class="sticker-line-3">
                     {{ $label['line_3'] ?: '—' }}
                 </div>
+
+                <!-- Line 4: Scannable Barcode -->
+                @if(!empty($label['barcode_svg']))
+                    <div class="sticker-barcode-wrap">
+                        {!! $label['barcode_svg'] !!}
+                    </div>
+                @endif
             </div>
         @empty
             <div class="no-print" style="text-align: center; padding: 40px; color: #64748b;">

@@ -6170,6 +6170,22 @@
 
                                                     <th style="min-width: 96px;" class="col-name" data-col-key="col-name">Product Name</th>
 
+                                                    <th style="min-width: 155px;" class="col-sales-desc" data-col-key="col-sales-desc">
+
+                                                        <div class="d-flex align-items-center justify-content-between" style="gap: 4px;">
+
+                                                            <span>Sale Description</span>
+
+                                                            <button type="button" class="btn btn-xs btn-link p-0 text-decoration-none fw-bold" onclick="window.applyFirstRowSalesDescToAll()" title="Copy Row 1 Sale Description to all rows">
+
+                                                                <i class="fas fa-copy"></i> All
+
+                                                            </button>
+
+                                                        </div>
+
+                                                    </th>
+
                                                     <th style="min-width: 125px;" class="col-attrs" data-col-key="col-attrs">Attributes</th>
 
                                                     <th style="width: 78px;" class="text-center col-image" data-col-key="col-image">Image</th>
@@ -7437,6 +7453,8 @@
                                     ['key' => 'col-item-number', 'label' => 'Item #'],
 
                                     ['key' => 'col-name',       'label' => 'Product Name'],
+
+                                    ['key' => 'col-sales-desc', 'label' => 'Sale Description'],
 
                                     ['key' => 'col-attrs',      'label' => 'Attributes'],
 
@@ -9018,6 +9036,30 @@
 
 
 
+        // Live-sync Row 1 Sale Description to all variant rows as the user types
+        $(document).on('input', '#variantsBody tr:first-child .variant-sales-desc-input', function() {
+            var val = $(this).val();
+            $('#variantsBody tr:not(:first-child) .variant-sales-desc-input').val(val);
+        });
+
+        window.applyFirstRowSalesDescToAll = function() {
+            var $firstRow = $('#variantsBody tr').first();
+            if (!$firstRow.length) return;
+            var firstVal = $firstRow.find('.variant-sales-desc-input').val() || '';
+            $('#variantsBody tr').each(function() {
+                $(this).find('.variant-sales-desc-input').val(firstVal);
+            });
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Applied to All',
+                    text: 'Row 1 Sale Description applied to all variant rows!',
+                    timer: 1300,
+                    showConfirmButton: false
+                });
+            }
+        };
+
         window.applyFirstRowLocationToAll = function() {
 
             var $firstRow = $('#variantsBody tr').first();
@@ -9107,6 +9149,8 @@
             { key: 'col-item-number', label: 'Item #',            default: true },
 
             { key: 'col-name',       label: 'Product Name',       default: true },
+
+            { key: 'col-sales-desc', label: 'Sale Description',   default: true },
 
             { key: 'col-attrs',      label: 'Attributes',         default: true },
 
@@ -14524,6 +14568,8 @@
 
                             image: tr.querySelector('[name="variant_image[]"]')?.value || '',
 
+                            salesDesc: tr.querySelector('[name="variant_sales_desc[]"]')?.value,
+
                             isManuallyDeactivated: tr.classList.contains('variant-deactivated') && !tr.classList.contains('variant-excluded'),
 
                         };
@@ -14742,6 +14788,8 @@
 
                     const vWhId = prev.whId || null;
 
+                    const vSalesDesc = prev.salesDesc !== undefined ? prev.salesDesc : (savedVar && savedVar.sales_desc ? savedVar.sales_desc : '');
+
                     const rowUid = 'combo_' + idx + '_' + Date.now();
 
 
@@ -14750,7 +14798,11 @@
                     const isSavedDeactivated = !hasPrevData && savedVar && (savedVar.is_active === 0 || savedVar.is_active === '0' || savedVar.is_active === false);
                     const isRowDisabled = isExcluded || (hasPrevData ? !!prev.isManuallyDeactivated : isSavedDeactivated);
 
-                    const comboPillsHtml = combo.map(c => `<span class="variant-combo-pill" title="${c.attr}">${c.val}</span>`).join(' ') + (isExcluded ? ' <span class="badge bg-danger ms-1" style="font-size:9px;" title="Disabled via Exclude For rule">Disabled</span>' : '');
+                    const comboAttrsObj = {};
+                    combo.forEach(c => { comboAttrsObj[c.attr] = c.val; });
+                    const comboAttrsJson = JSON.stringify(comboAttrsObj);
+
+                    const comboPillsHtml = combo.map(c => `<span class="variant-combo-pill" title="${escapeHtml(c.attr)}">${escapeHtml(c.val)}</span>`).join(' ') + (isExcluded ? ' <span class="badge bg-danger ms-1" style="font-size:9px;" title="Disabled via Exclude For rule">Disabled</span>' : '');
 
 
 
@@ -14767,13 +14819,15 @@
 
                             <input type="hidden" name="variant_is_active[]" class="variant-is-active-input" value="${isRowDisabled ? '0' : '1'}">
 
-                            <input type="hidden" name="variant_name[]" value="${comboName}">
+                            <input type="hidden" name="variant_name[]" value="${escapeHtml(comboName)}">
 
-                            <input type="hidden" name="variant_size[]" value="${sizeVal}">
+                            <input type="hidden" name="variant_size[]" value="${escapeHtml(sizeVal)}">
 
-                            <input type="hidden" name="variant_color[]" value="${colorVal}">
+                            <input type="hidden" name="variant_color[]" value="${escapeHtml(colorVal)}">
 
-                            <input type="hidden" name="variant_unit[]" class="variant-unit-hidden" value="${masterUnitName}">
+                            <input type="hidden" name="variant_attributes[]" value="${escapeHtml(comboAttrsJson)}">
+
+                            <input type="hidden" name="variant_unit[]" class="variant-unit-hidden" value="${escapeHtml(masterUnitName)}">
 
                             <input type="hidden" name="variant_alert_qty[]" value="0">
 
@@ -14797,9 +14851,15 @@
 
                         </td>
 
-                        <td class="p-1 fw-semibold text-dark col-name" style="font-size: 15px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${comboName}">
+                        <td class="p-1 fw-semibold text-dark col-name" style="font-size: 15px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(comboName)}">
 
                             ${productName}
+
+                        </td>
+
+                        <td class="p-1 col-sales-desc">
+
+                            <input type="text" class="form-control form-control-sm variant-sales-desc-input" name="variant_sales_desc[]" value="${escapeHtml(vSalesDesc)}" placeholder="Sale Description">
 
                         </td>
 
@@ -15114,6 +15174,12 @@
                     <td class="p-1 col-name">
 
                         <input type="text" class="form-control form-control-sm base-name-input fw-bold" name="variant_name[]" value="${productName}" placeholder="Product Name">
+
+                    </td>
+
+                    <td class="p-1 col-sales-desc">
+
+                        <input type="text" class="form-control form-control-sm variant-sales-desc-input" name="variant_sales_desc[]" value="${escapeHtml((savedBase && savedBase.sales_desc) ? savedBase.sales_desc : '')}" placeholder="Sale Description">
 
                     </td>
 
@@ -15706,6 +15772,12 @@
                         <td class="p-1 col-name">
 
                             <input type="text" class="form-control form-control-sm" name="variant_name[]" value="${pName} - New Variant">
+
+                        </td>
+
+                        <td class="p-1 col-sales-desc">
+
+                            <input type="text" class="form-control form-control-sm variant-sales-desc-input" name="variant_sales_desc[]" value="" placeholder="Sale Description">
 
                         </td>
 

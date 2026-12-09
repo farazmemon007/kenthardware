@@ -327,7 +327,7 @@ class ProductController extends Controller
                     $vSerial = $v['serial_no'] ?? '';
                     $vItemNumber = trim((string)($v['item_number'] ?? ($v['item_no'] ?? '')));
                     $serialBadge = !empty($vSerial) ? "[{$vSerial}] " : '';
-                    $itemNumBadge = !empty($vItemNumber) ? "[#{$vItemNumber}] " : (!empty($p->item_number) ? "[#{$p->item_number}] " : '');
+                    $itemNumBadge = !empty($vItemNumber) ? "[#{$vItemNumber}] " : '';
 
                     // If a search term was entered and product_id is not specified, check if this variant matches all tokens (in any order)
                     if (!empty($searchTokens) && empty($productId)) {
@@ -342,9 +342,9 @@ class ProductController extends Controller
                             $vSize,
                             $brandNameLower,
                             $p->item_code ?? '',
-                            (string)($p->item_number ?? ''),
                             $vSerial,
                             $vItemNumber,
+                            trim((string)($v['sales_desc'] ?? '')),
                             $v['sku'] ?? '',
                             $v['barcode'] ?? '',
                             $p->barcode_path ?? '',
@@ -382,7 +382,7 @@ class ProductController extends Controller
                         'id' => $p->id . '|variant|' . base64_encode($variantJson),
                         'product_id' => $p->id,
                         'text' => "{$itemNumBadge}{$serialBadge}{$vSalesDesc} (SKU: {$p->item_code})",
-                        'item_number' => $vItemNumber ?: ($p->item_number ?? ''),
+                        'item_number' => $vItemNumber,
                         'serial_no' => $vSerial,
                         'sku' => !empty($v['sku']) ? $v['sku'] : ($p->item_code ?? ''),
                         'stock' => $vStockDisplay,
@@ -392,7 +392,7 @@ class ProductController extends Controller
                         'item_name' => $p->item_name,
                         'image' => $imageUrl,
                         'variant_name' => $vSalesDesc,
-                        'sales_desc' => $vSalesDesc,
+                        'sales_desc' => !empty($v['sales_desc']) ? trim((string)$v['sales_desc']) : $vSalesDesc,
                         'color' => !empty($vColor) ? $vColor : '-',
                         'attribute' => !empty($vColor) ? $vColor : '-',
                         'size' => !empty($vSize) ? $vSize : '-',
@@ -476,23 +476,78 @@ class ProductController extends Controller
             ]];
         });
 
-        // Exact match sorting: Place exact Item # and SKU matches at the very top
+        // Exact match sorting: Place exact Item #, SKU, Name, Attribute & Phrase matches at the very top, then partial matches
         if (!empty($term)) {
             $termLower = strtolower(trim($term));
-            $results = $results->sortByDesc(function ($item) use ($termLower) {
+            $termTokens = preg_split('/[\s\/,]+/', $termLower, -1, PREG_SPLIT_NO_EMPTY);
+            $results = $results->sortByDesc(function ($item) use ($termLower, $termTokens) {
                 $itemNum = strtolower(trim((string)($item['item_number'] ?? '')));
                 $serial = strtolower(trim((string)($item['serial_no'] ?? '')));
                 $sku = strtolower(trim((string)($item['sku'] ?? '')));
                 $name = strtolower(trim((string)($item['name'] ?? '')));
+                $variantName = strtolower(trim((string)($item['variant_name'] ?? ($item['sales_desc'] ?? ''))));
+                $color = strtolower(trim((string)($item['color'] ?? '')));
+                $size = strtolower(trim((string)($item['size'] ?? '')));
+                $pCode = strtolower(trim((string)($item['p_code'] ?? '')));
+                $combPCode = strtolower(trim((string)($item['combined_p_code'] ?? '')));
 
-                if ($itemNum !== '' && $itemNum === $termLower) return 1000;
-                if ($serial !== '' && $serial === $termLower) return 900;
-                if ($sku !== '' && $sku === $termLower) return 800;
-                if ($itemNum !== '' && str_starts_with($itemNum, $termLower)) return 600;
-                if ($serial !== '' && str_starts_with($serial, $termLower)) return 500;
-                if ($sku !== '' && str_starts_with($sku, $termLower)) return 400;
-                if ($itemNum !== '' && str_contains($itemNum, $termLower)) return 300;
-                if (str_starts_with($name, $termLower)) return 200;
+                // Collect individual attribute values (e.g., "s lock", "20m")
+                $attrVals = [];
+                if ($color !== '' && $color !== '-') $attrVals[] = $color;
+                if ($size !== '' && $size !== '-') $attrVals[] = $size;
+                if (!empty($item['variant_data'])) {
+                    $vd = json_decode(base64_decode((string)$item['variant_data']), true);
+                    if (is_array($vd) && !empty($vd['attributes']) && is_array($vd['attributes'])) {
+                        foreach ($vd['attributes'] as $av) {
+                            $avClean = strtolower(trim((string)$av));
+                            if ($avClean !== '') $attrVals[] = $avClean;
+                        }
+                    }
+                }
+                if (preg_match('/\(([^()]+)\)\s*$/', $variantName, $m)) {
+                    foreach (explode('/', $m[1]) as $seg) {
+                        $segClean = strtolower(trim($seg));
+                        if ($segClean !== '') $attrVals[] = $segClean;
+                    }
+                }
+                $attrVals = array_values(array_unique($attrVals));
+
+                // 1. Exact matches (highest priority)
+                if ($itemNum !== '' && $itemNum === $termLower) return 2000;
+                if ($serial !== '' && $serial === $termLower) return 1900;
+                if ($sku !== '' && $sku === $termLower) return 1800;
+                if ($name !== '' && $name === $termLower) return 1700;
+                if ($variantName !== '' && $variantName === $termLower) return 1650;
+                if (in_array($termLower, $attrVals, true)) return 1600;
+                if (($pCode !== '' && $pCode === $termLower) || ($combPCode !== '' && $combPCode === $termLower)) return 1550;
+
+                // 2. Prefix / starts-with matches
+                if ($itemNum !== '' && str_starts_with($itemNum, $termLower)) return 1200;
+                if ($serial !== '' && str_starts_with($serial, $termLower)) return 1150;
+                if ($sku !== '' && str_starts_with($sku, $termLower)) return 1100;
+                if ($name !== '' && str_starts_with($name, $termLower)) return 1000;
+                foreach ($attrVals as $av) {
+                    if (str_starts_with($av, $termLower)) return 950;
+                }
+
+                // 3. Exact phrase substring match (e.g., "s lock" inside "pdc (s lock / 20m)")
+                if ($variantName !== '' && str_contains($variantName, $termLower)) return 900;
+                if ($itemNum !== '' && str_contains($itemNum, $termLower)) return 850;
+                if ($name !== '' && str_contains($name, $termLower)) return 800;
+
+                // 4. Whole-word token match vs partial match
+                $combined = trim("$name $variantName " . implode(' ', $attrVals));
+                if (!empty($termTokens)) {
+                    $allWholeWords = true;
+                    foreach ($termTokens as $tok) {
+                        if (!preg_match('/\b' . preg_quote($tok, '/') . '\b/i', $combined)) {
+                            $allWholeWords = false;
+                            break;
+                        }
+                    }
+                    if ($allWholeWords) return 400;
+                }
+
                 return 100;
             })->values();
         }
@@ -749,7 +804,7 @@ class ProductController extends Controller
                     if (!empty($rawImg)) {
                         $imageUrl = str_starts_with($rawImg, 'http') ? $rawImg : asset('uploads/products/' . ltrim($rawImg, '/'));
                     }
-                    $salesDesc      = $varNameStr ?: $p->item_name;
+                    $salesDesc      = ($isVar && !empty($v['sales_desc'])) ? trim((string)$v['sales_desc']) : ($varNameStr ?: $p->item_name);
 
                     if ($filter === 'active' && !$varActive) continue;
                     if ($filter === 'inactive' && $varActive) continue;
@@ -765,6 +820,7 @@ class ProductController extends Controller
                         $p->item_name ?? '',
                         $p->brand->name ?? '',
                         $varNameStr,
+                        $salesDesc,
                         $allAttributes,
                         $attrVal,
                         $sizeVal,
@@ -1079,6 +1135,9 @@ class ProductController extends Controller
             if ($p->color) {
                 try {
                     $parsed = is_string($p->color) ? json_decode($p->color, true) : $p->color;
+                    if (is_string($parsed)) {
+                        $parsed = json_decode($parsed, true);
+                    }
                     if (is_array($parsed) && count($parsed) > 0 && isset($parsed[0]['name'])) {
                         $hasVariants = true;
                         foreach ($parsed as $v) {
@@ -1098,17 +1157,7 @@ class ProductController extends Controller
                 } catch (\Exception $e) {}
             }
 
-            $imgName = $p->image ?: $p->web_main_image;
-            $imageUrl = null;
-            if (!empty($imgName)) {
-                if (file_exists(public_path('uploads/products/' . $imgName))) {
-                    $imageUrl = asset('uploads/products/' . $imgName);
-                } elseif (file_exists(public_path($imgName))) {
-                    $imageUrl = asset($imgName);
-                } else {
-                    $imageUrl = asset('uploads/products/' . $imgName);
-                }
-            }
+            $imageUrl = $p->image_url;
 
             $rotPCode = !empty($p->rot_p_code) ? $p->rot_p_code : PCodeService::encode($p->wholesale_price ?? 0);
 
@@ -1373,6 +1422,8 @@ class ProductController extends Controller
                 $variant_rot_pcodes = $request->variant_rot_pcode ?? [];
                 $variant_images = $request->input('variant_image', []);
                 $variant_is_actives = $request->input('variant_is_active', []);
+                $variant_attributes = $request->input('variant_attributes', []);
+                $variant_sales_descs = $request->input('variant_sales_desc', []);
                 $prefix = \App\Services\VariantSerialService::generatePrefix($request->product_name ?? 'Product');
 
                 // Validate Conv Factors if Weight Unit is selected
@@ -1453,12 +1504,21 @@ class ProductController extends Controller
                         $vSkyPCode = PCodeService::encode($vSalePrice);
                         $vRotPCode = PCodeService::encode($vWholesalePrice);
                         $vImage = $this->resolveVariantImagePath($request, $i, $variant_images);
+                        $vAttrs = null;
+                        if (!empty($variant_attributes[$i])) {
+                            $decodedAttrs = is_string($variant_attributes[$i]) ? json_decode($variant_attributes[$i], true) : $variant_attributes[$i];
+                            if (is_array($decodedAttrs) && !empty($decodedAttrs)) {
+                                $vAttrs = $decodedAttrs;
+                            }
+                        }
 
                         $variants[] = [
                             'name' => $names[$i],
+                            'sales_desc' => trim((string)($variant_sales_descs[$i] ?? '')),
                             'item_number' => $vItemNumber,
                             'size' => $sizes[$i] ?? '-',
                             'color' => $colors[$i] ?? '-',
+                            'attributes' => $vAttrs,
                             'stock' => $vStock,
                             'sale_price' => $vSalePrice,
                             'wholesale_price' => $vWholesalePrice,
@@ -1996,6 +2056,8 @@ class ProductController extends Controller
                 $variant_rot_pcodes = $request->variant_rot_pcode ?? [];
                 $variant_images = $request->input('variant_image', []);
                 $variant_is_actives = $request->input('variant_is_active', []);
+                $variant_attributes = $request->input('variant_attributes', []);
+                $variant_sales_descs = $request->input('variant_sales_desc', []);
                 $prefix = \App\Services\VariantSerialService::generatePrefix($request->product_name ?? 'Product');
 
                 // Validate Conv Factors if Weight Unit is selected
@@ -2076,12 +2138,21 @@ class ProductController extends Controller
                         $vSkyPCode = PCodeService::encode($vSalePrice);
                         $vRotPCode = PCodeService::encode($vWholesalePrice);
                         $vImage = $this->resolveVariantImagePath($request, $i, $variant_images);
+                        $vAttrs = null;
+                        if (!empty($variant_attributes[$i])) {
+                            $decodedAttrs = is_string($variant_attributes[$i]) ? json_decode($variant_attributes[$i], true) : $variant_attributes[$i];
+                            if (is_array($decodedAttrs) && !empty($decodedAttrs)) {
+                                $vAttrs = $decodedAttrs;
+                            }
+                        }
 
                         $variants[] = [
                             'name' => $names[$i],
+                            'sales_desc' => trim((string)($variant_sales_descs[$i] ?? '')),
                             'item_number' => $vItemNumber,
                             'size' => $sizes[$i] ?? '-',
                             'color' => $colors[$i] ?? '-',
+                            'attributes' => $vAttrs,
                             'stock' => $vStock,
                             'sale_price' => $vSalePrice,
                             'wholesale_price' => $vWholesalePrice,
@@ -2866,7 +2937,7 @@ class ProductController extends Controller
                         'rot_pcode'       => $rotPCode,
                         'pcodes_combined' => $line2,
                         'location'        => $vLocation,
-                        'serial_no'       => $displayItemNum,
+                        'serial_no'       => !empty($vSerial) ? $vSerial : $displayItemNum,
                         'item_number'     => $displayItemNum,
                         'barcode'         => $vBarcode,
                         'barcode_svg'     => $barcodeSvg,

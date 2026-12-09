@@ -1390,6 +1390,8 @@ class SaleController extends Controller
             $manualItemsForLedger = [];
 
             foreach ($productIds as $index => $pid) {
+                $product = null;
+                $uomResolved = null;
                 $isManual = (isset($request->is_manual[$index]) && $request->is_manual[$index] == '1');
 
                 if (! $isManual && ! $pid) {
@@ -1622,7 +1624,7 @@ class SaleController extends Controller
                 $saleItem = new SaleItem;
                 $saleItem->sale_id = $sale->id;
                 $saleItem->product_id = $isManual ? null : $pid;
-                $saleItem->item_number = $request->item_number[$index] ?? ($vData['item_number'] ?? ($vData['item_no'] ?? ($product->item_number ?? null)));
+                $saleItem->item_number = $request->item_number[$index] ?? ($isManual ? null : ($vData['item_number'] ?? ($vData['item_no'] ?? ($product->item_number ?? null))));
                 $saleItem->color = $colorVal;
                 $saleItem->warehouse_id = !empty($warehouses[$index]) ? $warehouses[$index] : $defaultWhId;
                 $saleItem->product_name = $productName; // Store name snapshot

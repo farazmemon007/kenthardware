@@ -895,6 +895,23 @@
     .qb-price-inline-input[type=number] {
         -moz-appearance: textfield;
     }
+    .qb-manual-total-input {
+        width: 100%;
+        min-width: 70px;
+        max-width: 110px;
+        height: 25px;
+        padding: 1px 5px;
+        border: 1px solid #94a3b8;
+        border-radius: 3px;
+        color: #0f172a;
+        background: #ffffff;
+        font: inherit;
+    }
+    .qb-manual-total-input:focus {
+        border-color: #2563eb;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
     .qb-grid-table th.col-ext-price, .qb-grid-table td.col-ext-price { width: 1%; min-width: 92px; white-space: nowrap; text-align: right; font-weight: 700; }
     .qb-grid-table th.col-sales-desc, .qb-grid-table td.col-sales-desc { width: auto; min-width: 170px; }
 
@@ -1635,40 +1652,46 @@
         background: #ffffff !important;
         border: 1.5px solid #cbd5e1 !important;
         border-radius: 8px !important;
-        padding: 8px 9px !important;
+        padding: 6px !important;
         cursor: pointer !important;
         transition: all 0.15s ease !important;
         display: flex !important;
         flex-direction: column !important;
-        min-height: 110px !important;
+        min-height: 132px !important;
         position: relative !important;
         overflow: hidden !important;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
     }
     .qb-prod-card:hover {
-        border-color: #714b67 !important;
+        border-color: #2563eb !important;
         transform: translateY(-2px) !important;
-        box-shadow: 0 6px 14px rgba(113, 75, 103, 0.15) !important;
+        box-shadow: 0 6px 14px rgba(37, 99, 235, 0.16) !important;
     }
-    .qb-prod-card-bg {
-        position: absolute !important;
-        inset: 0 !important;
-        background-size: cover !important;
-        background-position: center !important;
-        background-repeat: no-repeat !important;
-        z-index: 0 !important;
-        pointer-events: none !important;
+    .qb-prod-card-img-wrap {
+        width: 100% !important;
+        height: 96px !important;
+        padding: 4px !important;
+        border-radius: 6px !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+    }
+    .qb-prod-card-img-wrap img {
+        max-width: 100% !important;
+        max-height: 100% !important;
+        width: auto !important;
+        height: auto !important;
+        object-fit: contain !important;
+        display: block !important;
+        filter: contrast(1.04) saturate(1.06) !important;
         transition: transform 0.25s ease !important;
     }
-    .qb-prod-card-overlay {
-        position: absolute !important;
-        inset: 0 !important;
-        background: rgba(255, 255, 255, 0.82) !important;
-        z-index: 1 !important;
-        pointer-events: none !important;
-    }
-    .qb-prod-card:hover .qb-prod-card-bg {
-        transform: scale(1.05) !important;
+    .qb-prod-card:hover .qb-prod-card-img-wrap img {
+        transform: scale(1.06) !important;
     }
     .qb-card-top-badge {
         font-size: 1rem !important;
@@ -4039,6 +4062,15 @@
                                 <div class="matrix-kpi-value text-dark" id="picker_matrix_stock_display">0 Units</div>
                             </div>
 
+                            @if(auth()->check() && auth()->user()->isSuperAdmin())
+                            <div class="matrix-kpi-divider picker-matrix-numeric-divider d-none"></div>
+                            <!-- Cost (Admin / Super Admin Only, toggled with Show Prices) -->
+                            <div class="matrix-kpi-item picker-matrix-numeric-price d-none">
+                                <span class="matrix-kpi-label">Cost</span>
+                                <div class="matrix-kpi-value text-danger" id="picker_matrix_item_cost" style="color: #dc2626 !important;">Rs. 0.00</div>
+                            </div>
+                            @endif
+
                             <!-- Eye button to toggle numeric prices -->
                             <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2.5 border rounded-pill ms-2 d-inline-flex align-items-center shadow-sm" id="btnTogglePickerMatrixPriceDigits" title="Show/Hide Numeric Prices" style="background: #ffffff; color: #475569; font-size: 11px; font-weight: 600; cursor: pointer; height: 30px; border-color: #cbd5e1;">
                                 <i class="fas fa-eye-slash" id="iconPickerMatrixPriceEye" style="margin-right: 5px;"></i>
@@ -4512,7 +4544,7 @@
                                             <td class="spec-value font-monospace" style="padding: 6px 4px !important;">
                                                 <div class="d-inline-flex align-items-center gap-1.5 flex-wrap font-monospace" id="itemPreviewPCodeWrap">
                                                     <span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace px-2.5 py-1 fw-bold" style="font-size: 13.5px;" title="Combined P-Code">
-                                                        P-Code: <span id="itemPreviewCombinedVal">-</span>
+                                                        <span id="itemPreviewCombinedVal">-</span>
                                                     </span>
                                                     <span class="badge text-white font-monospace px-2.5 py-1 d-none" style="background: #1e40af; font-size: 12px; font-weight: 700; border-radius: 4px;" title="Sky P-Code">
                                                         Sky: <span id="itemPreviewSkyVal">-</span>
@@ -4656,7 +4688,7 @@
                         <tr>
                             <td class="spec-label">P-Code</td>
                             <td class="spec-value font-monospace" id="zpPCode">
-                                <span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace fw-bold me-1" style="font-size: 12px;" title="Combined P-Code">P-Code: <span id="zpCombinedVal">-</span></span>
+                                <span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace fw-bold me-1" style="font-size: 12px;" title="Combined P-Code"><span id="zpCombinedVal">-</span></span>
                                 <span class="badge text-white font-monospace d-none" style="background: #1e40af; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Sky: <span id="zpSkyVal">-</span></span>
                                 <span class="badge text-white font-monospace ms-1 d-none" style="background: #0f172a; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Root: <span id="zpRotVal">-</span></span>
                             </td>
@@ -4757,7 +4789,7 @@
                         <tr>
                             <td class="spec-label">P-Code</td>
                             <td class="spec-value font-monospace" id="qePCode">
-                                <span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace fw-bold me-1" style="font-size: 12px;" title="Combined P-Code">P-Code: <span id="qeCombinedVal">-</span></span>
+                                <span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace fw-bold me-1" style="font-size: 12px;" title="Combined P-Code"><span id="qeCombinedVal">-</span></span>
                                 <span class="badge text-white font-monospace d-none" style="background: #1e40af; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Sky: <span id="qeSkyVal">-</span></span>
                                 <span class="badge text-white font-monospace ms-1 d-none" style="background: #0f172a; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">Root: <span id="qeRotVal">-</span></span>
                             </td>
@@ -6681,7 +6713,7 @@ $(document).ready(function() {
 
     window.addItemToGrid = function(item, isReturn = false, origReceiptNo = '', origSaleItemId = null, origSaleId = null) {
         // Check if item contains variant info or base product
-        let pId = item.product_id || item.id;
+        let pId = item.is_manual ? null : (item.product_id || item.id);
         if (typeof pId === 'string' && pId.includes('|variant|')) {
             const parts = pId.split('|variant|');
             pId = parts[0];
@@ -6893,7 +6925,11 @@ $(document).ready(function() {
                         ${row.adminApproved ? '<span class="badge bg-success-subtle text-success border border-success-subtle d-inline-block font-monospace flex-shrink-0" style="font-size: 8.5px; padding: 1px 3px;" title="Admin Authorized Below Root Price"><i class="fas fa-check-circle"></i> Auth</span>' : ''}
                     </div>
                 </td>
-                <td class="col-ext-price text-end fw-bold">${extPrice.toFixed(2)}</td>
+                <td class="col-ext-price text-end fw-bold">
+                    ${row.isManual
+                        ? `<input type="number" min="0" step="0.01" class="qb-manual-total-input text-end fw-bold" data-uid="${row.uid}" value="${extPrice.toFixed(2)}" aria-label="Miscellaneous item total">`
+                        : extPrice.toFixed(2)}
+                </td>
             </tr>`;
 
             $tbody.append(trHtml);
@@ -6944,10 +6980,17 @@ $(document).ready(function() {
     // Row Click Selection (Clicking any row activates it and moves toolbar under it)
     $(document).on('click', '#salesTableBody tr[data-uid]', function(e) {
         if ($(e.target).closest('.qb-inrow-actionbar').length) return;
-        if ($(e.target).closest('.col-price, .qb-price-inline-input').length) return;
+        if ($(e.target).closest('.col-price, .qb-price-inline-input, .qb-manual-total-input').length) return;
         const uid = $(this).data('uid');
         if (uid) {
             selectRow(uid);
+        }
+    });
+
+    $(document).on('focus', '.qb-manual-total-input', function() {
+        const uid = $(this).data('uid');
+        if (uid) {
+            activateRowLightweight(uid);
         }
     });
 
@@ -7112,6 +7155,43 @@ $(document).ready(function() {
 
         applyInlinePrice(row, newPrice, $input);
     }
+
+    function updateManualTotal(row, rawValue) {
+        const amount = Number(rawValue);
+        const quantity = Math.abs(parseFloat(row.qty) || 0);
+        const discountFactor = 1 - ((parseFloat(row.discount) || 0) / 100);
+
+        if (!Number.isFinite(amount) || amount < 0 || quantity <= 0 || discountFactor < 0 || (discountFactor === 0 && amount > 0)) {
+            return false;
+        }
+
+        row.price = discountFactor === 0 ? 0 : amount / (quantity * discountFactor);
+        const $row = $(`#salesTableBody tr[data-uid="${row.uid}"]`);
+        $row.find('.qb-price-inline-input').val(row.price.toFixed(2));
+        syncHiddenInputs();
+        recomputeTotals();
+
+        if (typeof orders !== 'undefined' && orders[activeOrderIndex]) {
+            orders[activeOrderIndex].gridRows = gridRows;
+        }
+        if (typeof renderOrderTabs === 'function') {
+            renderOrderTabs();
+        }
+
+        return true;
+    }
+
+    $(document).on('input change', '.qb-manual-total-input', function(e) {
+        const row = gridRows.find(r => r.uid === $(this).data('uid'));
+        if (!row) return;
+
+        if (String($(this).val()).trim() === '' || !updateManualTotal(row, $(this).val())) {
+            if (e.type === 'change') {
+                const total = Math.abs(row.qty) * row.price * (1 - (row.discount / 100));
+                $(this).val(total.toFixed(2));
+            }
+        }
+    });
 
     function applyInlinePrice(row, newPrice, $input) {
         row.price = newPrice;
@@ -7579,7 +7659,7 @@ $(document).ready(function() {
         $itemContainer.empty();
 
         // Also purge any legacy loose inputs directly inside #saleForm
-        $('#saleForm > input[name="product_id[]"], #saleForm > input[name="qty[]"], #saleForm > input[name="price_per_piece[]"], #saleForm > input[name="total[]"], #saleForm > input[name="gross_amount[]"], #saleForm > input[name="carton_qty[]"], #saleForm > input[name="total_pieces[]"], #saleForm > input[name="item_disc[]"], #saleForm > input[name="color[]"], #saleForm > input[name="size_display[]"], #saleForm > input[name="p_code[]"], #saleForm > input[name="rot_p_code[]"], #saleForm > input[name="warehouse_id[]"], #saleForm > input[name="visible_price[]"], #saleForm > input[name="discount_type[]"]').remove();
+        $('#saleForm > input[name="product_id[]"], #saleForm > input[name="qty[]"], #saleForm > input[name="price_per_piece[]"], #saleForm > input[name="total[]"], #saleForm > input[name="gross_amount[]"], #saleForm > input[name="carton_qty[]"], #saleForm > input[name="total_pieces[]"], #saleForm > input[name="item_disc[]"], #saleForm > input[name="color[]"], #saleForm > input[name="size_display[]"], #saleForm > input[name="p_code[]"], #saleForm > input[name="rot_p_code[]"], #saleForm > input[name="warehouse_id[]"], #saleForm > input[name="visible_price[]"], #saleForm > input[name="discount_type[]"], #saleForm > input[name="is_manual[]"], #saleForm > input[name="manual_product_name[]"]').remove();
         $('#saleForm > input[name="return_product_id[]"], #saleForm > input[name="return_qty[]"], #saleForm > input[name="return_price[]"], #saleForm > input[name="return_color[]"], #saleForm > input[name="return_is_manual[]"], #saleForm > input[name="return_sale_item_id[]"], #saleForm > input[name="original_sale_id"]').remove();
 
         let origSaleIdSet = false;
@@ -7606,7 +7686,9 @@ $(document).ready(function() {
                 // Normal Sale Item Fields
                 const totalPiecesVal = (row.uomRatio && row.uomRatio > 0) ? (Math.abs(row.qty) * row.uomRatio) : Math.abs(row.qty);
                 $itemContainer.append(`
-                    <input type="hidden" name="product_id[]" value="${row.productId}">
+                    <input type="hidden" name="product_id[]" value="${row.productId || ''}">
+                    <input type="hidden" name="is_manual[]" value="${row.isManual ? 1 : 0}">
+                    <input type="hidden" name="manual_product_name[]" value="${escapeHtml(row.isManual ? (row.salesDesc || row.itemName || 'Miscellaneous') : row.itemName)}">
                     <input type="hidden" name="qty[]" value="${Math.abs(row.qty)}">
                     <input type="hidden" name="carton_qty[]" value="${Math.abs(row.qty)}">
                     <input type="hidden" name="total_pieces[]" value="${totalPiecesVal}">
@@ -8459,9 +8541,18 @@ $(document).ready(function() {
 
     function renderCatalogProducts(prods) {
         const $grid = $('#qbCatalogProdGrid').empty();
-        $('#qbCatalogCountBadge').text(prods ? (prods.length + ' items') : '0 items');
+        $('#qbCatalogCountBadge').text(((prods ? prods.length : 0) + 1) + ' items');
+
+        $grid.append(`
+            <div class="qb-prod-card qb-miscellaneous-card" role="button" tabindex="0" aria-label="Add miscellaneous item">
+                <div class="qb-prod-card-img-wrap"><i class="fas fa-box-open text-secondary" style="font-size: 26px; opacity: 0.55;"></i></div>
+                <div class="qb-card-title text-center mt-2 mb-0">Miscellaneous</div>
+                <div class="text-center text-muted" style="font-size: 10px;">Custom sale item</div>
+            </div>
+        `);
+
         if (!prods || !prods.length) {
-            $grid.html(`
+            $grid.append(`
                 <div class="text-center text-muted py-5" style="grid-column: 1 / -1; font-size: 12px;">
                     <i class="fas fa-box-open fs-3 mb-2 d-block text-secondary"></i>
                     No products found in this category.
@@ -8499,26 +8590,14 @@ $(document).ready(function() {
             }
 
             const imgUrl = (p.image && typeof p.image === 'string') ? escapeHtml(p.image) : '';
-            const bgHtml = imgUrl 
-                ? `<div class="qb-prod-card-bg" style="background-image: url('${imgUrl}');"></div><div class="qb-prod-card-overlay"></div>`
-                : '';
+            const imgHtml = imgUrl
+                ? `<div class="qb-prod-card-img-wrap"><img src="${imgUrl}" alt="${safeName}" loading="lazy" onerror="this.parentElement.innerHTML='<i class=\\'fas fa-box-open text-secondary\\' style=\\'font-size: 26px; opacity: 0.45;\\'></i>'"></div>`
+                : `<div class="qb-prod-card-img-wrap"><i class="fas fa-box-open text-secondary" style="font-size: 26px; opacity: 0.45;"></i></div>`;
 
             const card = `
                 <div class="qb-prod-card" data-product-id="${p.id}" data-has-variants="${hasVar}" data-json='${JSON.stringify(p).replace(/'/g, "&apos;")}'>
-                    ${bgHtml}
-                    <div class="d-flex align-items-center justify-content-between mb-1" style="gap: 4px; flex-wrap: wrap; position: relative; z-index: 2;">
-                        <span class="qb-card-top-badge ${badgeClass}">
-                            <i class="fas ${isStock ? 'fa-check-circle' : 'fa-exclamation-circle'} me-1"></i> ${badgeText}
-                        </span>
-                        ${varBadge}
-                    </div>
-                    <div class="qb-card-title" title="${safeName}">${safeName}</div>
-                    <div class="d-flex align-items-center justify-content-between mt-auto mb-1" style="gap: 4px; flex-wrap: wrap; position: relative; z-index: 2;">
-                        <span class="qb-card-sku">#${escapeHtml(itemNum || safeSku)}</span>
-                        ${matchedVarBadge}
-                        ${pCodeBadge}
-                    </div>
-                    <div class="qb-card-price">Rs. ${price}</div>
+                    ${imgHtml}
+                    <div class="qb-card-title text-center mt-2 mb-0" title="${safeName}">${safeName}</div>
                 </div>
             `;
             $grid.append(card);
@@ -8669,6 +8748,20 @@ $(document).ready(function() {
 
     // Catalog Product Card Click Handler
     $(document).on('click', '.qb-prod-card', function() {
+        if ($(this).hasClass('qb-miscellaneous-card')) {
+            addItemToGrid({
+                is_manual: true,
+                name: 'Miscellaneous',
+                item_name: 'Miscellaneous',
+                sales_desc: 'Miscellaneous',
+                vendor_desc: 'Manual item',
+                qty: 1,
+                price: 0,
+                unit: 'Pcs'
+            });
+            return;
+        }
+
         const hasVariants = $(this).data('has-variants') == '1';
         const pId = $(this).data('product-id');
         const pJson = $(this).data('json');
@@ -8692,6 +8785,13 @@ $(document).ready(function() {
                     proceedToAddItem(pJson);
                 }
             });
+        }
+    });
+
+    $(document).on('keydown', '.qb-miscellaneous-card', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            $(this).trigger('click');
         }
     });
 
@@ -8779,7 +8879,7 @@ $(document).ready(function() {
         // Fetch flattened variants and product details
         $.when(
             $.ajax({ url: '{{ route('products.ajax.search', [], false) }}', data: { product_id: productId, for: 'sale' }, dataType: 'json' }),
-            $.ajax({ url: '/productview/' + productId, dataType: 'json' }).catch(function() { return null; })
+            $.ajax({ url: '{{ url('/productview') }}/' + productId, dataType: 'json' }).catch(function() { return null; })
         ).done(function(searchRes, prodRes) {
             $('#pickerLoadingSpinner').addClass('d-none');
 
@@ -8798,14 +8898,15 @@ $(document).ready(function() {
                     }
                 }
                 v._vData = vData;
-                v.size = (vData && vData.size) ? vData.size : (v.size || '-');
-                v.color = (vData && vData.color) ? vData.color : (v.color || '-');
+                v.size = (vData && vData.size && vData.size !== '-') ? vData.size : (v.size || '-');
+                v.color = (vData && vData.color && vData.color !== '-') ? vData.color : (v.color || '-');
                 v.serial_no = v.serial_no || (vData && vData.serial_no) || '';
                 v.location = v.location || (vData && vData.location) || '';
                 v.sky_p_code = v.sky_p_code || v.p_code || (vData && (vData.sky_p_code || vData.p_code)) || '';
                 v.rot_p_code = v.rot_p_code || (vData && vData.rot_p_code) || '';
                 v.retail_price = v.retail_price !== undefined ? v.retail_price : (v.price || 0);
                 v.wholesale_price = v.wholesale_price !== undefined ? v.wholesale_price : (vData && vData.wholesale_price ? vData.wholesale_price : 0);
+                v.cost_price = v.purchase_price_per_piece !== undefined ? v.purchase_price_per_piece : (v.trade_price !== undefined ? v.trade_price : (vData && (vData.purch_price ?? vData.purchase_price) ? (vData.purch_price ?? vData.purchase_price) : 0));
                 v.stock_pieces = parseFloat(v.stock_pieces !== undefined ? v.stock_pieces : (v.stock || 0));
             });
 
@@ -8847,10 +8948,14 @@ $(document).ready(function() {
     function renderMatrixPickerView(product, variants) {
         let basePrice = product.size_mode === 'by_size' ? product.price_per_m2 : (product.sale_price_per_piece || product.sale_price_per_box || 0);
         let baseRotPrice = product.wholesale_price || 0;
+        let baseCostPrice = product.size_mode === 'by_size' ? (product.purchase_price_per_m2 || product.purchase_price_per_piece || 0) : (product.purchase_price_per_piece || product.purchase_price_per_box || 0);
         $('#picker_matrix_item_price').text('Rs. ' + parseFloat(basePrice).toFixed(2));
         let defaultSkyPCode = (window.encodeToPCode ? window.encodeToPCode(basePrice) : '') || product.p_code;
         $('#picker_matrix_item_pcode').text(defaultSkyPCode || '---');
         $('#picker_matrix_item_rot_price').text('Rs. ' + parseFloat(baseRotPrice).toFixed(2));
+        if ($('#picker_matrix_item_cost').length) {
+            $('#picker_matrix_item_cost').text('Rs. ' + (parseFloat(baseCostPrice) || 0).toFixed(2));
+        }
         let defaultRotPCode = (window.encodeToPCode ? window.encodeToPCode(baseRotPrice) : '') || product.rot_p_code;
         $('#picker_matrix_item_rot_pcode').text(defaultRotPCode || '---');
 
@@ -8971,11 +9076,13 @@ $(document).ready(function() {
                         : (v._vData && v._vData.attribute_values && typeof v._vData.attribute_values === 'object') ? v._vData.attribute_values
                         : null;
 
-                    let vName = v.name || v.variant_name || '';
+                    let vName = v.variant_name || (v._vData && v._vData.name) || v.name || '';
                     let match = vName.match(/\((.*?)\)/);
                     let nameTokens = (match && match[1]) ? match[1].split(/\s+\/\s+/).map(s => s.trim()).filter(Boolean) : [];
                     let vColor = (v.color && v.color !== '-') ? String(v.color).trim() : '';
                     let vSize = (v.size && v.size !== '-') ? String(v.size).trim() : '';
+                    let skuStr = String(v.sku || (v._vData && v._vData.sku) || '').trim();
+                    let skuCompact = skuStr.includes('-') ? skuStr.substring(skuStr.lastIndexOf('-') + 1) : skuStr;
 
                     attrDefs.forEach((def, idx) => {
                         let resolvedVal = '';
@@ -8987,7 +9094,14 @@ $(document).ready(function() {
                             const matched = candidates.find(c => def.values.includes(c));
                             if (matched) {
                                 resolvedVal = matched;
-                            } else if (nameTokens[idx]) {
+                            } else if (skuCompact) {
+                                const skuMatched = def.values.find(val => {
+                                    const compactVal = val.replace(/\s+/g, '');
+                                    return compactVal && skuCompact.split('/').some(seg => seg === compactVal);
+                                });
+                                if (skuMatched) resolvedVal = skuMatched;
+                            }
+                            if (!resolvedVal && nameTokens[idx]) {
                                 resolvedVal = nameTokens[idx];
                             }
                         }
@@ -9019,7 +9133,7 @@ $(document).ready(function() {
         let hasNamePattern = false;
 
         activeVariants.forEach(v => {
-            let vName = v.name || v.variant_name || '';
+            let vName = v.variant_name || (v._vData && v._vData.name) || v.name || '';
             let match = vName.match(/\((.*?)\)/);
             if (match && match[1]) {
                 let parts = match[1].split(/\s+\/\s+/).map(s => s.trim()).filter(Boolean);
@@ -9162,9 +9276,13 @@ $(document).ready(function() {
 
                 const salePrice = matched.retail_price !== undefined ? matched.retail_price : (matched.price !== undefined ? matched.price : (product.sale_price_per_piece || 0));
                 const rotPrice = matched.wholesale_price !== undefined ? matched.wholesale_price : (product.wholesale_price || 0);
+                const costPrice = matched.cost_price !== undefined ? matched.cost_price : (matched.purchase_price_per_piece ?? matched.trade_price ?? (product.purchase_price_per_piece || 0));
 
                 $('#picker_matrix_item_price').text('Rs. ' + parseFloat(salePrice).toFixed(2));
                 $('#picker_matrix_item_rot_price').text('Rs. ' + parseFloat(rotPrice).toFixed(2));
+                if ($('#picker_matrix_item_cost').length) {
+                    $('#picker_matrix_item_cost').text('Rs. ' + (parseFloat(costPrice) || 0).toFixed(2));
+                }
 
                 const vSkyPCode = matched.sky_p_code || matched.p_code || (window.encodeToPCode ? window.encodeToPCode(salePrice) : '');
                 const vRotPCode = matched.rot_p_code || (window.encodeToPCode ? window.encodeToPCode(rotPrice) : '');

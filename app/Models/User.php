@@ -85,6 +85,7 @@ class User extends Authenticatable
     {
         return $this->hasRole('Super Admin')
             || $this->hasRole('superAdmin')
+            || $this->hasRole('Admin')
             || $this->hasRole('admin')
             || $this->hasRole('superadmin')
             || $this->email === 'superadmin@example.com';

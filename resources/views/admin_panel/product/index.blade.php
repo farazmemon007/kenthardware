@@ -833,7 +833,7 @@
         background: #ffffff;
         border: 1px solid #000000;
         border-radius: 6px;
-        padding: 12px 10px;
+        padding: 7px 8px;
         display: flex;
         flex-direction: column;
         justify-content: space-evenly;
@@ -845,9 +845,9 @@
         font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
     }
 
-    /* Line 1: Unique Variant Serial No */
+    /* Line 1: Variant Serial No (ITEM #) */
     .label-sticker-preview .sticker-line-serial {
-        font-size: 18px;
+        font-size: 15px;
         font-weight: 900;
         color: #000000;
         width: 100%;
@@ -855,13 +855,13 @@
         overflow: hidden;
         text-overflow: ellipsis;
         text-align: center;
-        line-height: 1.2;
-        letter-spacing: 0.5px;
+        line-height: 1.15;
+        letter-spacing: 0.4px;
     }
 
     /* Line 2: P-CODE */
     .label-sticker-preview .sticker-line-2 {
-        font-size: 15px;
+        font-size: 13px;
         font-weight: 800;
         color: #000000;
         width: 100%;
@@ -869,13 +869,13 @@
         overflow: hidden;
         text-overflow: ellipsis;
         text-align: center;
-        line-height: 1.2;
+        line-height: 1.15;
         letter-spacing: 0.3px;
     }
 
     /* Line 3: LOCATION */
     .label-sticker-preview .sticker-line-3 {
-        font-size: 13px;
+        font-size: 11px;
         font-weight: 700;
         color: #000000;
         width: 100%;
@@ -883,7 +883,7 @@
         overflow: hidden;
         text-overflow: ellipsis;
         text-align: center;
-        line-height: 1.2;
+        line-height: 1.15;
     }
 
     .lbl-var-row {
@@ -4595,30 +4595,30 @@
      PRODUCT & VARIANT LABEL PRINT MODAL (38mm x 26mm)
 ══════════════════════════════════════════════════════════════ --}}
 <div class="modal fade" id="productLabelModal" tabindex="-1" aria-labelledby="productLabelModalLabel" aria-hidden="true" style="z-index: 1060;">
-    <div class="modal-dialog modal-lg modal-dialog-centered" style="max-width: 840px;">
+    <div class="modal-dialog modal-lg modal-dialog-centered" style="max-width: 920px;">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1 !important;">
             {{-- Header --}}
-            <div class="modal-header border-bottom bg-white px-4 py-2.5 d-flex justify-content-between align-items-center" style="border-color: #e2e8f0;">
-                <div class="d-flex align-items-center" style="gap: 12px;">
-                    <div style="width: 38px; height: 38px; border-radius: 8px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; border: 1px solid #bfdbfe; margin-right: 12px;">
+            <div class="modal-header border-bottom bg-white px-3 py-2 d-flex align-items-center justify-content-between" style="border-color: #e2e8f0; gap: 10px;">
+                <div class="d-flex align-items-center" style="gap: 10px; min-width: 0;">
+                    <div style="width: 34px; height: 34px; border-radius: 8px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; border: 1px solid #bfdbfe;">
                         <i class="fas fa-barcode"></i>
                     </div>
-                    <div>
-                        <h5 class="modal-title fw-bold text-dark mb-0" id="productLabelModalLabel" style="font-size: 1.15rem; font-weight: 800; color: #0f172a; letter-spacing: -0.2px;">
-                            Print Labels (38mm &times; 26mm)
-                        </h5>
-                        <div class="d-flex align-items-center flex-wrap" style="gap: 6px; margin-top: 3px;" id="lbl_modal_product_subtitle">
-                            <span class="badge" style="background: #0f172a; color: #ffffff; font-size: 10.5px;">CODE</span>
-                        </div>
-                    </div>
+                    <h5 class="modal-title fw-bold text-dark mb-0 text-nowrap" id="productLabelModalLabel" style="font-size: 1.05rem; font-weight: 800; color: #0f172a; letter-spacing: -0.2px;">
+                        Print Labels (38mm &times; 26mm)
+                    </h5>
                 </div>
-                <button type="button" class="close text-secondary" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close" style="font-size: 20px; border: none; background: transparent; line-height: 1; cursor: pointer; padding: 0 4px; outline: none; opacity: 0.6;">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <div class="d-flex align-items-center ms-auto" style="gap: 10px;">
+                    <div class="d-flex align-items-center flex-wrap justify-content-end" style="gap: 6px;" id="lbl_modal_product_subtitle">
+                        <span class="badge" style="background: #0f172a; color: #ffffff; font-size: 10.5px;">CODE</span>
+                    </div>
+                    <button type="button" class="close text-secondary ms-1" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close" style="font-size: 20px; border: none; background: transparent; line-height: 1; cursor: pointer; padding: 0 4px; outline: none; opacity: 0.6;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
             </div>
 
             {{-- Body --}}
-            <div class="modal-body p-3.5" style="background: #f8fafc;">
+            <div class="modal-body p-3" style="background: #f8fafc;">
                 <div id="lblModalLoading" class="text-center py-5 d-none">
                     <div class="spinner-border text-primary spinner-border-sm" role="status">
                         <span class="sr-only">Loading...</span>
@@ -4629,35 +4629,35 @@
                 <div id="lblModalContent" class="row g-3">
                     {{-- Left column: Variant selection list & copies --}}
                     <div class="col-md-7">
-                        <div class="card shadow-none h-100" style="border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff; overflow: hidden;">
+                        <div class="card shadow-none h-100 d-flex flex-column" style="border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff; overflow: hidden;">
                             <div class="card-header bg-white py-2 px-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: #e2e8f0;">
-                                <span class="fw-bold text-dark small d-inline-flex align-items-center" style="font-size: 12px; font-weight: 700;">
+                                <span class="fw-bold text-dark d-inline-flex align-items-center" style="font-size: 13px; font-weight: 700;">
                                     <i class="fas fa-list text-primary" style="margin-right: 6px;"></i> Select Items to Print
                                 </span>
                                 <div class="d-flex align-items-center" style="gap: 6px;">
-                                    <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 fw-semibold" id="lblSelectAllBtn" style="font-size: 11px; height: 24px; border-radius: 4px;">Select All</button>
-                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2 fw-semibold" id="lblDeselectAllBtn" style="font-size: 11px; height: 24px; border-radius: 4px;">Clear</button>
+                                    <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 fw-semibold" id="lblSelectAllBtn" style="font-size: 11.5px; height: 24px; border-radius: 4px;">Select All</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2 fw-semibold" id="lblDeselectAllBtn" style="font-size: 11.5px; height: 24px; border-radius: 4px;">Clear</button>
                                 </div>
                             </div>
-                            <div class="card-body p-0" style="max-height: 310px; overflow-y: auto;">
-                                <table class="table table-hover table-sm align-middle mb-0" style="font-size: 12px;">
-                                    <thead class="sticky-top" style="background: #f8fafc; font-size: 10.5px; font-weight: 700; color: #475569; letter-spacing: 0.5px; text-transform: uppercase; border-bottom: 2px solid #e2e8f0;">
+                            <div class="card-body p-0 flex-grow-1" style="max-height: 325px; overflow-y: auto; overflow-x: hidden;">
+                                <table class="table table-hover table-sm align-middle mb-0 w-100" style="font-size: 14px;">
+                                    <thead style="position: sticky; top: 0; z-index: 5; background: #f8fafc; font-size: 11px; font-weight: 700; color: #475569; letter-spacing: 0.4px; text-transform: uppercase; box-shadow: inset 0 -1px 0 #e2e8f0;">
                                         <tr>
                                             <th style="width: 34px; padding: 7px;" class="text-center">
                                                 <input type="checkbox" id="lblMasterCheck" checked style="accent-color: #2563eb; cursor: pointer;">
                                             </th>
                                             <th style="padding: 7px 8px;">Item / Variant</th>
-                                            <th class="text-center" style="padding: 7px 8px;">P-Codes</th>
-                                            <th class="text-center" style="padding: 7px 8px;">Loc</th>
-                                            <th class="text-center" style="width: 75px; padding: 7px 8px;">Qty</th>
+                                            <th class="text-center" style="padding: 7px 6px;">P-Codes</th>
+                                            <th class="text-center" style="padding: 7px 6px;">Loc</th>
+                                            <th class="text-center" style="width: 68px; padding: 7px 6px;">Qty</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="lblVariantsTableBody">
+                                    <tbody id="lblVariantsTableBody" style="font-size: 14px;">
                                         <!-- Injected via JS -->
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="card-footer bg-light py-2 px-3 border-top d-flex justify-content-between align-items-center" style="font-size: 11.5px; border-color: #e2e8f0;">
+                            <div class="card-footer bg-light py-2 px-3 border-top d-flex justify-content-between align-items-center" style="font-size: 12.5px; border-color: #e2e8f0;">
                                 <span class="text-muted">Selected: <strong id="lblSelectedCountText" class="text-primary font-monospace" style="font-size: 12.5px;">0</strong> item(s)</span>
                                 <div class="d-flex align-items-center" style="gap: 6px;">
                                     <span class="text-muted small">Default Qty:</span>
@@ -4694,11 +4694,34 @@
                                     <div class="sticker-line-3" id="lblPrevLine3">
                                         LOCATION
                                     </div>
+
+                                    <!-- Line 4: Scannable Barcode -->
+                                    <div id="lblPrevBarcodeWrap" style="width: 100%; display: flex; justify-content: center; align-items: center; margin-top: 2px;">
+                                        <svg id="lblPrevBarcode" style="max-width: 100%; height: 24px;"></svg>
+                                    </div>
                                 </div>
                                 <small class="text-muted mt-2 text-center" style="font-size: 10.5px;">Click any row on the left to preview its sticker</small>
+                                <div class="d-flex align-items-center justify-content-center gap-1 mt-1" id="lblPrevBarcodeMeta">
+                                    <span class="badge bg-light text-dark border font-monospace" style="font-size: 11px;">
+                                        Barcode: <strong id="lblPrevBarcodeVal">—</strong>
+                                    </span>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-1.5" id="lblCopyBarcodeBtn" title="Copy Barcode Number" style="font-size: 10.5px; height: 22px;">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                </div>
                                 <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 mt-2 fw-semibold shadow-sm" id="lblBtnPrintSinglePreview" style="font-size: 11.5px; height: 28px;">
                                     <i class="fas fa-print me-1"></i> Print This Single Label
                                 </button>
+
+                                {{-- Built-in Barcode Scan / Lookup Tester --}}
+                                <div class="w-100 mt-3 pt-2 border-top" style="border-color: #e2e8f0 !important;">
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text bg-white text-primary" style="font-size: 11px;"><i class="fas fa-barcode"></i></span>
+                                        <input type="text" id="lblTestScanInput" class="form-control font-monospace" placeholder="Scan or enter barcode to test..." style="font-size: 11.5px;">
+                                        <button type="button" class="btn btn-outline-primary fw-semibold" id="lblTestScanBtn" style="font-size: 11px;">Test</button>
+                                    </div>
+                                    <div id="lblTestScanResult" class="mt-2 d-none text-start" style="font-size: 11px;"></div>
+                                </div>
                             </div>
                             <div class="card-footer bg-white p-2.5 border-top text-center" style="border-color: #e2e8f0;">
                                 <span class="badge" style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 11px; padding: 4px 10px; border-radius: 5px;">
@@ -6445,21 +6468,21 @@ $(document).ready(function () {
                         </td>
                         <td class="align-middle">
                             <div class="d-flex align-items-center flex-wrap" style="line-height: 1.25;">
-                                <span class="fw-bold text-dark" style="font-size: 12.5px;">${escapeHtml(displayVarTitle)}</span>
-                                ${displayBadgeNum ? `<span class="badge bg-primary text-white font-monospace" style="font-size: 10px; margin-left: 6px; padding: 1.5px 5.5px; border-radius: 4px; font-weight: 700;">${escapeHtml(displayBadgeNum)}</span>` : ''}
+                                <span class="fw-bold text-dark" style="font-size: 14px;">${escapeHtml(displayVarTitle)}</span>
+                                ${displayBadgeNum ? `<span class="badge bg-primary text-white font-monospace" style="font-size: 11px; margin-left: 6px; padding: 2px 6px; border-radius: 4px; font-weight: 700;">${escapeHtml(displayBadgeNum)}</span>` : ''}
                             </div>
                         </td>
-                        <td class="text-center align-middle font-monospace" style="font-size: 11px; white-space: nowrap;">
-                            <span class="badge" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; padding: 2px 6px; font-size: 11px; font-weight: 700;">${escapeHtml(skyPCode)}</span>
-                            <span class="text-muted" style="font-size: 10px; margin: 0 2px;">/</span>
-                            <span class="badge" style="background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 2px 6px; font-size: 11px; font-weight: 700;">${escapeHtml(rotPCode)}</span>
+                        <td class="text-center align-middle font-monospace" style="font-size: 12.5px; white-space: nowrap;">
+                            <span class="badge" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; padding: 2px 6px; font-size: 12px; font-weight: 700;">${escapeHtml(skyPCode)}</span>
+                            <span class="text-muted" style="font-size: 11px; margin: 0 2px;">/</span>
+                            <span class="badge" style="background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 2px 6px; font-size: 12px; font-weight: 700;">${escapeHtml(rotPCode)}</span>
                         </td>
                         <td class="text-center align-middle">
-                            ${location ? `<span class="badge" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-family: monospace; font-size: 10.5px; padding: 2px 6px; border-radius: 4px; font-weight: 600;"><i class="fas fa-map-marker-alt text-muted" style="margin-right: 3px; font-size: 9.5px;"></i>${escapeHtml(location)}</span>` : '<span class="text-muted" style="font-size: 11px;">—</span>'}
+                            ${location ? `<span class="badge" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-family: monospace; font-size: 11.5px; padding: 2px 6px; border-radius: 4px; font-weight: 600;"><i class="fas fa-map-marker-alt text-muted" style="margin-right: 3px; font-size: 10px;"></i>${escapeHtml(location)}</span>` : '<span class="text-muted" style="font-size: 12px;">—</span>'}
                         </td>
                         <td class="text-center align-middle">
                             <div class="d-inline-flex align-items-center gap-1">
-                                <input type="number" class="form-control form-control-sm text-center py-0 lbl-var-copies fw-bold" data-idx="${idx}" min="0" max="100" value="${copies}" style="height: 26px; font-size: 12px; width: 54px; border-radius: 5px; border-color: #cbd5e1; color: #2563eb;">
+                                <input type="number" class="form-control form-control-sm text-center py-0 lbl-var-copies fw-bold" data-idx="${idx}" min="0" max="100" value="${copies}" style="height: 26px; font-size: 13px; width: 52px; border-radius: 5px; border-color: #cbd5e1; color: #2563eb;">
                                 <button type="button" class="btn btn-xs btn-outline-primary py-0 px-1.5 btn-print-single-lbl" data-idx="${idx}" title="Print Single Label for this Variant" style="height: 26px; font-size: 11px; border-radius: 5px;">
                                     <i class="fas fa-print"></i>
                                 </button>
@@ -6526,6 +6549,7 @@ $(document).ready(function () {
         let rotCode = '---';
         let location = '';
         let itemNum = '';
+        let serialNo = '';
         let barcodeVal = currentLabelProduct.barcode_path || currentLabelProduct.item_code || '';
 
         if (variantIdx !== 'master' && currentLabelVariants && currentLabelVariants[variantIdx]) {
@@ -6536,8 +6560,9 @@ $(document).ready(function () {
             skyCode = (window.encodeToPCode && salePrice) ? window.encodeToPCode(salePrice) : (v.sky_p_code || v.p_code || '---');
             rotCode = (window.encodeToPCode && rotPrice !== undefined) ? window.encodeToPCode(rotPrice) : (v.rot_p_code || '---');
             location = v.location ? v.location.trim() : (v.rack_shelf ? v.rack_shelf.trim() : (currentLabelProduct.remarks ? currentLabelProduct.remarks.trim() : ''));
+            serialNo = (v.serial_no && String(v.serial_no).trim()) || '';
             itemNum = (v.item_number && String(v.item_number).trim()) || (v.item_no && String(v.item_no).trim()) || '';
-            barcodeVal = v.barcode || itemNum || currentLabelProduct.barcode_path || currentLabelProduct.item_code;
+            barcodeVal = (v.barcode && String(v.barcode).trim()) || serialNo || itemNum || currentLabelProduct.barcode_path || currentLabelProduct.item_code;
 
             let origName = v.name || v.variant_name || '';
             let cleanPart = '';
@@ -6575,9 +6600,9 @@ $(document).ready(function () {
             cleanPart = cleanPart.replace(/\bstandard\b\s*[\/\-]?\s*/gi, '').replace(/^[\s\-\/\(\)]+|[\s\-\/\(\)]+$/g, '');
         }
 
-        // Serial / Code (without #)
-        const codeOrSerial = itemNum || currentLabelProduct.model || currentLabelProduct.item_code || '';
-        const displayItemNum = itemNum ? String(itemNum).replace(/^#/, '') : '—';
+        // Serial / Code (prefer variant serial_no e.g. AJC-0012, fallback to item_number)
+        const codeOrSerial = serialNo || itemNum || currentLabelProduct.model || currentLabelProduct.item_code || '';
+        const displayItemNum = serialNo ? String(serialNo).replace(/^#/, '') : (itemNum ? String(itemNum).replace(/^#/, '') : '—');
 
         // Line 1: Product Name & Variant Name
         let line1 = pName;
@@ -6607,10 +6632,33 @@ $(document).ready(function () {
         // Line 3: LOCATION
         const line3 = location || '—';
 
-        // 3-Line Sticker: Line 1 = Unique Variant Item Number (e.g. #20226 / #20233), Line 2 = P-Code, Line 3 = Location
+        // 4-Line Sticker: Line 1 = Variant Serial No (e.g. AJC-0012), Line 2 = P-Code, Line 3 = Location, Line 4 = Barcode
         $('#lblPrevSerial').text(displayItemNum);
         $('#lblPrevLine2').text(line2);
         $('#lblPrevLine3').text(line3);
+
+        $('#lblPrevBarcodeVal').text(barcodeVal || '—');
+        $('#lblTestScanResult').addClass('d-none').empty();
+
+        const barcodeEl = document.getElementById('lblPrevBarcode');
+        if (barcodeEl && typeof JsBarcode === 'function' && barcodeVal) {
+            try {
+                JsBarcode(barcodeEl, String(barcodeVal), {
+                    format: 'CODE128',
+                    width: 1.25,
+                    height: 22,
+                    displayValue: false,
+                    margin: 0,
+                    background: 'transparent',
+                    lineColor: '#000000'
+                });
+                $('#lblPrevBarcodeWrap').show();
+            } catch (e) {
+                $('#lblPrevBarcodeWrap').hide();
+            }
+        } else {
+            $('#lblPrevBarcodeWrap').hide();
+        }
 
         // Update Open Print Sheet href
         const printUrl = buildPrintUrl(currentLabelProduct.id, false);
@@ -6651,6 +6699,62 @@ $(document).ready(function () {
         $('#groupIndividual').prop('checked', true);
         callback('individual');
     }
+
+    // Copy barcode number & Test Scan Lookup inside Print Labels Modal
+    $(document).on('click', '#lblCopyBarcodeBtn', function() {
+        const val = $('#lblPrevBarcodeVal').text().trim();
+        if (!val || val === '—') return;
+        navigator.clipboard?.writeText(val);
+        $('#lblTestScanInput').val(val).focus();
+        runLabelBarcodeTest(val);
+    });
+
+    function runLabelBarcodeTest(term) {
+        const q = String(term || '').trim();
+        const $resBox = $('#lblTestScanResult');
+        if (!q) {
+            $resBox.addClass('d-none').empty();
+            return;
+        }
+        $resBox.removeClass('d-none').html('<div class="p-2 rounded border bg-white text-muted"><i class="fas fa-spinner fa-spin me-1"></i> Checking Sale lookup...</div>');
+        $.ajax({
+            url: '{{ route('products.ajax.search', [], false) }}',
+            data: { for: 'sale', term: q },
+            dataType: 'json',
+            success: function(res) {
+                const items = (res && res.results) ? res.results : [];
+                if (!items.length) {
+                    $resBox.html('<div class="p-2 rounded border border-danger-subtle bg-danger-subtle text-danger"><i class="fas fa-times-circle me-1"></i> No active Sale product/variant matched <strong>' + escapeHtml(q) + '</strong>.</div>');
+                    return;
+                }
+                const m = items[0];
+                $resBox.html(`
+                    <div class="p-2 rounded border border-success-subtle bg-success-subtle text-dark">
+                        <div class="fw-bold text-success mb-1"><i class="fas fa-check-circle me-1"></i> Matched in Sale (${items.length} result${items.length > 1 ? 's' : ''})</div>
+                        <div><strong>Product:</strong> ${escapeHtml(m.variant_name || m.name || '')}</div>
+                        <div class="font-monospace mt-0.5">
+                            ${m.serial_no ? `<span class="me-2">Serial: <strong>${escapeHtml(m.serial_no)}</strong></span>` : ''}
+                            ${m.item_number ? `<span class="me-2">U-Code: <strong>${escapeHtml(m.item_number)}</strong></span>` : ''}
+                            <span>P-Code: <strong>${escapeHtml(m.combined_p_code || m.p_code || '—')}</strong></span>
+                        </div>
+                    </div>
+                `);
+            },
+            error: function() {
+                $resBox.html('<div class="p-2 rounded border border-danger-subtle bg-danger-subtle text-danger">Failed to test barcode lookup.</div>');
+            }
+        });
+    }
+
+    $(document).on('click', '#lblTestScanBtn', function() {
+        runLabelBarcodeTest($('#lblTestScanInput').val());
+    });
+    $(document).on('keydown', '#lblTestScanInput', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            runLabelBarcodeTest($(this).val());
+        }
+    });
 
     // 1-click single label print for an individual variant row
     $(document).on('click', '.btn-print-single-lbl', function(e) {
