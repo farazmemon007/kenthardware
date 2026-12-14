@@ -630,12 +630,14 @@
         font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    /* ════════════════════════════════════════════════════
-       MOBILE RESPONSIVE  ≤ 768px
-    ════════════════════════════════════════════════════ */
+    /* ── Mobile Product Cards & Catalog Strip (hidden on desktop >= 992px) ── */
+    .mobile-catalog-bar,
+    .mobile-product-cards {
+        display: none;
+    }
+
     @media (max-width: 768px) {
         .erp-page { padding: 12px 0; }
-        .container-fluid { padding-left: 10px !important; padding-right: 10px !important; }
 
         /* Stats: 2-col grid */
         .stat-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
@@ -673,78 +675,6 @@
         .erp-filter-btns > div { width: 100%; display: flex; gap: 8px; }
         .btn-erp-filter,
         .btn-erp-clear { flex: 1; text-align: center; justify-content: center; height: 40px; }
-
-        /* Table wrap */
-        .erp-table-wrap {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            border-radius: 0;
-        }
-        #productTable {
-            min-width: 720px !important;
-            font-size: .8rem;
-        }
-        #productTable thead th { padding: 10px 10px; font-size: .64rem; }
-        #productTable tbody td { padding: 8px 10px; }
-
-        /* Pagination */
-        .erp-pagination {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-            padding: 12px 14px;
-        }
-        .erp-pagination nav { width: 100%; }
-    }
-
-    /* ── Mobile Product Cards ── */
-    .mobile-product-cards { display: none; padding: 14px; }
-
-    @media (max-width: 768px) {
-        .erp-table-wrap { display: none !important; }
-        .mobile-product-cards { display: flex; flex-direction: column; gap: 12px; }
-    }
-
-    .prod-mcard {
-        background: #ffffff;
-        border: 1px solid var(--erp-border);
-        border-radius: 12px;
-        padding: 14px;
-        box-shadow: 0 2px 8px rgba(15,23,42,0.03);
-        transition: transform .15s ease, box-shadow .15s ease;
-    }
-    .prod-mcard.row-inactive { opacity: 0.65; background: #f8fafc; }
-    .prod-mcard-hd { display: flex; align-items: flex-start; gap: 12px; }
-    .prod-mcard-body {
-        margin-top: 10px;
-        padding-top: 10px;
-        border-top: 1px dashed #e2e8f0;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    .prod-mcard-price { font-size: 1.05rem; font-weight: 800; color: #10b981; }
-    .prod-mcard-actions {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        gap: 8px !important;
-        margin-top: 12px;
-        width: 100%;
-    }
-    .prod-mcard-actions .btn-act {
-        width: 100% !important;
-        justify-content: center !important;
-        height: 38px !important;
-        font-size: .78rem !important;
-        border-radius: 8px !important;
-    }
-
-    @media (max-width: 480px) {
-        .stat-grid { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
-        .stat-card { padding: 10px; }
-        .stat-card .stat-value { font-size: 1.05rem; }
-        #productTable { min-width: 660px !important; }
-        .btn-act { padding: 3px 6px; font-size: .68rem; }
     }
 
     /* QuickBooks POS Desktop Style Context Menu */
@@ -3046,6 +2976,597 @@
         filter: brightness(1.1) !important;
         color: #ffffff !important;
     }
+
+    /* ══════════════════════════════════════════════════════════════
+       REDESIGNED MOBILE PRODUCT CATALOG EXPERIENCE (≤ 991.98px)
+       Desktop (≥ 992px) remains untouched.
+       ══════════════════════════════════════════════════════════════ */
+    @media (max-width: 991.98px) {
+        .app-mobile-topbar {
+            padding: 0 10px !important;
+        }
+        .app-mobile-topbar > div:first-child {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .app-mobile-brand-title {
+            max-width: 130px !important;
+            font-size: 14px !important;
+        }
+        .main-content {
+            padding-top: 4px !important;
+            padding-bottom: 12px !important;
+        }
+        .main-content > .main-content-inner > .container-fluid {
+            padding: 0 8px 14px !important;
+        }
+        .erp-card {
+            border-radius: 16px !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 2px 14px rgba(15, 23, 42, 0.05) !important;
+            background: #ffffff !important;
+            overflow: visible !important;
+        }
+
+        /* 1. Responsive Toolbar (Zero Horizontal Overflow or Clipped Buttons) */
+        .qb-main-toolbar {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: stretch !important;
+            justify-content: flex-start !important;
+            gap: 8px !important;
+            padding: 12px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            border-radius: 16px 16px 0 0 !important;
+            overflow: visible !important;
+            background: #ffffff !important;
+        }
+        .qb-toolbar-left,
+        .qb-toolbar-right {
+            display: contents !important;
+        }
+        .qb-search-group {
+            order: 1;
+            flex: 1 1 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            gap: 8px !important;
+        }
+        .qb-search-input-wrap {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }
+        .qb-search-input {
+            height: 40px !important;
+            border-radius: 10px !important;
+            font-size: 14px !important;
+            padding: 0 12px 0 34px !important;
+            border-color: #cbd5e1 !important;
+            background: #f8fafc !important;
+        }
+        .qb-filter-select {
+            width: 104px !important;
+            max-width: 36vw !important;
+            height: 40px !important;
+            border-radius: 10px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            padding: 0 8px !important;
+            background: #f8fafc !important;
+        }
+
+        .qb-iwantto-dropdown {
+            order: 2;
+            flex: 1 1 calc(42% - 4px);
+            min-width: 120px;
+        }
+        .qb-btn-iwantto {
+            width: 100% !important;
+            height: 38px !important;
+            justify-content: center !important;
+            border-radius: 10px !important;
+            padding: 0 12px !important;
+            font-size: 13px !important;
+        }
+        .qb-btn-add-item {
+            order: 3;
+            flex: 1 1 calc(42% - 4px) !important;
+            min-width: 112px;
+            height: 38px !important;
+            justify-content: center !important;
+            border-radius: 10px !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            padding: 0 12px !important;
+        }
+        .qb-more-dropdown {
+            order: 4;
+            flex: 0 0 auto;
+        }
+        #qbMoreActionsDropdown {
+            height: 38px !important;
+            padding: 0 12px !important;
+            border-radius: 10px !important;
+            font-size: 12.5px !important;
+        }
+        #qbPhysicalInventoryBtn {
+            order: 5;
+            flex: 1 1 52% !important;
+            min-width: 160px;
+            height: 36px !important;
+            justify-content: center !important;
+            border-radius: 9px !important;
+            font-size: 12.5px !important;
+            padding: 0 10px !important;
+        }
+        #qbToggleDetailsBtn {
+            order: 6;
+            flex: 1 1 40% !important;
+            min-width: 110px;
+            height: 36px !important;
+            justify-content: center !important;
+            border-radius: 9px !important;
+            font-size: 12.5px !important;
+            padding: 0 10px !important;
+        }
+        .qb-btn-pos-list {
+            order: 7;
+            flex: 1 1 48% !important;
+            height: 34px !important;
+            justify-content: center !important;
+            border-radius: 9px !important;
+            font-size: 12px !important;
+            padding: 0 10px !important;
+        }
+        #qbEditSelectedBtn,
+        #customizeIndexColumnsBtn {
+            display: none !important;
+        }
+        .qb-iwantto-menu {
+            max-width: calc(100vw - 24px) !important;
+            z-index: 1060 !important;
+        }
+        .qb-more-dropdown .dropdown-menu {
+            right: 0 !important;
+            left: auto !important;
+            max-width: calc(100vw - 24px) !important;
+            z-index: 1060 !important;
+        }
+
+        /* 2. Cycle Count Due Banner */
+        #qbMainPageDueBanner {
+            margin: 10px 12px 2px !important;
+            padding: 10px 12px !important;
+            border-radius: 12px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 8px !important;
+        }
+        #qbMainPageDueBanner > div {
+            display: flex !important;
+            align-items: flex-start !important;
+            gap: 8px !important;
+            flex: 1 1 180px;
+            min-width: 0;
+        }
+        #qbMainPageDueBanner > div > i {
+            margin-top: 2px;
+            flex-shrink: 0;
+            font-size: 16px !important;
+        }
+        #qbMainPageDueBanner span {
+            font-size: 12px !important;
+            line-height: 1.4 !important;
+        }
+        .qb-mobile-due-btn {
+            background: #92400e !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 8px !important;
+            font-size: 11.5px !important;
+            font-weight: 700 !important;
+            padding: 6px 10px !important;
+            white-space: nowrap !important;
+            flex-shrink: 0;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            cursor: pointer;
+        }
+
+        /* 3. Remove 580px Blank Desktop Workspace Void & Desktop Bottom Bar */
+        .qb-workspace-wrap {
+            min-height: 0 !important;
+            height: auto !important;
+            display: block !important;
+            overflow: visible !important;
+        }
+        .qb-table-pane,
+        .erp-table-wrap,
+        .qb-fixed-bottom-bar {
+            display: none !important;
+        }
+
+        /* 4. Mobile Full-Screen Details Drawer Sheet */
+        .qb-details-pane {
+            display: none !important;
+            position: fixed !important;
+            top: 60px !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 68px !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            border-left: none !important;
+            z-index: 1052 !important;
+            background: #f8fafc !important;
+            box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.22) !important;
+        }
+        .qb-details-pane.open {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        .qb-details-pane .qb-drawer-body {
+            max-height: none !important;
+            flex: 1 1 auto !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            padding: 12px 12px 24px !important;
+        }
+        body.qb-mobile-drawer-open {
+            overflow: hidden !important;
+        }
+
+        /* 5. Mobile Catalog Summary Bar */
+        .mobile-catalog-bar {
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 12px 8px;
+            margin-top: 6px;
+            background: #ffffff;
+            border-top: 1px solid #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .mobile-select-all-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            margin: 0;
+            cursor: pointer;
+        }
+        .mobile-catalog-pills {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .mobile-stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+        .mobile-stat-pill.is-active {
+            background: #ecfdf5;
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+        .mobile-stat-pill.is-inactive {
+            background: #fef2f2;
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+
+        /* 6. Redesigned Mobile Product Cards */
+        .mobile-product-cards {
+            display: flex !important;
+            flex-direction: column;
+            gap: 11px;
+            padding: 10px 10px 14px !important;
+            background: #f8fafc;
+        }
+        .prod-mcard {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .prod-mcard.mcard-selected {
+            border-color: #2563eb !important;
+            background: #f8fbff !important;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15) !important;
+        }
+        .prod-mcard.row-inactive {
+            opacity: 0.72;
+            background: #f8fafc;
+        }
+        .prod-mcard-hd {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .prod-mcard-check-wrap {
+            padding-top: 2px;
+            flex-shrink: 0;
+        }
+        .prod-mcard-check-wrap input[type="checkbox"].row-check {
+            width: 17px;
+            height: 17px;
+        }
+        .prod-mcard-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid #e2e8f0;
+            flex-shrink: 0;
+            background: #f8fafc;
+        }
+        .prod-mcard-thumb-empty {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            border: 1px dashed #cbd5e1;
+            background: #f1f5f9;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .prod-mcard-title-wrap {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        .prod-mcard-title-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .prod-mcard-name {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.28;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+        .prod-mcard-status {
+            flex-shrink: 0;
+            font-size: 11px !important;
+            padding: 2px 8px !important;
+            border-radius: 999px !important;
+        }
+        .prod-mcard-codes {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 5px;
+        }
+        .prod-mcard-sr {
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+        }
+        .prod-mcard-uniq {
+            font-size: 11px !important;
+            padding: 2px 6px !important;
+            border-radius: 5px !important;
+        }
+        .prod-mcard-sku {
+            font-size: 11px !important;
+            padding: 1px 6px !important;
+        }
+        .prod-mcard-tags {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px;
+        }
+        .prod-mcard-tags .meta-chip {
+            background: #f1f5f9;
+            color: #475569;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .prod-mcard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+            gap: 6px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-top: 8px;
+            align-items: center;
+        }
+        .prod-mcard-stat-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 3px;
+            min-width: 0;
+        }
+        .prod-mcard-stat-lbl {
+            font-size: 9.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            color: #64748b;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        .prod-mcard-stock {
+            font-size: 11.5px !important;
+            padding: 2px 6px !important;
+        }
+        .prod-mcard-pcodes {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 3px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #1d4ed8;
+        }
+        .prod-mcard-pcode-pill {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            padding: 1px 6px;
+            color: #0f172a;
+        }
+        .prod-mcard-cost-val {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+        .prod-mcard-actions {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            width: 100%;
+        }
+        .prod-mcard-act-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+        }
+        .mobile-product-cards .prod-mcard .btn-act {
+            flex: 1 1 0;
+            width: auto !important;
+            height: 36px !important;
+            padding: 0 8px !important;
+            border-radius: 9px !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            gap: 5px !important;
+            text-decoration: none !important;
+        }
+        .mobile-product-cards .prod-mcard .prod-mcard-btn-details {
+            background: #f1f5f9;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+        .mobile-product-cards .prod-mcard .prod-mcard-btn-details:hover,
+        .mobile-product-cards .prod-mcard .prod-mcard-btn-details:active {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+        .mobile-product-cards .prod-mcard .prod-mcard-btn-wide {
+            flex: 1.35 1 0 !important;
+        }
+        .mobile-product-cards .prod-mcard .prod-mcard-btn-state {
+            flex: 1 1 0 !important;
+        }
+        .mobile-product-cards .prod-mcard .prod-mcard-btn-del {
+            flex: 0.9 1 0 !important;
+        }
+        .mobile-product-cards .prod-mcard .toggle-active-btn.btn-act-deact::after {
+            content: 'Disable';
+        }
+        .mobile-product-cards .prod-mcard .toggle-active-btn.btn-act-act::after {
+            content: 'Enable';
+        }
+        .mobile-product-cards .prod-mcard .delete-product-btn::after {
+            content: 'Delete';
+        }
+
+        /* 7. Pagination & Modals on Mobile */
+        .erp-pagination {
+            flex-direction: column !important;
+            align-items: center !important;
+            text-align: center;
+            gap: 10px !important;
+            padding: 12px !important;
+            border-radius: 0 0 16px 16px;
+            background: #ffffff;
+        }
+        .erp-pagination nav {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        .erp-pagination .pagination {
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: 0;
+        }
+
+        #productViewModal .modal-dialog,
+        #productLabelModal .modal-dialog,
+        #importModal .modal-dialog,
+        #qbPhysicalInventoryModal .modal-dialog,
+        #customizeIndexColumnsModal .modal-dialog,
+        #qbEditStyleModal .modal-dialog {
+            max-width: calc(100vw - 16px) !important;
+            width: calc(100vw - 16px) !important;
+            margin: 8px auto !important;
+        }
+        #productViewModal .modal-header,
+        #productLabelModal .modal-header,
+        #qbPhysicalInventoryModal .doc-modal-header {
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+            padding: 12px !important;
+        }
+        #modalMatrixContainer {
+            padding: 12px !important;
+        }
+        #productViewModal .matrix-kpi-group {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px !important;
+            width: 100%;
+        }
+        #productViewModal .matrix-kpi-divider {
+            display: none !important;
+        }
+        #productViewModal .matrix-kpi-item {
+            padding: 0 !important;
+        }
+        #productViewModal .modal-footer,
+        #importModal .qb-modal-footer {
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+            padding: 10px 12px !important;
+        }
+    }
 </style>
 
 <div class="main-content">
@@ -3057,9 +3578,9 @@
 
         {{-- ── QuickBooks Point of Sale Desktop 12.0 Main Toolbar ── --}}
         <div class="qb-main-toolbar">
-            <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="d-flex align-items-center gap-2 flex-wrap qb-toolbar-left">
                 {{-- Green "I Want to..." Button with dropdown --}}
-                <div class="dropdown">
+                <div class="dropdown qb-iwantto-dropdown">
                     <button class="qb-btn-iwantto dropdown-toggle" type="button" id="qbIWantToDropdownBtn" data-bs-toggle="dropdown" data-toggle="dropdown" aria-expanded="false">
                         <i class="fas fa-bars"></i> I Want to...
                     </button>
@@ -3082,7 +3603,7 @@
                 <div class="qb-search-group">
                     <div class="qb-search-input-wrap">
                         <i class="fas fa-search"></i>
-                        <input type="text" id="qbSearchInventoryInput" class="qb-search-input" placeholder="Search Inventory (Item #, Name, Code, Attribute...)" value="{{ request('search') }}">
+                        <input type="text" id="qbSearchInventoryInput" class="qb-search-input" placeholder="Search Item #, Name, Code..." value="{{ request('search') }}">
                     </div>
                     <select id="qbQuickFilterSelect" class="qb-filter-select">
                         <option value="all">All Items</option>
@@ -3094,14 +3615,14 @@
             </div>
 
             {{-- Quick action buttons matching QuickBooks POS --}}
-            <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="d-flex align-items-center gap-2 flex-wrap qb-toolbar-right">
                 <button type="button" class="qb-toolbar-btn" id="qbToggleDetailsBtn" title="Toggle Item Details Panel (F8)">
-                    <i class="fas fa-columns text-primary"></i> <span id="qbToggleDetailsLabel">Show Details</span> <span class="text-muted" style="font-size:10.5px;">(F8)</span>
+                    <i class="fas fa-columns text-primary"></i> <span id="qbToggleDetailsLabel">Show Details</span> <span class="text-muted d-none d-lg-inline" style="font-size:10.5px;">(F8)</span>
                 </button>
-                <a href="{{ route('products.pos-item-list') }}" class="qb-toolbar-btn" title="Open QuickBooks POS Desktop Item List">
+                <a href="{{ route('products.pos-item-list') }}" class="qb-toolbar-btn qb-btn-pos-list" title="Open QuickBooks POS Desktop Item List">
                     <i class="fas fa-desktop text-success"></i> QB Item List
                 </a>
-                <a href="{{ url('create_prodcut') }}" class="qb-toolbar-btn qb-toolbar-btn-primary" title="Add New Inventory Item">
+                <a href="{{ url('create_prodcut') }}" class="qb-toolbar-btn qb-toolbar-btn-primary qb-btn-add-item" title="Add New Inventory Item">
                     <i class="fas fa-plus"></i> Add Item
                 </a>
                 <button type="button" class="qb-toolbar-btn" id="qbEditSelectedBtn" title="Edit Currently Selected Item">
@@ -3118,7 +3639,7 @@
                 <button type="button" class="qb-toolbar-btn" id="customizeIndexColumnsBtn" data-toggle="modal" data-target="#customizeIndexColumnsModal" data-bs-toggle="modal" data-bs-target="#customizeIndexColumnsModal" title="Customize Columns (or right-click header)">
                     <i class="fas fa-columns text-secondary"></i> Columns
                 </button>
-                <div class="dropdown">
+                <div class="dropdown qb-more-dropdown">
                     <button class="qb-toolbar-btn dropdown-toggle" type="button" id="qbMoreActionsDropdown" data-bs-toggle="dropdown" data-toggle="dropdown">
                         <i class="fas fa-ellipsis-v"></i> More
                     </button>
@@ -3150,6 +3671,9 @@
                     <strong>Cycle Count Due:</strong> <span class="badge bg-danger text-white qb-due-counter">{{ $dueCycleCount }}</span> product(s) are due for physical inventory counting today based on sales velocity!
                 </span>
             </div>
+            <button type="button" class="qb-mobile-due-btn d-inline-flex d-lg-none align-items-center gap-1" id="qbMobileDueCountBtn">
+                <i class="fas fa-clipboard-check"></i> Count
+            </button>
             <button type="button" class="btn btn-sm btn-primary fw-bold px-3 py-1 d-none" id="qbMainBannerCountDueBtn" style="display: none !important;">
                 <i class="fas fa-clipboard-check me-1"></i> Count Due Products Now
             </button>
@@ -3203,10 +3727,10 @@
                             <th style="width:36px;" class="text-center" data-col-key="image">Image</th>
                             <th data-col-key="item_details">Item Details</th>
                             <th style="width:75px;" class="text-center" data-col-key="stock">Stock</th>
-                            <th style="width:82px;" class="text-end" data-col-key="cost_price">Cost</th>
-                            <th style="width:82px;" class="text-end" data-col-key="sky_price">Price</th>
+                            @if ($canViewProductCost)
+                                <th style="width:82px;" class="text-end" data-col-key="cost_price">Cost</th>
+                            @endif
                             <th style="width:65px;" class="text-center" data-col-key="sky_pcode">Sky Code</th>
-                            <th style="width:82px;" class="text-end" data-col-key="rot_price">Rot Price</th>
                             <th style="width:65px;" class="text-center" data-col-key="rot_pcode">Rot Code</th>
                             <th style="width:65px;" class="text-center" data-col-key="status">Status</th>
                             <th class="text-center" style="width:130px;" data-col-key="actions">Actions</th>
@@ -3272,17 +3796,17 @@
                                         <span class="stock-unit">{{ $stockUnit }}</span>
                                     </span>
                                 </td>
-                                <td class="price-purchase text-end">Rs. {{ number_format($tradePrice, 2) }}</td>
-                                <td class="price-sale text-end">Rs. {{ number_format($retailPrice, 2) }}</td>
+                                @if ($canViewProductCost)
+                                    <td class="price-purchase text-end">Rs. {{ number_format($tradePrice, 2) }}</td>
+                                @endif
                                 <td class="text-center">
                                     <span class="badge bg-light text-dark border px-1.5 py-0.5 font-monospace fw-bold" style="font-size: 12.5px;" title="Sky P-Code">
-                                        {{ \App\Services\PCodeService::encode($retailPrice) }}
+                                        {{ $product->p_code ?: \App\Services\PCodeService::encode($retailPrice) }}
                                     </span>
                                 </td>
-                                <td class="price-wholesale text-end">Rs. {{ number_format((float)($product->wholesale_price ?? 0), 2) }}</td>
                                 <td class="text-center">
                                     <span class="badge bg-light text-dark border px-1.5 py-0.5 font-monospace fw-bold" style="font-size: 12.5px;" title="Rot P-Code">
-                                        {{ \App\Services\PCodeService::encode((float)($product->wholesale_price ?? 0)) }}
+                                        {{ $product->rot_p_code ?: \App\Services\PCodeService::encode((float)($product->wholesale_price ?? 0)) }}
                                     </span>
                                 </td>
                                 <td class="text-center">
@@ -3347,7 +3871,7 @@
                     <h6 class="mb-0 fw-bold text-dark text-truncate" id="qbDrawerItemTitle" style="font-size:13.5px;" title="Select item to view">Select an item</h6>
                 </div>
                 <button type="button" class="qb-drawer-close-btn" id="qbCloseDetailsDrawer" title="Hide Details (F8)">
-                    <span>Hide (F8)</span> <i class="fas fa-times ms-1"></i>
+                    <span class="d-none d-lg-inline">Hide (F8)</span><span class="d-inline d-lg-none">Close</span> <i class="fas fa-times ms-1"></i>
                 </button>
             </div>
 
@@ -3375,9 +3899,6 @@
                                 <div class="qb-hero-name" id="qbDrawerStyleName">No item selected</div>
                                 <div class="qb-hero-meta" id="qbDrawerStyleMeta">Click any table row to inspect</div>
                                 <div class="d-flex align-items-center gap-2 mt-2">
-                                    <span class="qb-hero-kpi-chip qb-kpi-price qb-price-hero" style="display:none;">
-                                        <small class="text-muted">Price:</small> <span id="qbHeroPrice">Rs. 0.00</span>
-                                    </span>
                                     <span class="qb-hero-kpi-chip qb-kpi-stock">
                                         <small class="text-muted">Stock:</small> <span id="qbHeroStock">0 Pcs</span>
                                     </span>
@@ -3390,25 +3911,17 @@
                     <div class="qb-section-card" id="qbCardItemInfo">
                         <div class="qb-section-head">
                             <span class="head-title"><span class="qb-icon-bubble qb-bubble-blue"><i class="fas fa-sliders-h"></i></span> Item Specifications</span>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="qb-price-slider-wrap" id="qbPriceSliderWrap" onclick="toggleQbPriceSlider(event);" title="Click to Slide ON (Green) or Slide OFF (Red)">
-                                    <span class="qb-price-slider-label" id="qbPriceSliderStatus">PRICES: OFF</span>
-                                    <div class="qb-price-switch" id="qbPriceSwitchBtn">
-                                        <div class="qb-price-switch-knob"></div>
-                                    </div>
-                                </div>
-                                <i class="fas fa-chevron-down chevron"></i>
-                            </div>
+                            <i class="fas fa-chevron-down chevron"></i>
                         </div>
                         <div class="qb-section-body">
                             <div class="qb-data-row"><span class="qb-data-label">Type</span><span class="qb-data-val" id="qbValType">Inventory Part</span></div>
                             <div class="qb-data-row"><span class="qb-data-label">Department</span><span class="qb-data-val" id="qbValDepartment">—</span></div>
-                            <div class="qb-data-row qb-price-row" style="display:none;"><span class="qb-data-label">Regular Price</span><span class="qb-data-val qb-price-regular" id="qbValRegularPrice">Rs. 0.00</span></div>
                             <div class="qb-data-row"><span class="qb-data-label">P-Code</span><span class="qb-data-val"><span class="qb-code-pill fw-bold" id="qbValCombinedPCode" style="background:#fef3c7; color:#92400e; border:1px solid #fde68a;">—</span></span></div>
                             <div class="qb-data-row"><span class="qb-data-label">Sky P-Code</span><span class="qb-data-val"><span class="qb-code-pill" id="qbValSkyPCode">—</span></span></div>
-                            <div class="qb-data-row qb-price-row" style="display:none;"><span class="qb-data-label">Wholesale Price</span><span class="qb-data-val qb-price-wholesale" id="qbValWholesalePrice">Rs. 0.00</span></div>
                             <div class="qb-data-row"><span class="qb-data-label">Rot P-Code</span><span class="qb-data-val"><span class="qb-code-pill" id="qbValRotPCode">—</span></span></div>
-                            <div class="qb-data-row qb-price-row" style="display:none;"><span class="qb-data-label">Avg Cost</span><span class="qb-data-val" id="qbValAvgCost">Rs. 0.00</span></div>
+                            @if ($canViewProductCost)
+                                <div class="qb-data-row"><span class="qb-data-label">Cost</span><span class="qb-data-val" id="qbValAvgCost">Rs. 0.00</span></div>
+                            @endif
                             <div class="qb-data-row"><span class="qb-data-label">On Hand Qty</span><span class="qb-data-val"><span class="qb-stock-pill" id="qbValOnHand">0 Pieces</span></span></div>
                             <div class="qb-data-row"><span class="qb-data-label">Available Qty</span><span class="qb-data-val"><span class="qb-stock-pill" id="qbValAvailable">0 Pieces</span></span></div>
                         </div>
@@ -3480,10 +3993,12 @@
                                     <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
                                 </div>
                             </div>
-                            <div class="qb-data-row"><span class="qb-data-label">Net Sales</span><span class="qb-data-val text-success fw-bold" id="qbValNetSales">Rs. 0.00</span></div>
-                            <div class="qb-data-row"><span class="qb-data-label">Cost of Goods</span><span class="qb-data-val text-muted" id="qbValCostGoods">Rs. 0.00</span></div>
-                            <div class="qb-data-row"><span class="qb-data-label">Gross Profit</span><span class="qb-data-val text-primary fw-bold" id="qbValGrossProfit">Rs. 0.00</span></div>
-                            <div class="qb-data-row"><span class="qb-data-label">Profit Margin</span><span class="qb-data-val" id="qbValProfitMargin"><span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">0.0%</span></span></div>
+                            @if ($canViewProductCost)
+                                <div class="qb-data-row"><span class="qb-data-label">Net Sales</span><span class="qb-data-val text-success fw-bold" id="qbValNetSales">Rs. 0.00</span></div>
+                                <div class="qb-data-row"><span class="qb-data-label">Cost of Goods</span><span class="qb-data-val text-muted" id="qbValCostGoods">Rs. 0.00</span></div>
+                                <div class="qb-data-row"><span class="qb-data-label">Gross Profit</span><span class="qb-data-val text-primary fw-bold" id="qbValGrossProfit">Rs. 0.00</span></div>
+                                <div class="qb-data-row"><span class="qb-data-label">Profit Margin</span><span class="qb-data-val" id="qbValProfitMargin"><span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">0.0%</span></span></div>
+                            @endif
                             <div class="qb-data-row"><span class="qb-data-label">Qty Received</span><span class="qb-data-val" id="qbValQtyReceived">0</span></div>
                             <div class="qb-data-row"><span class="qb-data-label">Qty Sold</span><span class="qb-data-val" id="qbValQtySold">0</span></div>
                             <div class="qb-data-row"><span class="qb-data-label">Adjustments</span><span class="qb-data-val" id="qbValQtyAdjusted">0</span></div>
@@ -3506,9 +4021,29 @@
         </div>
     </div>{{-- /qb-workspace-wrap --}}
 
-        {{-- ── Mobile Product Cards (Shown only on mobile < 768px for 100% user-friendly view) ── --}}
+        {{-- ── Mobile Catalog Summary Bar (Shown < 992px) ── --}}
+        <div class="mobile-catalog-bar">
+            <label class="mobile-select-all-label" for="mobileSelectAll">
+                <input type="checkbox" id="mobileSelectAll" class="row-check">
+                <span>Select All</span>
+            </label>
+            <div class="mobile-catalog-pills">
+                <span class="mobile-stat-pill">Total: <strong>{{ $products->total() }}</strong></span>
+                <span class="mobile-stat-pill is-active">Active: <strong>{{ $products->getCollection()->where('is_active', 1)->count() }}</strong></span>
+                <span class="mobile-stat-pill is-inactive">Off: <strong>{{ $products->getCollection()->where('is_active', 0)->count() }}</strong></span>
+            </div>
+        </div>
+
+        {{-- ── Mobile Product Cards (Shown < 992px for clean app-like experience) ── --}}
         <div class="mobile-product-cards">
-            @foreach ($products as $product)
+            @if ($products->isEmpty())
+                <div class="prod-mcard text-center py-4">
+                    <div class="text-muted mb-2" style="font-size: 28px;"><i class="fas fa-box-open"></i></div>
+                    <div class="fw-bold text-dark" style="font-size: 14px;">No products found</div>
+                    <div class="text-muted small mt-1">Try adjusting your search or filter, or add a new item.</div>
+                </div>
+            @endif
+            @foreach ($products as $key => $product)
                 @php
                     $stockPieces = (float) ($product->warehouse_stocks_sum_total_pieces ?? 0);
                     $ppb = $product->pieces_per_box > 0 ? $product->pieces_per_box : 1;
@@ -3532,86 +4067,112 @@
                         $retailPrice = (float)$product->sale_price_per_piece ?: (float)$product->sale_price_per_box;
                     }
                 @endphp
-                <div class="prod-mcard {{ $product->is_active ? '' : 'row-inactive' }}" id="pmcard-{{ $product->id }}">
+                <div class="prod-mcard {{ $product->is_active ? '' : 'row-inactive' }}" id="pmcard-{{ $product->id }}" data-id="{{ $product->id }}">
+                    {{-- Header: Select + Thumb + Name + Status + Codes --}}
                     <div class="prod-mcard-hd">
-                        <input type="checkbox" class="selectProduct row-check mt-1" value="{{ $product->id }}">
+                        <div class="prod-mcard-check-wrap">
+                            <input type="checkbox" class="selectProduct row-check" value="{{ $product->id }}">
+                        </div>
                         @if ($product->image)
-                            <img src="{{ asset('uploads/products/' . $product->image) }}" alt="{{ $product->item_name }}" class="product-img">
+                            <img src="{{ asset('uploads/products/' . $product->image) }}" alt="{{ $product->item_name }}" class="prod-mcard-thumb">
                         @else
-                            <div class="no-img-badge"><i class="fas fa-image"></i></div>
+                            <div class="prod-mcard-thumb-empty"><i class="fas fa-box-open"></i></div>
                         @endif
-                        <div style="flex:1; min-width:0;">
-                            <div class="d-flex align-items-center justify-content-between gap-1">
-                                <div class="item-name mb-0 text-truncate">{{ $product->item_name }}</div>
+                        <div class="prod-mcard-title-wrap">
+                            <div class="prod-mcard-title-row">
+                                <div class="prod-mcard-name">{{ $product->item_name }}</div>
                                 @if($product->is_active)
-                                    <span class="status-active" id="mstatus-badge-{{ $product->id }}">Active</span>
+                                    <span class="status-active prod-mcard-status" id="mstatus-badge-{{ $product->id }}">Active</span>
                                 @else
-                                    <span class="status-inactive" id="mstatus-badge-{{ $product->id }}">Inactive</span>
+                                    <span class="status-inactive prod-mcard-status" id="mstatus-badge-{{ $product->id }}">Inactive</span>
                                 @endif
                             </div>
-                            <div class="item-meta mt-1">
+                            <div class="prod-mcard-codes">
+                                <span class="prod-mcard-sr">#{{ $products->firstItem() + $key }}</span>
                                 @if(!empty($product->item_number))
-                                    <span class="badge bg-primary text-white font-monospace me-1" style="font-size:10px;">#{{ $product->item_number }}</span>
+                                    <span class="badge bg-primary text-white font-monospace prod-mcard-uniq">#{{ $product->item_number }}</span>
                                 @endif
-                                <span class="item-code">{{ $product->item_code }}</span>
-                                @if($product->category_relation)
-                                    <span class="meta-chip"><i class="fas fa-list"></i> {{ $product->category_relation->name }}</span>
-                                @endif
-                                @if($product->brand)
-                                    <span class="meta-chip"><i class="fas fa-trademark"></i> {{ $product->brand->name }}</span>
-                                @endif
+                                <span class="item-code prod-mcard-sku">{{ $product->item_code }}</span>
                             </div>
                         </div>
                     </div>
-                    <div class="prod-mcard-body">
-                        <div>
-                            <div style="font-size:.68rem; font-weight:700; color:var(--erp-muted); text-transform:uppercase;">Sale Price</div>
-                            <div class="prod-mcard-price">Rs. {{ number_format($retailPrice, 2) }}</div>
-                            <div style="font-size:.7rem; color:var(--erp-muted);">Cost: Rs. {{ number_format($tradePrice, 2) }}</div>
+
+                    {{-- Category & Brand Chips --}}
+                    @if($product->category_relation || $product->brand)
+                        <div class="prod-mcard-tags">
+                            @if($product->category_relation)
+                                <span class="meta-chip"><i class="fas fa-layer-group"></i> {{ $product->category_relation->name }}</span>
+                            @endif
+                            @if($product->brand)
+                                <span class="meta-chip"><i class="fas fa-tag"></i> {{ $product->brand->name }}</span>
+                            @endif
                         </div>
-                        <div class="text-end">
-                            <div style="font-size:.68rem; font-weight:700; color:var(--erp-muted); text-transform:uppercase; margin-bottom:2px;">Stock</div>
-                            <span class="stock-badge {{ $stockClass }}">
+                    @endif
+
+                    {{-- Key Metrics Grid --}}
+                    <div class="prod-mcard-stats">
+                        <div class="prod-mcard-stat-cell">
+                            <span class="prod-mcard-stat-lbl">Stock</span>
+                            <span class="stock-badge {{ $stockClass }} prod-mcard-stock">
                                 <i class="fas fa-cubes"></i> {{ $stockDisplay }} <span class="stock-unit">{{ $stockUnit }}</span>
                             </span>
                         </div>
-                    </div>
-                    <div class="prod-mcard-actions">
-                        <div class="d-flex flex-column align-items-center w-100">
-                            <div class="d-flex align-items-center gap-1 mb-1">
-                                <input type="radio" class="form-check-input row-matrix-radio" name="row_matrix_radio" id="mRowMatrixRadio_{{ $product->id }}" data-id="{{ $product->id }}" style="cursor: pointer; width: 13px; height: 13px; accent-color: #2563eb; margin: 0;">
-                                <label for="mRowMatrixRadio_{{ $product->id }}" class="form-check-label m-0 fw-bold" style="font-size: 9px; color: #2563eb; cursor: pointer;">Matrix View</label>
+                        <div class="prod-mcard-stat-cell">
+                            <span class="prod-mcard-stat-lbl">Sky / Rot Code</span>
+                            <div class="prod-mcard-pcodes">
+                                <span class="prod-mcard-pcode-pill" title="Sky P-Code">{{ $product->p_code ?: \App\Services\PCodeService::encode($retailPrice) }}</span>
+                                <span class="text-muted">/</span>
+                                <span class="prod-mcard-pcode-pill" title="Rot P-Code">{{ $product->rot_p_code ?: \App\Services\PCodeService::encode((float)($product->wholesale_price ?? 0)) }}</span>
                             </div>
-                            <button type="button" class="btn-act btn-act-view viewProductBtn w-100" data-id="{{ $product->id }}">
-                                <i class="fas fa-eye"></i> View
-                            </button>
                         </div>
-                        @if (auth()->user()->can('products.edit') || auth()->user()->email === 'admin@admin.com')
-                            <a href="{{ route('products.edit', $product->id) }}" class="btn-act btn-act-edit">
-                                <i class="fas fa-pencil-alt"></i> Edit
-                            </a>
+                        @if ($canViewProductCost)
+                            <div class="prod-mcard-stat-cell">
+                                <span class="prod-mcard-stat-lbl">Cost Price</span>
+                                <span class="prod-mcard-cost-val">Rs. {{ number_format($tradePrice, 2) }}</span>
+                            </div>
                         @endif
-                        <button type="button" class="btn-act btn-act-barcode openLabelPrintModalBtn" data-id="{{ $product->id }}" title="Print 38x26mm Labels">
-                            <i class="fas fa-barcode"></i> Label
-                        </button>
-                        @if (auth()->user()->can('products.edit') || auth()->user()->email === 'admin@admin.com')
-                            <button type="button"
-                                class="btn-act {{ $product->is_active ? 'btn-act-deact' : 'btn-act-act' }} toggle-active-btn"
-                                data-id="{{ $product->id }}"
-                                data-active="{{ $product->is_active ? '1' : '0' }}"
-                                data-name="{{ $product->item_name }}">
-                                <i class="fas {{ $product->is_active ? 'fa-ban' : 'fa-check' }}"></i>
+                    </div>
+
+                    {{-- Action Buttons Dock --}}
+                    <div class="prod-mcard-actions">
+                        <input type="radio" class="form-check-input row-matrix-radio d-none" name="m_row_matrix_radio" id="mRowMatrixRadio_{{ $product->id }}" data-id="{{ $product->id }}">
+                        <div class="prod-mcard-act-row">
+                            <button type="button" class="btn-act btn-act-view viewProductBtn prod-mcard-btn" data-id="{{ $product->id }}">
+                                <i class="fas fa-th-large"></i> <span>Matrix</span>
                             </button>
-                        @endif
-                        @if (auth()->user()->can('products.delete') || auth()->user()->can('products.edit') || auth()->user()->email === 'admin@admin.com')
-                            <button type="button"
-                                class="btn-act btn-act-delete delete-product-btn"
-                                data-id="{{ $product->id }}"
-                                data-name="{{ $product->item_name }}"
-                                title="Delete Product">
-                                <i class="fas fa-trash-alt"></i>
+                            <button type="button" class="btn-act prod-mcard-btn prod-mcard-btn-details mobileOpenDetailsBtn" data-id="{{ $product->id }}">
+                                <i class="fas fa-info-circle"></i> <span>Details</span>
                             </button>
-                        @endif
+                            @if (auth()->user()->can('products.edit') || auth()->user()->email === 'admin@admin.com')
+                                <a href="{{ route('products.edit', $product->id) }}" class="btn-act btn-act-edit prod-mcard-btn">
+                                    <i class="fas fa-pencil-alt"></i> <span>Edit</span>
+                                </a>
+                            @endif
+                        </div>
+                        <div class="prod-mcard-act-row">
+                            <button type="button" class="btn-act btn-act-barcode openLabelPrintModalBtn prod-mcard-btn prod-mcard-btn-wide" data-id="{{ $product->id }}" title="Print 38x26mm Labels">
+                                <i class="fas fa-barcode"></i> <span>Print Label</span>
+                            </button>
+                            @if (auth()->user()->can('products.edit') || auth()->user()->email === 'admin@admin.com')
+                                <button type="button"
+                                    class="btn-act {{ $product->is_active ? 'btn-act-deact' : 'btn-act-act' }} toggle-active-btn prod-mcard-btn prod-mcard-btn-state"
+                                    data-id="{{ $product->id }}"
+                                    data-active="{{ $product->is_active ? '1' : '0' }}"
+                                    data-name="{{ $product->item_name }}"
+                                    title="{{ $product->is_active ? 'Deactivate' : 'Activate' }}">
+                                    <i class="fas {{ $product->is_active ? 'fa-ban' : 'fa-check' }}"></i>
+                                </button>
+                            @endif
+                            @if (auth()->user()->can('products.delete') || auth()->user()->can('products.edit') || auth()->user()->email === 'admin@admin.com')
+                                <button type="button"
+                                    class="btn-act btn-act-delete delete-product-btn prod-mcard-btn prod-mcard-btn-del"
+                                    data-id="{{ $product->id }}"
+                                    data-name="{{ $product->item_name }}"
+                                    title="Delete Product">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            @endif
+                        </div>
                     </div>
                 </div>
             @endforeach
@@ -4493,28 +5054,12 @@
                     <!-- Top Product Quick Info Bar (Odoo Ribbon Style) -->
                     <div class="matrix-kpi-bar" id="matrixKpiBar">
                         <div class="matrix-kpi-group">
-                            <!-- Numeric Sky Price (Hidden by default, toggleable) -->
-                            <div class="matrix-kpi-item matrix-numeric-price d-none">
-                                <span class="matrix-kpi-label">Sky Price</span>
-                                <div class="matrix-kpi-value text-success" id="matrix_item_price" style="color: #059669 !important;">Rs. 0.00</div>
-                            </div>
-                            <div class="matrix-kpi-divider matrix-numeric-divider d-none"></div>
-
-                            <!-- Secret Sky P-Code -->
                             <div class="matrix-kpi-item">
                                 <span class="matrix-kpi-label">Sky P-Code</span>
                                 <div class="matrix-kpi-value text-primary" id="matrix_item_pcode" style="color: #2563eb !important;">---</div>
                             </div>
                             <div class="matrix-kpi-divider"></div>
 
-                            <!-- Numeric Rot Price (Hidden by default, toggleable) -->
-                            <div class="matrix-kpi-item matrix-numeric-price d-none">
-                                <span class="matrix-kpi-label">Rot Price</span>
-                                <div class="matrix-kpi-value text-info" id="matrix_item_rot_price" style="color: #0284c7 !important;">Rs. 0.00</div>
-                            </div>
-                            <div class="matrix-kpi-divider matrix-numeric-divider d-none"></div>
-
-                            <!-- Secret Rot P-Code -->
                             <div class="matrix-kpi-item">
                                 <span class="matrix-kpi-label">Rot P-Code</span>
                                 <div class="matrix-kpi-value text-primary" id="matrix_item_rot_pcode" style="color: #2563eb !important;">---</div>
@@ -4527,11 +5072,13 @@
                                 <div class="matrix-kpi-value text-dark" id="matrix_stock_display">0 Units</div>
                             </div>
 
-                            <!-- Toggle Eye Button to reveal/hide numeric prices -->
-                            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-3 border rounded-pill ms-2 d-inline-flex align-items-center shadow-sm" id="btnToggleMatrixPriceDigits" title="Show/Hide Numeric Prices (Sky Price & Rot Price)" style="background: #ffffff; color: #475569; font-size: 11.5px; font-weight: 600; cursor: pointer; height: 32px; border-color: #cbd5e1;">
-                                <i class="fas fa-eye-slash" id="iconMatrixPriceEye" style="margin-right: 6px;"></i>
-                                <span id="textMatrixPriceToggle">Show Prices</span>
-                            </button>
+                            @if ($canViewProductCost)
+                                <div class="matrix-kpi-divider"></div>
+                                <div class="matrix-kpi-item">
+                                    <span class="matrix-kpi-label">Cost</span>
+                                    <div class="matrix-kpi-value text-dark" id="matrix_item_cost">Rs. 0.00</div>
+                                </div>
+                            @endif
                         </div>
                         <div id="matrix_serial_badge_container" class="d-none text-end d-flex flex-column align-items-end justify-content-center">
                             <span class="badge font-monospace px-2.5 py-1" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 12px; font-weight: 700; border-radius: 6px;" id="matrix_serial_badge"></span>
@@ -4559,10 +5106,10 @@
                                 <th class="text-center" style="width: 65px;">Size</th>
                                 <th class="text-center" style="width: 65px;">Color</th>
                                 <th class="text-center" style="width: 75px;">Stock</th>
-                                <th class="text-end" style="width: 85px;">Price</th>
                                 <th class="text-center" style="width: 65px;">Sky Code</th>
-                                <th class="text-end" style="width: 85px;">Cost</th>
-                                <th class="text-end" style="width: 85px;">Rot Price</th>
+                                @if ($canViewProductCost)
+                                    <th class="text-end" style="width: 85px;">Cost</th>
+                                @endif
                                 <th class="text-center" style="width: 65px;">Rot Code</th>
                                 <th class="text-end pe-3" style="width: 110px;">Barcode</th>
                             </tr>
@@ -5014,11 +5561,21 @@ $(document).ready(function () {
     });
 
     // ── DataTable init ── (responsive:false – we use CSS horizontal scroll instead)
-    const COL_ORDER_STORAGE_KEY = 'kent_product_col_order_v1';
+    const productColCount = $('#productTable thead th').length;
+    const COL_ORDER_STORAGE_KEY = 'kent_product_col_order_v2_' + productColCount;
     let savedColOrder = null;
     try {
         const raw = localStorage.getItem(COL_ORDER_STORAGE_KEY);
-        if (raw) savedColOrder = JSON.parse(raw);
+        if (raw) {
+            const parsedOrder = JSON.parse(raw);
+            if (
+                Array.isArray(parsedOrder) &&
+                parsedOrder.length === productColCount &&
+                parsedOrder.every(idx => Number.isInteger(idx) && idx >= 0 && idx < productColCount)
+            ) {
+                savedColOrder = parsedOrder;
+            }
+        }
     } catch(e) {}
 
     let table = $('#productTable').DataTable({
@@ -5030,7 +5587,7 @@ $(document).ready(function () {
         dom:        'Rrt',
         scrollX:    false,
         autoWidth:  false,
-        columnDefs: [{ targets: [0, 12], orderable: false, searchable: false }],
+        columnDefs: [{ targets: [0, Math.max(0, productColCount - 1)], orderable: false, searchable: false }],
         colReorder: {
             fixedColumnsLeft: 1,
             order: savedColOrder || undefined
@@ -5086,13 +5643,18 @@ $(document).ready(function () {
         { index: 3,  key: 'image',             label: 'Image',              default: true },
         { index: 4,  key: 'item_details',      label: 'Item Details',       default: true },
         { index: 5,  key: 'stock',             label: 'Stock',              default: true },
-        { index: 6,  key: 'cost_price',        label: 'Purchase Price',     default: true },
-        { index: 7,  key: 'sky_price',         label: 'Sky Price',          default: true },
-        { index: 8,  key: 'sky_pcode',         label: 'Sky P-Code',         default: true },
-        { index: 9,  key: 'rot_price',         label: 'Rot Price',          default: true },
-        { index: 10, key: 'rot_pcode',         label: 'Rot P-Code',         default: true },
-        { index: 11, key: 'status',            label: 'Status',             default: true },
-        { index: 12, key: 'actions',           label: 'Actions',            default: true },
+        @if ($canViewProductCost)
+            { index: 6,  key: 'cost_price',    label: 'Cost',               default: true },
+            { index: 7,  key: 'sky_pcode',     label: 'Sky P-Code',         default: true },
+            { index: 8,  key: 'rot_pcode',     label: 'Rot P-Code',         default: true },
+            { index: 9,  key: 'status',        label: 'Status',             default: true },
+            { index: 10, key: 'actions',       label: 'Actions',            default: true },
+        @else
+            { index: 6,  key: 'sky_pcode',     label: 'Sky P-Code',         default: true },
+            { index: 7,  key: 'rot_pcode',     label: 'Rot P-Code',         default: true },
+            { index: 8,  key: 'status',        label: 'Status',             default: true },
+            { index: 9,  key: 'actions',       label: 'Actions',            default: true },
+        @endif
     ];
 
     const IDX_STORAGE_KEY = 'kent_product_table_columns_v3';
@@ -5572,27 +6134,7 @@ $(document).ready(function () {
     let currentLoadedVariants = [];
     let currentSelectedAttrs = {};
     let currentMatchedVariant = null;
-    let matrixShowPriceDigits = false;
-
-    $(document).on('click', '#btnToggleMatrixPriceDigits', function(e) {
-        e.preventDefault();
-        matrixShowPriceDigits = !matrixShowPriceDigits;
-        updateMatrixPriceVisibility();
-    });
-
-    function updateMatrixPriceVisibility() {
-        if (matrixShowPriceDigits) {
-            $('.matrix-numeric-price, .matrix-numeric-divider').removeClass('d-none');
-            $('#iconMatrixPriceEye').removeClass('fa-eye-slash').addClass('fa-eye');
-            $('#textMatrixPriceToggle').text('Hide Prices');
-            $('#btnToggleMatrixPriceDigits').attr('title', 'Hide Numeric Prices');
-        } else {
-            $('.matrix-numeric-price, .matrix-numeric-divider').addClass('d-none');
-            $('#iconMatrixPriceEye').removeClass('fa-eye').addClass('fa-eye-slash');
-            $('#textMatrixPriceToggle').text('Show Prices');
-            $('#btnToggleMatrixPriceDigits').attr('title', 'Show Numeric Prices');
-        }
-    }
+    const canViewProductCost = @json($canViewProductCost);
 
     // View mode switch buttons inside modal
     $('#btnModeMatrix').on('click', function() {
@@ -5627,9 +6169,14 @@ $(document).ready(function () {
     // View Button click
     $(document).on('click', '.viewProductBtn', function() {
         let productId = $(this).data('id');
+        let $mcard = $(this).closest('.prod-mcard');
+        if ($mcard.length && typeof selectMobileCard === 'function') {
+            selectMobileCard($mcard);
+        }
+        let isMobileCard = $mcard.length > 0;
         let isRowMatrix = $(`#rowMatrixRadio_${productId}`).is(':checked') || $(`#mRowMatrixRadio_${productId}`).is(':checked');
         let isGlobalMatrix = $('#globalMatrixRadio').is(':checked');
-        let mode = (isRowMatrix || isGlobalMatrix) ? 'matrix' : 'table';
+        let mode = (isMobileCard || isRowMatrix || isGlobalMatrix) ? 'matrix' : 'table';
         openProductView(productId, mode);
     });
 
@@ -5733,12 +6280,14 @@ $(document).ready(function () {
         $('#matrix_item_name').text(product.item_name || 'Product');
         let basePrice = product.size_mode === 'by_size' ? product.price_per_m2 : (product.sale_price_per_piece || product.sale_price_per_box || 0);
         let baseRotPrice = product.wholesale_price || 0;
-        $('#matrix_item_price').text('Rs. ' + parseFloat(basePrice).toFixed(2));
-        let defaultSkyPCode = (window.encodeToPCode ? window.encodeToPCode(basePrice) : '') || product.p_code;
+        let defaultSkyPCode = product.p_code || (window.encodeToPCode ? window.encodeToPCode(basePrice) : '');
         $('#matrix_item_pcode').text(defaultSkyPCode || '---');
-        $('#matrix_item_rot_price').text('Rs. ' + parseFloat(baseRotPrice).toFixed(2));
-        let defaultRotPCode = (window.encodeToPCode ? window.encodeToPCode(baseRotPrice) : '') || product.rot_p_code;
+        let defaultRotPCode = product.rot_p_code || (window.encodeToPCode ? window.encodeToPCode(baseRotPrice) : '');
         $('#matrix_item_rot_pcode').text(defaultRotPCode || '---');
+        let baseCost = product.size_mode === 'by_size'
+            ? (product.purchase_price_per_m2 || 0)
+            : (product.purchase_price_per_piece || product.purchase_price_per_box || 0);
+        $('#matrix_item_cost').text('Rs. ' + parseFloat(baseCost).toFixed(2));
         
         let totalStock = product.calculated_total_stock_qty ?? 0;
         let baseUnit = product.unit ? product.unit.name : 'Units';
@@ -5747,7 +6296,6 @@ $(document).ready(function () {
         $('#matrix_serial_badge_container').addClass('d-none');
         $('#matrix_location_badge_wrap').addClass('d-none');
         $('#matrix_location_text').text('---');
-        updateMatrixPriceVisibility();
         $('#btnMatrixAdd').prop('disabled', true);
         $('#matrixSelectedVariantInfo').html('<span class="text-muted"><i class="fas fa-info-circle me-1"></i> Select attributes above to view stock and pricing</span>');
 
@@ -6011,12 +6559,12 @@ $(document).ready(function () {
                 // Update Price
                 const salePrice = matched.sale_price !== undefined ? matched.sale_price : (product.sale_price_per_piece || 0);
                 const rotPrice = matched.wholesale_price !== undefined ? matched.wholesale_price : (product.wholesale_price || 0);
-                $('#matrix_item_price').text('Rs. ' + parseFloat(salePrice).toFixed(2));
-                $('#matrix_item_rot_price').text('Rs. ' + parseFloat(rotPrice).toFixed(2));
+                const matchedCost = matched.purch_price ?? matched.purchase_price ?? baseCost;
+                $('#matrix_item_cost').text('Rs. ' + parseFloat(matchedCost).toFixed(2));
 
                 // Update P-Codes
-                const vSkyPCode = matched.sky_p_code || matched.p_code || (window.encodeToPCode ? window.encodeToPCode(salePrice) : '');
-                const vRotPCode = matched.rot_p_code || (window.encodeToPCode ? window.encodeToPCode(rotPrice) : '');
+                const vSkyPCode = matched.sky_p_code || matched.p_code || product.p_code || (window.encodeToPCode ? window.encodeToPCode(salePrice) : '');
+                const vRotPCode = matched.rot_p_code || product.rot_p_code || (window.encodeToPCode ? window.encodeToPCode(rotPrice) : '');
                 $('#matrix_item_pcode').text(vSkyPCode || '---');
                 $('#matrix_item_rot_pcode').text(vRotPCode || '---');
 
@@ -6067,12 +6615,11 @@ $(document).ready(function () {
                 currentMatchedVariant = null;
                 let basePrice = product.size_mode === 'by_size' ? product.price_per_m2 : (product.sale_price_per_piece || product.sale_price_per_box || 0);
                 let baseRotPrice = product.wholesale_price || 0;
-                let defaultSkyPCode = (window.encodeToPCode ? window.encodeToPCode(basePrice) : '') || product.p_code;
-                let defaultRotPCode = (window.encodeToPCode ? window.encodeToPCode(baseRotPrice) : '') || product.rot_p_code;
-                $('#matrix_item_price').text('Rs. ' + parseFloat(basePrice).toFixed(2));
-                $('#matrix_item_rot_price').text('Rs. ' + parseFloat(baseRotPrice).toFixed(2));
+                let defaultSkyPCode = product.p_code || (window.encodeToPCode ? window.encodeToPCode(basePrice) : '');
+                let defaultRotPCode = product.rot_p_code || (window.encodeToPCode ? window.encodeToPCode(baseRotPrice) : '');
                 $('#matrix_item_pcode').text(defaultSkyPCode || '---');
                 $('#matrix_item_rot_pcode').text(defaultRotPCode || '---');
+                $('#matrix_item_cost').text('Rs. ' + parseFloat(baseCost).toFixed(2));
                 $('#matrix_serial_badge_container').addClass('d-none');
                 $('#matrix_location_badge_wrap').addClass('d-none');
                 $('#matrix_location_text').text('---');
@@ -6083,12 +6630,11 @@ $(document).ready(function () {
             currentMatchedVariant = null;
             let basePrice = product.size_mode === 'by_size' ? product.price_per_m2 : (product.sale_price_per_piece || product.sale_price_per_box || 0);
             let baseRotPrice = product.wholesale_price || 0;
-            let defaultSkyPCode = (window.encodeToPCode ? window.encodeToPCode(basePrice) : '') || product.p_code;
-            let defaultRotPCode = (window.encodeToPCode ? window.encodeToPCode(baseRotPrice) : '') || product.rot_p_code;
-            $('#matrix_item_price').text('Rs. ' + parseFloat(basePrice).toFixed(2));
-            $('#matrix_item_rot_price').text('Rs. ' + parseFloat(baseRotPrice).toFixed(2));
+            let defaultSkyPCode = product.p_code || (window.encodeToPCode ? window.encodeToPCode(basePrice) : '');
+            let defaultRotPCode = product.rot_p_code || (window.encodeToPCode ? window.encodeToPCode(baseRotPrice) : '');
             $('#matrix_item_pcode').text(defaultSkyPCode || '---');
             $('#matrix_item_rot_pcode').text(defaultRotPCode || '---');
+            $('#matrix_item_cost').text('Rs. ' + parseFloat(baseCost).toFixed(2));
             $('#matrix_serial_badge_container').addClass('d-none');
             $('#matrix_location_badge_wrap').addClass('d-none');
             $('#matrix_location_text').text('---');
@@ -6141,7 +6687,7 @@ $(document).ready(function () {
         let stock     = product.calculated_total_stock_qty ?? 0;
         let alertDef  = product.alert_carton_quantity != null ? product.alert_carton_quantity + '' : '-';
         let salePrice = product.size_mode === 'by_size' ? product.price_per_m2 : (product.sale_price_per_piece || product.sale_price_per_box || 0);
-        let purchPrice= product.size_mode === 'by_size' ? product.purchase_price_per_m2 : (product.purchase_price_per_piece || 0);
+        let purchPrice= product.size_mode === 'by_size' ? product.purchase_price_per_m2 : (product.purchase_price_per_piece || product.purchase_price_per_box || 0);
         let priceLabel= product.size_mode === 'by_size' ? '/m²' : '/pc';
 
         function stockBadgeHtml(qty, alert) {
@@ -6170,18 +6716,19 @@ $(document).ready(function () {
                 let vPriceLabel = product.size_mode === 'by_size' ? '/m²' : '/' + vUnit;
 
                 let vWholesale = (v.wholesale_price !== undefined && v.wholesale_price !== null && v.wholesale_price !== '') ? v.wholesale_price : 0;
-                let vSkyPCode = window.encodeToPCode ? window.encodeToPCode(vSale) : (v.sky_p_code || v.p_code || '—');
-                let vRotPCode = window.encodeToPCode ? window.encodeToPCode(vWholesale) : (v.rot_p_code || '—');
+                let vSkyPCode = v.sky_p_code || v.p_code || (window.encodeToPCode ? window.encodeToPCode(vSale) : '—');
+                let vRotPCode = v.rot_p_code || (window.encodeToPCode ? window.encodeToPCode(vWholesale) : '—');
+                let costCell = canViewProductCost
+                    ? `<td class="text-end text-muted" style="font-size:11.5px; font-variant-numeric:tabular-nums;">Rs. ${parseFloat(vPurch||0).toFixed(2)}</td>`
+                    : '';
 
                 tbody.append(`<tr>
                     <td class="text-start ps-3 fw-bold text-dark" style="font-size:12px;">${escapeHtml(vName)}</td>
                     <td class="text-center">${sizeBadge}</td>
                     <td class="text-center">${colorBadge}</td>
                     <td class="text-center">${stockBadgeHtml(vStock, vAlert)}</td>
-                    <td class="text-end fw-bold" style="color:#059669; font-size:12px; font-variant-numeric:tabular-nums;">Rs. ${parseFloat(vSale||0).toFixed(2)}</td>
                     <td class="text-center"><span class="badge bg-light text-dark border px-1.5 py-0.5 font-monospace fw-bold" style="font-size:11px;">${escapeHtml(vSkyPCode || '—')}</span></td>
-                    <td class="text-end text-muted" style="font-size:11.5px; font-variant-numeric:tabular-nums;">Rs. ${parseFloat(vPurch||0).toFixed(2)}</td>
-                    <td class="text-end fw-bold" style="color:#0284c7; font-size:12px; font-variant-numeric:tabular-nums;">Rs. ${parseFloat(vWholesale||0).toFixed(2)}</td>
+                    ${costCell}
                     <td class="text-center"><span class="badge bg-light text-dark border px-1.5 py-0.5 font-monospace fw-bold" style="font-size:11px;">${escapeHtml(vRotPCode || '—')}</span></td>
                     <td class="text-end pe-3 font-monospace" style="font-size:11px; color:#475569;">${vBarcode ? `<span class="badge font-monospace" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; font-size:11px; padding:2px 6px; border-radius:4px;">${escapeHtml(vBarcode)}</span>` : '—'}</td>
                 </tr>`);
@@ -6190,18 +6737,19 @@ $(document).ready(function () {
             colorList.forEach((color, index) => {
                 let barcode   = (product.barcode_path ?? product.item_code ?? '') + (index > 0 ? '-' + String(index+1).padStart(2,'0') : '');
                 let colorBadge = (color && color !== '-') ? `<span class="badge font-monospace" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; font-size:10.5px; padding:1px 5px; border-radius:3px;">${escapeHtml(color)}</span>` : '<span class="text-muted">—</span>';
-                let prodSkyPCode = window.encodeToPCode ? window.encodeToPCode(salePrice) : (product.p_code || '—');
+                let prodSkyPCode = product.p_code || (window.encodeToPCode ? window.encodeToPCode(salePrice) : '—');
                 let prodRotPrice = product.wholesale_price || 0;
-                let prodRotPCode = window.encodeToPCode ? window.encodeToPCode(prodRotPrice) : (product.rot_p_code || '—');
+                let prodRotPCode = product.rot_p_code || (window.encodeToPCode ? window.encodeToPCode(prodRotPrice) : '—');
+                let costCell = canViewProductCost
+                    ? `<td class="text-end text-muted" style="font-size:11.5px; font-variant-numeric:tabular-nums;">Rs. ${parseFloat(purchPrice||0).toFixed(2)}</td>`
+                    : '';
                 tbody.append(`<tr>
                     <td class="text-start ps-3 fw-bold text-dark" style="font-size:12px;">${escapeHtml(product.item_name)}</td>
                     <td class="text-center"><span class="badge font-monospace" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; font-size:10.5px; padding:1px 5px; border-radius:3px;">${escapeHtml(sizeStr)}</span></td>
                     <td class="text-center">${colorBadge}</td>
                     <td class="text-center">${stockBadgeHtml(stock, product.alert_carton_quantity)}</td>
-                    <td class="text-end fw-bold" style="color:#059669; font-size:12px; font-variant-numeric:tabular-nums;">Rs. ${parseFloat(salePrice||0).toFixed(2)}</td>
                     <td class="text-center"><span class="badge bg-light text-dark border px-1.5 py-0.5 font-monospace fw-bold" style="font-size:11px;">${escapeHtml(prodSkyPCode || '—')}</span></td>
-                    <td class="text-end text-muted" style="font-size:11.5px; font-variant-numeric:tabular-nums;">Rs. ${parseFloat(purchPrice||0).toFixed(2)}</td>
-                    <td class="text-end fw-bold" style="color:#0284c7; font-size:12px; font-variant-numeric:tabular-nums;">Rs. ${parseFloat(prodRotPrice||0).toFixed(2)}</td>
+                    ${costCell}
                     <td class="text-center"><span class="badge bg-light text-dark border px-1.5 py-0.5 font-monospace fw-bold" style="font-size:11px;">${escapeHtml(prodRotPCode || '—')}</span></td>
                     <td class="text-end pe-3 font-monospace" style="font-size:11px; color:#475569;">${barcode ? `<span class="badge font-monospace" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; font-size:11px; padding:2px 6px; border-radius:4px;">${escapeHtml(barcode)}</span>` : '—'}</td>
                 </tr>`);
@@ -6943,11 +7491,65 @@ $(document).ready(function () {
             $('.selectProduct').prop('checked', false);
             $row.find('.selectProduct').prop('checked', true);
 
+            $('.prod-mcard').removeClass('mcard-selected');
+            $(`#pmcard-${prodId}`).addClass('mcard-selected');
+
             if (qbDetailsOpen) {
                 loadProductIntoDetailsDrawer(prodId);
             }
         }
     }
+
+    function selectMobileCard($card) {
+        if (!$card || !$card.length) return;
+        $('.prod-mcard').removeClass('mcard-selected');
+        $card.addClass('mcard-selected');
+
+        const prodId = $card.data('id') || $card.find('.selectProduct').val() || $card.attr('id')?.replace('pmcard-', '');
+        if (prodId) {
+            qbActiveProductId = prodId;
+            $('#qbEditSelectedBtn').prop('disabled', false).css({'opacity': '1', 'cursor': 'pointer'});
+
+            $('#productTable tbody tr').removeClass('row-qb-selected');
+            $(`#product-row-${prodId}`).addClass('row-qb-selected');
+
+            if (qbDetailsOpen) {
+                loadProductIntoDetailsDrawer(prodId);
+            }
+        }
+    }
+
+    $(document).on('click', '.mobile-product-cards .prod-mcard', function(e) {
+        if ($(e.target).closest('input, button, a, label').length) {
+            return;
+        }
+        selectMobileCard($(this));
+    });
+
+    $(document).on('click', '.mobileOpenDetailsBtn', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const $card = $(this).closest('.prod-mcard');
+        selectMobileCard($card);
+        toggleQbDetailsDrawer(true);
+    });
+
+    $(document).on('change', '#mobileSelectAll', function() {
+        const checked = $(this).is(':checked');
+        $('.selectProduct').prop('checked', checked);
+        $('#selectAll').prop('checked', checked);
+    });
+
+    $(document).on('change', '.mobile-product-cards .selectProduct', function() {
+        const $all = $('.mobile-product-cards .selectProduct');
+        const allChecked = $all.length > 0 && $all.filter(':checked').length === $all.length;
+        $('#mobileSelectAll').prop('checked', allChecked);
+    });
+
+    $(document).on('click', '#qbMobileDueCountBtn', function(e) {
+        e.preventDefault();
+        $('#qbPhysicalInventoryBtn').trigger('click');
+    });
 
     // 2. Toggle Show Details (F8)
     function toggleQbDetailsDrawer(forceOpen = null) {
@@ -6960,13 +7562,19 @@ $(document).ready(function () {
         const $drawer = $('#qbDetailsDrawer');
         if (qbDetailsOpen) {
             $drawer.addClass('open');
+            if (window.innerWidth <= 991) {
+                document.body.classList.add('qb-mobile-drawer-open');
+            }
             $('#qbToggleDetailsBtn').addClass('active');
             $('#qbToggleDetailsLabel').text('Hide Details');
             $('#qbMenuDetailsText').text('Hide Details');
 
             if (!qbActiveProductId) {
+                const $firstCard = $('.mobile-product-cards .prod-mcard:first');
                 const $firstRow = $('#productTable tbody tr:first');
-                if ($firstRow.length) {
+                if (window.innerWidth <= 991 && $firstCard.length) {
+                    selectMobileCard($firstCard);
+                } else if ($firstRow.length) {
                     selectTableRow($firstRow);
                 }
             } else {
@@ -6974,6 +7582,7 @@ $(document).ready(function () {
             }
         } else {
             $drawer.removeClass('open');
+            document.body.classList.remove('qb-mobile-drawer-open');
             $('#qbToggleDetailsBtn').removeClass('active');
             $('#qbToggleDetailsLabel').text('Show Details');
             $('#qbMenuDetailsText').text('Show Details');
@@ -7001,46 +7610,13 @@ $(document).ready(function () {
 
     // Collapsible sections inside drawer
     $(document).on('click', '.qb-section-head', function(e) {
-        if ($(e.target).closest('#qbPriceSliderWrap, .qb-price-slider-wrap, #qbPriceSwitchBtn').length) {
-            return;
-        }
         $(this).closest('.qb-section-card').toggleClass('collapsed');
-    });
-
-    // Toggle Price Visibility (Slide ON Green / Slide OFF Red)
-    let qbPricesVisible = false;
-    window.toggleQbPriceSlider = function(e) {
-        if (e) {
-            try { e.preventDefault(); } catch(err){}
-            try { e.stopPropagation(); } catch(err){}
-        }
-
-        qbPricesVisible = !qbPricesVisible;
-
-        if (qbPricesVisible) {
-            $('#qbPriceSliderWrap, .qb-price-slider-wrap').addClass('active');
-            $('#qbPriceSwitchBtn').addClass('active');
-            $('#qbPriceSliderStatus').text('PRICES: ON');
-            $('.qb-price-row').css('display', 'flex').show();
-            $('.qb-price-hero').css('display', 'inline-flex').show();
-        } else {
-            $('#qbPriceSliderWrap, .qb-price-slider-wrap').removeClass('active');
-            $('#qbPriceSwitchBtn').removeClass('active');
-            $('#qbPriceSliderStatus').text('PRICES: OFF');
-            $('.qb-price-row').hide();
-            $('.qb-price-hero').hide();
-        }
-    };
-
-    $(document).on('click', '#qbPriceSliderWrap, .qb-price-slider-wrap', function(e) {
-        toggleQbPriceSlider(e);
     });
 
     // 4. Load Product Data into Details Drawer
     function loadProductIntoDetailsDrawer(productId) {
         if (!productId) return;
         $('#qbDrawerItemTitle').text('Loading...');
-        $('#qbHeroPrice').text('Rs. ...');
         $('#qbHeroStock').text('...');
         $('#qbDrawerMatrixWrap').html('<div class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div><p class="small text-muted mt-2 mb-0">Loading Style Matrix...</p></div>');
 
@@ -7066,15 +7642,11 @@ $(document).ready(function () {
                 $('#qbValDepartment').text(product.category_relation?.name || '—');
 
                 let regularPrice = (product.size_mode === 'by_size') ? (product.price_per_m2 || 0) : (product.sale_price_per_piece || product.sale_price_per_box || 0);
-                let wholesalePrice = product.wholesale_price || 0;
                 let costPrice = (product.size_mode === 'by_size') ? (product.purchase_price_per_m2 || 0) : (product.purchase_price_per_piece || product.purchase_price_per_box || 0);
 
-                $('#qbValRegularPrice').text('Rs. ' + parseFloat(regularPrice).toFixed(2));
-                $('#qbHeroPrice').text('Rs. ' + parseFloat(regularPrice).toFixed(2));
                 const qbComb = window.formatCombinedPCode ? window.formatCombinedPCode(product.p_code, product.rot_p_code) : (product.p_code && product.rot_p_code ? `${product.p_code}-${product.rot_p_code}` : (product.p_code || product.rot_p_code || '---'));
                 $('#qbValCombinedPCode').text(qbComb || '---');
                 $('#qbValSkyPCode').text(product.p_code || '---');
-                $('#qbValWholesalePrice').text('Rs. ' + parseFloat(wholesalePrice).toFixed(2));
                 $('#qbValRotPCode').text(product.rot_p_code || '---');
                 $('#qbValAvgCost').text('Rs. ' + parseFloat(costPrice).toFixed(2));
 
@@ -7106,14 +7678,6 @@ $(document).ready(function () {
 
                 renderQbStyleMatrix(product);
                 $('#qbBtnEditStyle').prop('disabled', false);
-
-                if (qbPricesVisible) {
-                    $('.qb-price-row').css('display', 'flex').show();
-                    $('.qb-price-hero').css('display', 'inline-flex').show();
-                } else {
-                    $('.qb-price-row').hide();
-                    $('.qb-price-hero').hide();
-                }
             },
             error: function() {
                 $('#qbDrawerMatrixWrap').html('<div class="text-danger small p-3 text-center">Failed to load product details.</div>');
@@ -7409,7 +7973,7 @@ $(document).ready(function () {
     let qbPiLoadedVariantsCache = {}; // Cache: { [prodId]: [variants] }
     const qbPiStorageLocations = @json($storageLocationsList ?? []);
 
-    $('#qbPhysicalInventoryBtn, #qbMenuPhysicalInventory, #qbMainBannerCountDueBtn').on('click', function(e) {
+    $(document).on('click', '#qbPhysicalInventoryBtn, #qbMenuPhysicalInventory, #qbMainBannerCountDueBtn', function(e) {
         e.preventDefault();
         const isFromDueBanner = $(this).is('#qbMainBannerCountDueBtn');
         openQbPhysicalInventoryModal(isFromDueBanner);

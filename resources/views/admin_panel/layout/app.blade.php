@@ -1061,7 +1061,7 @@
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
-                flex: 1 1 auto !important;
+                flex: 1 1 0% !important;
                 min-width: 0 !important;
                 height: 100% !important;
                 overflow: visible !important;
@@ -1084,11 +1084,11 @@
                 list-style: none !important;
                 padding: 0 !important;
                 margin: 0 !important;
-                gap: 1px !important;
+                gap: 0px !important;
                 border: none !important;
                 background: transparent !important;
                 height: 100% !important;
-                width: auto !important;
+                width: 100% !important;
             }
             body.product-page-body .rt_nav_header.product-navbar-mode .top_nav .product-nav-inline .page-navigation > .nav-item {
                 position: relative !important;
@@ -1103,32 +1103,32 @@
             body.product-page-body .rt_nav_header.product-navbar-mode .top_nav .product-nav-inline .page-navigation > .nav-item > .nav-link {
                 display: inline-flex !important;
                 align-items: center !important;
-                padding: 4px 6px !important;
+                padding: 4px 4px !important;
                 border-radius: 6px !important;
                 color: #ffffff !important;
-                font-size: 11.5px !important;
+                font-size: 10.8px !important;
                 font-weight: 500 !important;
                 transition: all 0.15s ease !important;
                 text-decoration: none !important;
                 white-space: nowrap !important;
-                height: 32px !important;
+                height: 30px !important;
             }
             body.product-page-body .rt_nav_header.product-navbar-mode .top_nav .product-nav-inline .page-navigation > .nav-item > .nav-link i.menu_icon {
-                font-size: 11.5px !important;
-                margin-right: 4px !important;
+                font-size: 10.5px !important;
+                margin-right: 3px !important;
                 color: #ffffff !important;
                 transition: color 0.15s ease !important;
                 flex-shrink: 0 !important;
             }
             body.product-page-body .rt_nav_header.product-navbar-mode .top_nav .product-nav-inline .page-navigation > .nav-item > .nav-link .menu-title {
-                font-size: 11.5px !important;
+                font-size: 10.8px !important;
                 line-height: 1 !important;
                 white-space: nowrap !important;
                 color: #ffffff !important;
             }
             body.product-page-body .rt_nav_header.product-navbar-mode .top_nav .product-nav-inline .page-navigation > .nav-item > .nav-link .menu-arrow {
-                font-size: 8.5px !important;
-                margin-left: 3px !important;
+                font-size: 8px !important;
+                margin-left: 2px !important;
                 color: #ffffff !important;
                 opacity: 0.9 !important;
                 flex-shrink: 0 !important;
@@ -1166,8 +1166,8 @@
             }
         }
 
-        /* Large screens (>= 1300px): Comfortable padding & clear sizing */
-        @media (min-width: 1300px) {
+        /* Large screens (>= 1450px): Comfortable padding & clear sizing */
+        @media (min-width: 1450px) {
             body.product-page-body .rt_nav_header.product-navbar-mode .top_nav .product-nav-inline .page-navigation {
                 gap: 2px !important;
             }
@@ -1341,7 +1341,7 @@
 
 @php
     $isDashboard = request()->routeIs('home') || request()->is('home') || request()->routeIs('dashboard') || (request()->is('dashboard') && !request()->is('web-orders/*'));
-    $useCompactNavbar = !$isDashboard;
+    $useCompactNavbar = true;
     $isProductPage = $useCompactNavbar;
     $isCycleCountIndex = request()->routeIs('cycle_count.*') || request()->is('cycle-count*');
 @endphp
@@ -1368,7 +1368,7 @@
             *===========================-->
             <nav class="rt_nav_header horizontal-layout col-lg-12 col-12 p-0 product-navbar-mode d-none d-lg-block">
                 <div class="top_nav flex-grow-1" style="background: #090e1a !important;">
-                    <div class="container-fluid px-2 px-md-3 px-xl-4 d-flex flex-row h-100 align-items-center justify-content-between position-relative">
+                    <div class="container-fluid px-2 px-md-3 px-xl-4 d-flex flex-row h-100 align-items-center justify-content-between position-relative" style="gap: 10px;">
                         
                         <!-- Left: Logo Only (Image 3) -->
                         <div class="d-flex align-items-center flex-shrink-0">
@@ -1382,8 +1382,8 @@
                                     <span style="color: #ffffff;">{{ $init1 }}</span><span style="color: #a1a1aa;">{{ $init2 }}</span>
                                 </div>
                                 <div class="d-flex flex-column text-start justify-content-center">
-                                    <span style="font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 800; color: #ffffff; line-height: 1.15; letter-spacing: -0.2px;">{{ $dynCompName }}</span>
-                                    <span style="font-size: 10px; font-weight: 700; color: #a1a1aa; letter-spacing: 1px; line-height: 1;">Management</span>
+                                    <span style="font-family: 'Outfit', sans-serif; font-size: 13.5px; font-weight: 800; color: #ffffff; line-height: 1.05; letter-spacing: -0.2px; max-width: 112px; white-space: normal;">{{ $dynCompName }}</span>
+                                    <span style="font-size: 9.5px; font-weight: 700; color: #a1a1aa; letter-spacing: 0.8px; line-height: 1; margin-top: 2px;">Management</span>
                                 </div>
                             </a>
                         </div>

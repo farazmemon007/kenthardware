@@ -26,7 +26,7 @@ class SystemRolesAndPermissionsSeeder extends Seeder
             'profile' => ['view', 'edit'],
 
             // Products & Catalog
-            'products' => ['view', 'create', 'edit', 'delete', 'read', 'add'],
+            'products' => ['view', 'view_cost', 'create', 'edit', 'delete', 'read', 'add'],
             'categories' => ['view', 'create', 'edit', 'delete', 'read', 'add'],
             'subcategories' => ['view', 'create', 'edit', 'delete', 'read'],
             'brands' => ['view', 'create', 'edit', 'delete', 'read'],
@@ -61,6 +61,9 @@ class SystemRolesAndPermissionsSeeder extends Seeder
             'stock.adjust' => ['view', 'create', 'edit', 'delete'],
             'storage_locations' => ['view', 'create', 'edit', 'delete'],
             'cycle_count' => ['view', 'create', 'edit', 'delete'],
+            'variant_images' => ['view', 'create', 'edit', 'delete'],
+            'my_attendance' => ['view'],
+            'staff_portal' => ['view'],
 
             // Financial & Vouchers
             'vouchers' => ['view', 'create', 'edit', 'delete'],
@@ -248,7 +251,7 @@ class SystemRolesAndPermissionsSeeder extends Seeder
               ->orWhere('name', 'like', 'purchase.report%')
               ->orWhere('name', 'like', 'vendor.ledger%')
               ->orWhereIn('name', ['home.view', 'profile.view', 'profile.edit']);
-        })->get();
+        })->where('name', '!=', 'products.view_cost')->get();
         $inventoryManagerRole->syncPermissions($inventoryPerms);
 
         // Role: Accounts Manager

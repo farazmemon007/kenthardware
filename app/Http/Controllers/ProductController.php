@@ -644,7 +644,18 @@ class ProductController extends Controller
         }
         $searchTokens = preg_split('/[\s\/,]+/', $s, -1, PREG_SPLIT_NO_EMPTY);
         foreach ($searchTokens as $tok) {
-            $query->where(function ($q) use ($tok) {
+            // Pre-resolve small lookup tables to avoid slow correlated EXISTS / nested whereHas
+            $brandIds = Brand::where('name', 'like', "%{$tok}%")->pluck('id')->all();
+            $catIds = Category::where('name', 'like', "%{$tok}%")->pluck('id')->all();
+            $subCatIds = Subcategory::where('name', 'like', "%{$tok}%")->pluck('id')->all();
+            $warehouseIds = Warehouse::where('warehouse_name', 'like', "%{$tok}%")
+                ->orWhere('location', 'like', "%{$tok}%")
+                ->pluck('id')->all();
+            $storageLocationIds = StorageLocation::where('name', 'like', "%{$tok}%")
+                ->orWhere('code', 'like', "%{$tok}%")
+                ->pluck('id')->all();
+
+            $query->where(function ($q) use ($tok, $brandIds, $catIds, $subCatIds, $warehouseIds, $storageLocationIds) {
                 $q->where('item_name', 'like', "%{$tok}%")
                     ->orWhere('item_code', 'like', "%{$tok}%")
                     ->orWhere('item_number', 'like', "%{$tok}%")
@@ -652,28 +663,28 @@ class ProductController extends Controller
                     ->orWhere('p_code', 'like', "%{$tok}%")
                     ->orWhere('rot_p_code', 'like', "%{$tok}%")
                     ->orWhere('color', 'like', "%{$tok}%")
-                    ->orWhere('attributes_data', 'like', "%{$tok}%")
-                    ->orWhereHas('brand', function ($bq) use ($tok) {
-                        $bq->where('name', 'like', "%{$tok}%");
-                    })
-                    ->orWhereHas('category_relation', function ($cq) use ($tok) {
-                        $cq->where('name', 'like', "%{$tok}%");
-                    })
-                    ->orWhereHas('sub_category_relation', function ($sq) use ($tok) {
-                        $sq->where('name', 'like', "%{$tok}%");
-                    })
-                    ->orWhereHas('warehouseStocks', function ($wq) use ($tok) {
-                        $wq->where('remarks', 'like', "%{$tok}%")
-                            ->orWhere('variant_name', 'like', "%{$tok}%")
-                            ->orWhereHas('warehouse', function ($wh) use ($tok) {
-                                $wh->where('warehouse_name', 'like', "%{$tok}%")
-                                    ->orWhere('location', 'like', "%{$tok}%");
-                            })
-                            ->orWhereHas('storageLocation', function ($sl) use ($tok) {
-                                $sl->where('name', 'like', "%{$tok}%")
-                                    ->orWhere('code', 'like', "%{$tok}%");
-                            });
-                    });
+                    ->orWhere('attributes_data', 'like', "%{$tok}%");
+
+                if (!empty($brandIds)) {
+                    $q->orWhereIn('brand_id', $brandIds);
+                }
+                if (!empty($catIds)) {
+                    $q->orWhereIn('category_id', $catIds);
+                }
+                if (!empty($subCatIds)) {
+                    $q->orWhereIn('sub_category_id', $subCatIds);
+                }
+
+                $q->orWhereHas('warehouseStocks', function ($wq) use ($tok, $warehouseIds, $storageLocationIds) {
+                    $wq->where('remarks', 'like', "%{$tok}%")
+                        ->orWhere('variant_name', 'like', "%{$tok}%");
+                    if (!empty($warehouseIds)) {
+                        $wq->orWhereIn('warehouse_id', $warehouseIds);
+                    }
+                    if (!empty($storageLocationIds)) {
+                        $wq->orWhereIn('storage_location_id', $storageLocationIds);
+                    }
+                });
 
                 if (str_contains($tok, '-')) {
                     $parts = explode('-', $tok, 2);
@@ -693,12 +704,22 @@ class ProductController extends Controller
     // ===== List page =====
     public function product(Request $request)
     {
-        $query = Product::with([
-            'category_relation',
-            'sub_category_relation',
-            'unit',
-            'brand',
-        ])->withSum('warehouseStocks', 'total_pieces');
+        $query = Product::query()
+            ->select([
+                'id', 'item_name', 'item_code', 'item_number', 'image', 'size_mode',
+                'pieces_per_box', 'alert_carton_quantity', 'height', 'width',
+                'purchase_price_per_m2', 'price_per_m2', 'purchase_price_per_piece',
+                'sale_price_per_piece', 'sale_price_per_box', 'wholesale_price',
+                'p_code', 'rot_p_code', 'is_active',
+                'category_id', 'sub_category_id', 'unit_id', 'brand_id', 'created_at'
+            ])
+            ->with([
+                'category_relation:id,name',
+                'sub_category_relation:id,name',
+                'unit:id,name',
+                'brand:id,name',
+            ])
+            ->withSum('warehouseStocks', 'total_pieces');
 
         // ── Filters ──
         if ($request->filled('search')) {
@@ -717,7 +738,27 @@ class ProductController extends Controller
             $query->where('is_active', $request->status === 'active' ? 1 : 0);
         }
 
-        $products   = $query->latest()->paginate(20)->withQueryString();
+        $products = $query->latest()->paginate(20)->withQueryString();
+        $canViewProductCost = $this->canViewProductCost();
+
+        // Fast AJAX response for live search / filter / pagination (skip heavy dropdown queries)
+        if ($request->ajax() || $request->boolean('ajax')) {
+            $tbodyHtml = view('admin_panel.product.partials.table_rows', compact('products', 'canViewProductCost'))->render();
+            $mobileHtml = view('admin_panel.product.partials.mobile_cards', compact('products', 'canViewProductCost'))->render();
+            $showingHtml = 'Showing <strong>' . ($products->firstItem() ?? 0) . '–' . ($products->lastItem() ?? 0) . '</strong> of <strong>' . $products->total() . '</strong> products';
+            $linksHtml = (string) $products->appends($request->except('ajax'))->links();
+
+            return response()->json([
+                'tbody_html' => $tbodyHtml,
+                'mobile_html' => $mobileHtml,
+                'showing_html' => $showingHtml,
+                'links_html' => $linksHtml,
+                'total' => $products->total(),
+                'active_count' => $products->getCollection()->where('is_active', 1)->count(),
+                'inactive_count' => $products->getCollection()->where('is_active', 0)->count(),
+            ]);
+        }
+
         $categories           = Category::orderBy('name')->get();
         $brands               = Brand::orderBy('name')->get();
         $allProductsList      = Product::where('is_active', true)->select('id', 'item_name', 'item_code')->orderBy('item_name')->get();
@@ -731,7 +772,16 @@ class ProductController extends Controller
                   ->orWhere('next_count_date', '<=', Carbon::today()->toDateString());
             })->count();
 
-        return view('admin_panel.product.index', compact('products', 'categories', 'brands', 'allProductsList', 'warehousesList', 'shopsList', 'storageLocationsList', 'dueCycleCount'));
+        return view('admin_panel.product.index', compact('products', 'categories', 'brands', 'allProductsList', 'warehousesList', 'shopsList', 'storageLocationsList', 'dueCycleCount', 'canViewProductCost'));
+    }
+
+    private function canViewProductCost(): bool
+    {
+        $user = Auth::user();
+
+        return $user !== null
+            && $user->hasAnyRole(['Admin', 'Super Admin', 'admin', 'superAdmin'])
+            && $user->can('products.view_cost');
     }
 
     public function posItemList(Request $request)
@@ -891,6 +941,7 @@ class ProductController extends Controller
 
     public function productview($id)
     {
+        $canViewProductCost = $this->canViewProductCost();
         $product = Product::with([
             'category_relation',
             'sub_category_relation',
@@ -1018,6 +1069,41 @@ class ProductController extends Controller
         }
         $product->setAttribute('location_breakdown', $locationBreakdown);
         $product->setAttribute('cycle_count_metrics', $this->calculateCycleCountMetrics($product));
+
+        if (! $canViewProductCost) {
+            $product->makeHidden([
+                'purchase_price',
+                'purchase_price_per_box',
+                'purchase_price_per_piece',
+                'purchase_price_per_m2',
+                'purchase_discount_percent',
+                'average_purchase_price',
+                'avg_cost',
+                'cost',
+                'cost_price',
+            ]);
+
+            $variants = $product->color;
+            if (is_array($variants)) {
+                foreach ($variants as &$variant) {
+                    if (is_array($variant)) {
+                        unset(
+                            $variant['purch_price'],
+                            $variant['purchase_price'],
+                            $variant['purchase_price_per_box'],
+                            $variant['purchase_price_per_piece'],
+                            $variant['purchase_price_per_m2'],
+                            $variant['cost'],
+                            $variant['cost_price']
+                        );
+                    }
+                }
+                unset($variant);
+                $product->color = $variants;
+            }
+        }
+
+        $product->setAttribute('can_view_cost', $canViewProductCost);
 
         return response()->json($product);
     }

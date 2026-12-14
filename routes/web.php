@@ -180,7 +180,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/product', [ProductController::class, 'Product'])->middleware('permission:products.view')->name('product');
     Route::get('/products', [ProductController::class, 'Product'])->middleware('permission:products.view')->name('products.index');
     Route::get('/products/pos-item-list', [ProductController::class, 'posItemList'])->middleware('permission:products.view')->name('products.pos-item-list');
-    Route::get('/productview/{id}', [ProductController::class, 'productview'])->name('productview');
+    Route::get('/productview/{id}', [ProductController::class, 'productview'])->middleware('permission:products.view')->name('productview');
     Route::get('/products/search', [ProductController::class, 'searchProducts'])->name('products.search');
 
     // //////////
@@ -201,6 +201,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/products/{id}/edit', [ProductController::class, 'edit'])->middleware('permission:products.edit')->name('products.edit');
     Route::get('/product/{id}/edit', [ProductController::class, 'edit'])->middleware('permission:products.edit')->name('product.edit');
     Route::get('/generate-barcode-image', [ProductController::class, 'generateBarcode'])->name('generate-barcode-image');
+
+    // Unified Employee / Staff Mobile ERP Portal
+    Route::get('/staff-portal', [App\Http\Controllers\EmployeePortalController::class, 'index'])->name('employee.portal');
 
     // Variant Images (Admin Product Form + Employee Portal)
     Route::post('/products/variant-image/upload', [App\Http\Controllers\VariantImageController::class, 'upload'])->name('products.variant_image.upload');

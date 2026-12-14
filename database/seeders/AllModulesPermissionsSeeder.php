@@ -32,6 +32,8 @@ class AllModulesPermissionsSeeder extends Seeder
             'stock.transfer',
             'stock.adjust',
             'stocks',
+            'cycle_count',
+            'variant_images',
             'purchases',
             'purchase.returns',
             'vendors',
@@ -104,8 +106,16 @@ class AllModulesPermissionsSeeder extends Seeder
             }
         }
 
+        $costPermission = Permission::firstOrCreate([
+            'name' => 'products.view_cost',
+            'guard_name' => 'web',
+        ]);
+
         // Register Website Settings specific permissions (with custom actions)
         foreach ([
+            'dashboard.view',
+            'staff_portal.view',
+            'my_attendance.view',
             'website-settings.view',
             'website-settings.create',
             'website-settings.edit',
@@ -121,5 +131,9 @@ class AllModulesPermissionsSeeder extends Seeder
         if ($superAdmin) {
             $superAdmin->syncPermissions(Permission::all());
         }
+
+        Role::whereIn('name', ['Admin', 'admin'])->get()->each(function ($role) use ($costPermission) {
+            $role->givePermissionTo($costPermission);
+        });
     }
 }

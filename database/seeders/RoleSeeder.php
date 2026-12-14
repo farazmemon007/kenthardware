@@ -37,7 +37,7 @@ class RoleSeeder extends Seeder
             'profile' => ['view', 'edit'],
 
             // Products & Catalog
-            'products' => ['view', 'create', 'edit', 'delete', 'read', 'add'],
+            'products' => ['view', 'view_cost', 'create', 'edit', 'delete', 'read', 'add'],
             'categories' => ['view', 'create', 'edit', 'delete', 'read', 'add'],
             'subcategories' => ['view', 'create', 'edit', 'delete', 'read'],
             'brands' => ['view', 'create', 'edit', 'delete', 'read'],
@@ -257,7 +257,7 @@ class RoleSeeder extends Seeder
               ->orWhere('name', 'like', 'purchase.report%')
               ->orWhere('name', 'like', 'vendor.ledger%')
               ->orWhereIn('name', ['home.view', 'profile.view', 'profile.edit']);
-        })->get();
+        })->where('name', '!=', 'products.view_cost')->get();
         $inventoryManagerRole->syncPermissions($inventoryPerms);
 
         // Role 6: Accounts Manager (93 permissions)

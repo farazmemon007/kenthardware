@@ -5235,9 +5235,297 @@
                 overflow: auto !important;
             }
         }
-        @media (max-width: 991px) {
+        .mobile-matrix-scroll-hint {
+            display: none;
+        }
+
+        @media (max-width: 991.98px) {
+            html, body.product-page-body {
+                overflow-x: hidden !important;
+            }
+            .app-mobile-topbar {
+                padding: 0 10px !important;
+            }
+            .app-mobile-topbar > div:first-child {
+                min-width: 0;
+                flex: 1 1 auto;
+            }
+            .app-mobile-brand-title {
+                max-width: 130px !important;
+                font-size: 14px !important;
+            }
             .page-container {
-                padding: 2px 4px 66px 4px !important;
+                padding: 6px 6px 88px 6px !important;
+                max-width: 100% !important;
+                overflow-x: hidden !important;
+            }
+
+            /* Header & Product Identity Card */
+            .page-header-bar {
+                padding: 8px 10px !important;
+                border-radius: 10px !important;
+                margin-bottom: 6px !important;
+            }
+            .page-header-bar h5 {
+                font-size: 14.5px !important;
+                line-height: 1.25 !important;
+            }
+            .page-header-bar small {
+                font-size: 10.5px !important;
+            }
+            .product-identity-card {
+                padding: 10px !important;
+                border-radius: 10px !important;
+                margin-bottom: 6px !important;
+            }
+            .product-identity-card .title-row {
+                min-width: 0 !important;
+                width: 100% !important;
+                flex: 1 1 100% !important;
+            }
+            .product-identity-card .product-name-input {
+                font-size: 15px !important;
+                padding: 6px 10px !important;
+                height: 38px !important;
+            }
+            .product-identity-card .flags-row {
+                width: 100%;
+                flex-wrap: wrap !important;
+                gap: 8px 12px !important;
+                margin-top: 2px;
+            }
+            .product-identity-card .image-box-container {
+                margin-top: 0 !important;
+            }
+
+            /* Tabs: Prevent Right-Edge Cut-Off on "Variants Matrix" */
+            .odoo-tabs-nav {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 5px !important;
+                padding: 6px !important;
+                border-radius: 10px 10px 0 0 !important;
+                overflow: visible !important;
+            }
+            .odoo-tab-item {
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
+            }
+            .odoo-tab-link {
+                width: 100% !important;
+                justify-content: center !important;
+                text-align: center !important;
+                height: auto !important;
+                min-height: 34px !important;
+                padding: 6px 8px !important;
+                font-size: 12px !important;
+                line-height: 1.15 !important;
+                white-space: normal !important;
+            }
+            .odoo-tabs-content-wrap {
+                padding: 6px !important;
+                border-radius: 0 0 10px 10px !important;
+            }
+
+            /* Matrix Section Header: Clean Title + 2x2 Action Grid */
+            .erp-section-header {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 8px !important;
+                padding: 10px !important;
+            }
+            .erp-section-title {
+                font-size: 13px !important;
+                line-height: 1.3 !important;
+            }
+
+            /* Attributes & Values Card + Mobile Card Rows (#attributesConfigTable) */
+            #attributesConfigCard .erp-section-header {
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+            }
+            #attrConfigBody {
+                padding: 8px !important;
+                background: #f8fafc !important;
+            }
+            #attributesConfigTable thead {
+                display: none !important;
+            }
+            #attributesConfigTable,
+            #attributesConfigTable tbody {
+                display: block !important;
+                width: 100% !important;
+            }
+            #attributesConfigTable tbody tr.attr-row {
+                display: grid !important;
+                grid-template-columns: 26px 1fr !important;
+                gap: 8px 6px !important;
+                background: #ffffff !important;
+                border: 1.5px solid #cbd5e1 !important;
+                border-radius: 10px !important;
+                padding: 10px !important;
+                margin-bottom: 10px !important;
+                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+            }
+            #attributesConfigTable tbody tr.attr-row:last-child {
+                margin-bottom: 2px !important;
+            }
+            #attributesConfigTable tbody tr.attr-row td {
+                border: none !important;
+                padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            #attributesConfigTable tbody tr.attr-row td:nth-child(1) {
+                grid-column: 1;
+                grid-row: 1;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+            }
+            #attributesConfigTable tbody tr.attr-row td:nth-child(2) {
+                grid-column: 2;
+                grid-row: 1;
+            }
+            #attributesConfigTable tbody tr.attr-row .attr-name-input {
+                height: 36px !important;
+                font-size: 13.5px !important;
+                font-weight: 700 !important;
+            }
+            #attributesConfigTable tbody tr.attr-row .attr-caret-btn {
+                height: 36px !important;
+            }
+            #attributesConfigTable tbody tr.attr-row td:nth-child(3) {
+                grid-column: 1 / -1;
+                grid-row: 2;
+            }
+            #attributesConfigTable tbody tr.attr-row .values-tag-box {
+                min-height: 40px !important;
+                padding: 6px 8px !important;
+            }
+            #attributesConfigTable tbody tr.attr-row td:nth-child(4) {
+                grid-column: 1 / -1;
+                grid-row: 3;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: flex-end !important;
+                gap: 6px !important;
+                padding-top: 8px !important;
+                border-top: 1px dashed #e2e8f0 !important;
+                white-space: normal !important;
+            }
+            #attributesConfigTable tbody tr.attr-row .btn-configure-attr,
+            #attributesConfigTable tbody tr.attr-row .btn-edit-attr {
+                flex: 1 1 0 !important;
+                height: 34px !important;
+                font-size: 12.5px !important;
+                font-weight: 700 !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 5px !important;
+                margin: 0 !important;
+                border-radius: 7px !important;
+            }
+            #attributesConfigTable tbody tr.attr-row .btn-delete-attr {
+                width: 38px !important;
+                height: 34px !important;
+                flex: 0 0 38px !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                border-radius: 7px !important;
+                background: #fef2f2 !important;
+                color: #dc2626 !important;
+                border: 1px solid #fecaca !important;
+            }
+            #attrConfigBody > .border-top.bg-light {
+                flex-wrap: wrap !important;
+                gap: 6px !important;
+                padding: 8px 10px !important;
+                border-radius: 8px !important;
+                margin-top: 6px !important;
+            }
+            #generatedVariantsCard .matrix-header-actions {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 6px !important;
+                width: 100% !important;
+            }
+            #generatedVariantsCard .matrix-header-actions > * {
+                width: 100% !important;
+                justify-content: center !important;
+                height: 34px !important;
+                font-size: 11.5px !important;
+                padding: 0 8px !important;
+                border-radius: 8px !important;
+                margin: 0 !important;
+                white-space: nowrap !important;
+            }
+
+            /* Matrix Table: Proper Height, Smooth Horizontal & Vertical Touch Scroll */
+            .mobile-matrix-scroll-hint {
+                display: flex !important;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                background: #eff6ff;
+                color: #1d4ed8;
+                border-bottom: 1px solid #bfdbfe;
+                padding: 6px 10px;
+                font-size: 11.5px;
+                font-weight: 700;
+            }
+            #matrixBodyContainer {
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            #variantsContainer {
+                overflow: visible !important;
+            }
+            #variantsContainer .table-responsive {
+                min-height: 220px !important;
+                max-height: 62vh !important;
+                overflow-x: auto !important;
+                overflow-y: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+                border-radius: 0 0 6px 6px !important;
+            }
+            #variantsTable {
+                width: max-content !important;
+                min-width: 100% !important;
+                table-layout: auto !important;
+            }
+            #variantsTable thead th {
+                font-size: 11px !important;
+                padding: 8px 8px !important;
+                white-space: nowrap !important;
+            }
+            #variantsTable tbody td {
+                padding: 6px 6px !important;
+            }
+            #variantsTable tbody td input,
+            #variantsTable tbody td select {
+                font-size: 13px !important;
+                min-height: 32px !important;
+            }
+            #variantsTable td.col-serial { min-width: 105px !important; }
+            #variantsTable td.col-ref { min-width: 105px !important; }
+            #variantsTable td.col-item-number { min-width: 96px !important; }
+            #variantsTable td.col-name { min-width: 130px !important; }
+            #variantsTable td.col-attrs { min-width: 110px !important; }
+            #variantsTable td.col-stock { min-width: 82px !important; }
+            #variantsTable td.col-sale,
+            #variantsTable td.col-cost,
+            #variantsTable td.col-wholesale { min-width: 84px !important; }
+
+            /* Sticky Bottom Action Bar */
+            .mobile-action-bar {
+                padding: 8px 12px !important;
+                z-index: 1055 !important;
+                box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.14) !important;
             }
         }
 
@@ -5469,22 +5757,15 @@
 
                     </li>
 
-                    <li class="odoo-tab-item" id="tabVariantsMatrixItem" style="display: none;">
+                    <li class="odoo-tab-item" id="tabVariantsMatrixItem">
 
                         <button type="button" class="odoo-tab-link" data-tab="tab-variants-matrix">Variants Matrix</button>
 
                     </li>
                     <script>
                         document.addEventListener('DOMContentLoaded', function() {
-                            const vb = document.getElementById('variantsBody');
                             const tabItem = document.getElementById('tabVariantsMatrixItem');
-                            if (!vb || !tabItem) return;
-                            const syncMatrixTab = () => {
-                                const hasRows = vb.querySelectorAll('tr').length > 0;
-                                tabItem.style.display = hasRows ? '' : 'none';
-                            };
-                            syncMatrixTab();
-                            new MutationObserver(syncMatrixTab).observe(vb, { childList: true });
+                            if (tabItem) tabItem.style.display = '';
                         });
                     </script>
 
@@ -6116,7 +6397,7 @@
 
                                 </h6>
 
-                                <div class="d-flex align-items-center flex-wrap" style="gap: 5px;">
+                                <div class="d-flex align-items-center flex-wrap matrix-header-actions" style="gap: 5px;">
 
                                     <button type="button" class="odoo-action-btn" id="toggleMatrixBtn">
 
@@ -6152,6 +6433,11 @@
 
                                 <div id="variantsContainer">
 
+                                    <div class="mobile-matrix-scroll-hint">
+                                        <span><i class="fas fa-arrows-alt-h me-1"></i> Swipe horizontally to edit all columns</span>
+                                        <span class="badge bg-primary text-white">Scrollable</span>
+                                    </div>
+
                                     <div class="table-responsive">
 
                                         <table class="table table-sm align-middle mb-0" id="variantsTable">
@@ -6176,11 +6462,10 @@
 
                                                             <span>Sale Description</span>
 
-                                                            <button type="button" class="btn btn-xs btn-link p-0 text-decoration-none fw-bold" onclick="window.applyFirstRowSalesDescToAll()" title="Copy Row 1 Sale Description to all rows">
-
-                                                                <i class="fas fa-copy"></i> All
-
-                                                            </button>
+                                                            <label class="d-inline-flex align-items-center mb-0 fw-bold text-nowrap" style="gap: 3px; cursor: pointer; font-size: 10px;" title="Sync Sale Description across all variant rows">
+                                                                <input type="checkbox" class="form-check-input m-0" id="syncSaleDescriptionAcrossVariants" checked>
+                                                                <span>All</span>
+                                                            </label>
 
                                                         </div>
 
@@ -9036,10 +9321,13 @@
 
 
 
-        // Live-sync Row 1 Sale Description to all variant rows as the user types
-        $(document).on('input', '#variantsBody tr:first-child .variant-sales-desc-input', function() {
-            var val = $(this).val();
-            $('#variantsBody tr:not(:first-child) .variant-sales-desc-input').val(val);
+        function syncSaleDescriptionsToAll(value) {
+            $('#variantsBody .variant-sales-desc-input').val(value);
+        }
+
+        $(document).on('input', '#variantsBody .variant-sales-desc-input', function() {
+            if (!$('#syncSaleDescriptionAcrossVariants').is(':checked')) return;
+            syncSaleDescriptionsToAll($(this).val());
         });
 
         window.applyFirstRowSalesDescToAll = function() {

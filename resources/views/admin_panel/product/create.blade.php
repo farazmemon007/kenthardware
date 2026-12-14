@@ -6132,11 +6132,10 @@
 
                                                             <span>Sale Description</span>
 
-                                                            <button type="button" class="btn btn-xs btn-link p-0 text-decoration-none fw-bold" onclick="window.applyFirstRowSalesDescToAll()" title="Copy Row 1 Sale Description to all rows">
-
-                                                                <i class="fas fa-copy"></i> All
-
-                                                            </button>
+                                                            <label class="d-inline-flex align-items-center mb-0 fw-bold text-nowrap" style="gap: 3px; cursor: pointer; font-size: 10px;" title="Sync Sale Description across all variant rows">
+                                                                <input type="checkbox" class="form-check-input m-0" id="syncSaleDescriptionAcrossVariants" checked>
+                                                                <span>All</span>
+                                                            </label>
 
                                                         </div>
 
@@ -8962,10 +8961,13 @@
 
 
 
-        // Live-sync Row 1 Sale Description to all variant rows as the user types
-        $(document).on('input', '#variantsBody tr:first-child .variant-sales-desc-input', function() {
-            var val = $(this).val();
-            $('#variantsBody tr:not(:first-child) .variant-sales-desc-input').val(val);
+        function syncSaleDescriptionsToAll(value) {
+            $('#variantsBody .variant-sales-desc-input').val(value);
+        }
+
+        $(document).on('input', '#variantsBody .variant-sales-desc-input', function() {
+            if (!$('#syncSaleDescriptionAcrossVariants').is(':checked')) return;
+            syncSaleDescriptionsToAll($(this).val());
         });
 
         window.applyFirstRowSalesDescToAll = function() {

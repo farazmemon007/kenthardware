@@ -762,6 +762,7 @@
     }
 </style>
 
+@if(!empty($canViewDashboard))
 <div class="db-wrap">
 
     {{-- =============================================
@@ -1500,4 +1501,237 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 </script>
+@else
+<style>
+    .kh-user-dash {
+        --ink: #0b1220;
+        --muted: #64748b;
+        --line: #e5eaf3;
+        --brand: #2563eb;
+        --brand2: #4f46e5;
+        --gold: #f5b942;
+        min-height: calc(100vh - 110px);
+        display: grid;
+        place-items: center;
+        padding: 24px 14px;
+        font-family: "Plus Jakarta Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+        color: var(--ink);
+    }
+    .kh-user-dash .kh-card {
+        width: 100%;
+        max-width: 980px;
+        background: #fff;
+        border-radius: 30px;
+        overflow: hidden;
+        box-shadow: 0 40px 80px -40px rgba(15, 23, 60, .45), 0 0 0 1px var(--line);
+    }
+    .kh-user-dash .kh-hero {
+        position: relative;
+        color: #fff;
+        padding: 46px 48px 74px;
+        background: radial-gradient(600px 300px at 90% 0, rgba(99, 102, 241, .55), transparent 70%),
+                    radial-gradient(500px 300px at 0 100%, rgba(37, 99, 235, .5), transparent 70%),
+                    linear-gradient(135deg, #0b1533, #14235a);
+    }
+    .kh-user-dash .kh-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px),
+                          linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px);
+        background-size: 40px 40px;
+        -webkit-mask-image: linear-gradient(120deg, transparent 30%, #000);
+        mask-image: linear-gradient(120deg, transparent 30%, #000);
+    }
+    .kh-user-dash .kh-hero > * { position: relative; z-index: 1; }
+    .kh-user-dash .kh-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .kh-user-dash .kh-brand { display: flex; align-items: center; gap: 14px; }
+    .kh-user-dash .kh-logo {
+        width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center;
+        background: linear-gradient(135deg, #3b82f6, var(--brand2));
+        box-shadow: 0 12px 24px -8px rgba(59, 130, 246, .7), inset 0 1px 0 rgba(255, 255, 255, .4);
+    }
+    .kh-user-dash .kh-logo svg { width: 30px; height: 30px; }
+    .kh-user-dash .kh-brand small { display: block; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #a9b8e8; font-weight: 600; }
+    .kh-user-dash .kh-brand b { font-size: 15px; color: #fff; }
+    .kh-user-dash .kh-live {
+        display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 99px;
+        background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18);
+        font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: #fff;
+    }
+    .kh-user-dash .kh-live i { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 4px rgba(52, 211, 153, .25); display: inline-block; }
+    .kh-user-dash .kh-greet { margin-top: 54px; font-size: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+    .kh-user-dash h1 { margin: 10px 0 18px; font-size: clamp(36px, 7vw, 68px); line-height: 1.02; font-weight: 800; letter-spacing: -.04em; color: #fff; }
+    .kh-user-dash h1 span { color: #9db7ff; }
+    .kh-user-dash .kh-addr { display: flex; gap: 10px; align-items: flex-start; max-width: 600px; color: #c3cff0; font-size: 15px; line-height: 1.6; }
+    .kh-user-dash .kh-addr svg { flex: none; width: 20px; height: 20px; margin-top: 3px; color: var(--gold); }
+    .kh-user-dash .kh-tiles { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; padding: 0 32px 36px; margin-top: -44px; }
+    .kh-user-dash .kh-tile {
+        display: flex; flex-direction: column; gap: 14px; padding: 20px; background: #fff;
+        border: 1px solid var(--line); border-radius: 20px; color: inherit; text-decoration: none;
+        box-shadow: 0 14px 30px -18px rgba(15, 23, 60, .35);
+        transition: transform .18s, box-shadow .18s, border-color .18s;
+    }
+    .kh-user-dash .kh-tile:hover, .kh-user-dash .kh-tile:focus-visible {
+        transform: translateY(-4px); border-color: #b8c6fb;
+        box-shadow: 0 22px 38px -18px rgba(79, 70, 229, .45); outline: 0; color: inherit;
+    }
+    .kh-user-dash .kh-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; }
+    .kh-user-dash .kh-ic svg { width: 23px; height: 23px; }
+    .kh-user-dash .t1 { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .kh-user-dash .t2 { background: linear-gradient(135deg, #10b981, #059669); }
+    .kh-user-dash .t3 { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .kh-user-dash .t4 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .kh-user-dash .kh-tile b { font-size: 16px; color: var(--ink); }
+    .kh-user-dash .kh-tile small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .kh-user-dash .kh-go { margin-top: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--brand2); }
+    .kh-user-dash .kh-go svg { width: 15px; height: 15px; transition: transform .18s; }
+    .kh-user-dash .kh-tile:hover .kh-go svg { transform: translateX(4px); }
+    @media (max-width: 820px) {
+        .kh-user-dash .kh-tiles { grid-template-columns: repeat(2, 1fr); padding: 0 18px 26px; }
+        .kh-user-dash .kh-hero { padding: 30px 22px 66px; }
+        .kh-user-dash .kh-greet { margin-top: 38px; }
+    }
+    @media (max-width: 420px) {
+        .kh-user-dash .kh-tiles { grid-template-columns: 1fr; }
+    }
+</style>
+
+@php
+    $displayShopName = trim($shopName ?? config('app.name', 'Kent Hardware Center'));
+    $shopWords = preg_split('/\s+/', $displayShopName);
+    $shopHtml = e($displayShopName);
+    if (count($shopWords) >= 2) {
+        $midIdx = (int) floor(count($shopWords) / 2);
+        $shopHtml = collect($shopWords)->map(function ($w, $i) use ($midIdx) {
+            return $i === $midIdx ? '<span>' . e($w) . '</span>' : e($w);
+        })->implode(' ');
+    }
+@endphp
+
+<div class="kh-user-dash">
+    <main class="kh-card">
+        <section class="kh-hero">
+            <div class="kh-top">
+                <div class="kh-brand">
+                    <div class="kh-logo" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.9 1.9 0 0 0 2.7 2.7l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.3-.5-.5-2.3z"/></svg>
+                    </div>
+                    <div>
+                        <small>Management System</small>
+                        <b id="khUserDashTitle">{{ Auth::user()->name }} Dashboard</b>
+                    </div>
+                </div>
+                <div class="kh-live"><i></i><span id="khLiveDateTime">{{ now()->format('D, j M Y · h:i A') }}</span></div>
+            </div>
+            <p class="kh-greet" id="khUserGreet">Welcome, {{ Auth::user()->name }}</p>
+            <h1>{!! $shopHtml !!}</h1>
+            @if(!empty($shopAddress))
+                <div class="kh-addr">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11.2A7 7 0 0 0 5 9.8C5 14.9 12 21 12 21z"/><circle cx="12" cy="10" r="2.6"/></svg>
+                    <span>{{ $shopAddress }}</span>
+                </div>
+            @endif
+        </section>
+
+        @php
+            $u = auth()->user();
+            $quickTiles = [];
+            if ($u->can('sales.create') || $u->can('sales.view')) {
+                $quickTiles[] = [
+                    'title' => 'Sales',
+                    'desc' => 'Invoices and daily activity',
+                    'url' => $u->can('sales.create') ? route('sale.add') : route('sale.index'),
+                    'cls' => 't2',
+                    'icon' => '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+                ];
+            }
+            if ($u->can('products.view')) {
+                $quickTiles[] = [
+                    'title' => 'Products',
+                    'desc' => 'Add, edit and organise your items',
+                    'url' => route('product'),
+                    'cls' => 't1',
+                    'icon' => '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',
+                ];
+            }
+            if ($u->can('warehouse.stock.view') || $u->can('warehouse.view')) {
+                $quickTiles[] = [
+                    'title' => 'Warehouse & Stock',
+                    'desc' => 'Stock levels and storage locations',
+                    'url' => $u->can('warehouse.stock.view') ? url('warehouse_stock') : url('warehouse'),
+                    'cls' => 't3',
+                    'icon' => '<path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z"/><path d="M9 21V12h6v9"/>',
+                ];
+            }
+            if ($u->can('purchases.view')) {
+                $quickTiles[] = [
+                    'title' => 'Purchases',
+                    'desc' => 'Purchase bills and stock inward',
+                    'url' => route('Purchase.home'),
+                    'cls' => 't4',
+                    'icon' => '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
+                ];
+            }
+            if ($u->can('customers.view')) {
+                $quickTiles[] = [
+                    'title' => 'Customers',
+                    'desc' => 'Customer profiles and balances',
+                    'url' => url('customers'),
+                    'cls' => 't1',
+                    'icon' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+                ];
+            }
+            if ($u->can('vendors.view')) {
+                $quickTiles[] = [
+                    'title' => 'Vendors',
+                    'desc' => 'Ledgers, balances and payments',
+                    'url' => url('vendors'),
+                    'cls' => 't3',
+                    'icon' => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3"/>',
+                ];
+            }
+            if ($u->can('item.stock.report.view') || $u->can('sales.report.view')) {
+                $quickTiles[] = [
+                    'title' => 'Reports',
+                    'desc' => 'Stock and profit summaries',
+                    'url' => $u->can('item.stock.report.view') ? route('report.item_stock') : route('report.sale'),
+                    'cls' => 't4',
+                    'icon' => '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+                ];
+            }
+        @endphp
+
+        @if(count($quickTiles) > 0)
+        <nav class="kh-tiles" aria-label="Quick actions">
+            @foreach($quickTiles as $tile)
+                <a class="tile kh-tile" href="{{ $tile['url'] }}">
+                    <span class="kh-ic {{ $tile['cls'] }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $tile['icon'] !!}</svg></span>
+                    <b>{{ $tile['title'] }}</b>
+                    <small>{{ $tile['desc'] }}</small>
+                    <span class="kh-go">Open <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                </a>
+            @endforeach
+        </nav>
+        @endif
+    </main>
+</div>
+
+<script>
+(function() {
+    var USER_NAME = @json(Auth::user()->name);
+    var titleEl = document.getElementById('khUserDashTitle');
+    var greetEl = document.getElementById('khUserGreet');
+    var dtEl = document.getElementById('khLiveDateTime');
+    if (titleEl) titleEl.textContent = USER_NAME + ' Dashboard';
+    function tick() {
+        var n = new Date(), h = n.getHours();
+        if (greetEl) greetEl.textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', ' + USER_NAME;
+        if (dtEl) dtEl.textContent = n.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + n.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+    tick();
+    setInterval(tick, 30000);
+})();
+</script>
+@endif
 @endsection

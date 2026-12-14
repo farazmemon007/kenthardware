@@ -1,31 +1,40 @@
 @php
-    $isEmployee = Auth::check() && Auth::user()->usertype !== 'admin';
+    $authUser = Auth::user();
+    $isAdminUser = $authUser && ($authUser->isSuperAdmin() || $authUser->usertype === 'admin');
+    $isEmployee = $authUser && $authUser->usertype !== 'admin';
     $isCycleCountRoute = request()->is('cycle-count*');
+    $isPortalRoute = request()->is('staff-portal*') || request()->is('employee/variant-images*');
+
+    $canCycleCount = $isAdminUser || ($authUser && $authUser->can('cycle_count.view'));
+    $canVariantImages = $isAdminUser || ($authUser && $authUser->canAny(['variant_images.view', 'variant_images.edit', 'products.edit']));
+    $canAttendance = $isAdminUser || ($authUser && $authUser->canAny(['my_attendance.view', 'hr.attendance.view']));
 @endphp
 
 <!-- Fixed Native App Bottom Navigation Bar (Visible only on < 992px) -->
 <nav class="app-mobile-bottom-bar d-flex d-lg-none" aria-label="Mobile Bottom Navigation">
-    @if($isEmployee || $isCycleCountRoute)
+    @if($isEmployee)
         {{-- ===============================================
-             EMPLOYEE & STAFF PORTAL BOTTOM NAVIGATION (Android App)
+             UNIFIED STAFF ERP MOBILE APP BOTTOM NAVIGATION
              =============================================== --}}
-        <!-- Tab 1: Home / Dashboard -->
-        <a href="{{ url('/home') }}" class="bottom-tab-item {{ (request()->is('home') || request()->is('dashboard')) && !$isCycleCountRoute ? 'active' : '' }}">
+        <!-- Tab 1: Staff Portal Home -->
+        <a href="{{ $isEmployee ? route('employee.portal') : url('/home') }}" class="bottom-tab-item {{ request()->routeIs('employee.portal') || ((request()->is('home') || request()->is('dashboard')) && !$isCycleCountRoute) ? 'active' : '' }}">
             <div class="bottom-tab-icon">
-                <i class="fas fa-home"></i>
+                <i class="fas fa-th-large"></i>
             </div>
-            <span class="bottom-tab-label">Home</span>
+            <span class="bottom-tab-label">Portal</span>
         </a>
 
-        <!-- Tab 2: Cycle Counts / My Tasks -->
-        <a href="{{ route('cycle_count.index') }}" class="bottom-tab-item {{ request()->is('cycle-count') ? 'active' : '' }}">
-            <div class="bottom-tab-icon">
-                <i class="far fa-check-square"></i>
-            </div>
-            <span class="bottom-tab-label">Counts</span>
-        </a>
+        <!-- Tab 2: Cycle Counts (Only if permitted) -->
+        @if($canCycleCount)
+            <a href="{{ route('cycle_count.index') }}" class="bottom-tab-item {{ request()->is('cycle-count*') && !request()->routeIs('cycle_count.sheet') ? 'active' : '' }}">
+                <div class="bottom-tab-icon">
+                    <i class="far fa-check-square"></i>
+                </div>
+                <span class="bottom-tab-label">Counts</span>
+            </a>
+        @endif
 
-        <!-- Tab 3: Current Sheet / Scanner (Only if on sheet, or quick tasks) -->
+        <!-- Tab 3: Scanner (if on sheet) OR Variant Images (if permitted) -->
         @if(request()->routeIs('cycle_count.sheet'))
             <a href="javascript:void(0)" class="bottom-tab-item active" onclick="document.getElementById('mQuickScannerInput')?.focus();" style="color: #059669 !important;">
                 <div class="bottom-tab-icon">
@@ -42,18 +51,17 @@
                 </div>
                 <span class="bottom-tab-label" style="color: #059669 !important; font-weight: 700;">Scanner</span>
             </a>
-        @else
-            <!-- Tab 3: My Attendance -->
-            <a href="{{ route('my-attendance') }}" class="bottom-tab-item {{ request()->is('my-attendance*') ? 'active' : '' }}">
+        @elseif($canVariantImages)
+            <a href="{{ route('employee.variant_images.index') }}" class="bottom-tab-item {{ request()->is('employee/variant-images*') ? 'active' : '' }}">
                 <div class="bottom-tab-icon">
-                    <i class="fas fa-user-clock"></i>
+                    <i class="fas fa-images"></i>
                 </div>
-                <span class="bottom-tab-label">Attendance</span>
+                <span class="bottom-tab-label">Images</span>
             </a>
         @endif
 
-        @if(request()->routeIs('cycle_count.sheet'))
-            <!-- Tab 4: My Attendance -->
+        <!-- Tab 4: My Attendance (Only if permitted) -->
+        @if($canAttendance)
             <a href="{{ route('my-attendance') }}" class="bottom-tab-item {{ request()->is('my-attendance*') ? 'active' : '' }}">
                 <div class="bottom-tab-icon">
                     <i class="fas fa-user-clock"></i>

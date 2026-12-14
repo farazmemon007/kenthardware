@@ -4025,74 +4025,26 @@
 
                 <!-- 1. Odoo Style Matrix View -->
                 <div id="pickerMatrixContainer" class="bg-white p-3 rounded border">
-                    <!-- KPI Ribbon -->
-                    <div class="matrix-kpi-bar mb-3">
-                        <div class="matrix-kpi-group">
-                            <!-- Numeric Sky Price (Toggleable) -->
-                            <div class="matrix-kpi-item picker-matrix-numeric-price d-none">
-                                <span class="matrix-kpi-label">Sky Price</span>
-                                <div class="matrix-kpi-value text-success" id="picker_matrix_item_price" style="color: #059669 !important;">Rs. 0.00</div>
-                            </div>
-                            <div class="matrix-kpi-divider picker-matrix-numeric-divider d-none"></div>
-
-                            <!-- Secret Sky P-Code -->
-                            <div class="matrix-kpi-item">
-                                <span class="matrix-kpi-label">Sky P-Code</span>
-                                <div class="matrix-kpi-value text-primary" id="picker_matrix_item_pcode" style="color: #2563eb !important;">---</div>
-                            </div>
-                            <div class="matrix-kpi-divider"></div>
-
-                            <!-- Numeric Rot Price (Toggleable) -->
-                            <div class="matrix-kpi-item picker-matrix-numeric-price d-none">
-                                <span class="matrix-kpi-label">Rot Price</span>
-                                <div class="matrix-kpi-value text-info" id="picker_matrix_item_rot_price" style="color: #0284c7 !important;">Rs. 0.00</div>
-                            </div>
-                            <div class="matrix-kpi-divider picker-matrix-numeric-divider d-none"></div>
-
-                            <!-- Secret Rot P-Code -->
-                            <div class="matrix-kpi-item">
-                                <span class="matrix-kpi-label">Rot P-Code</span>
-                                <div class="matrix-kpi-value text-primary" id="picker_matrix_item_rot_pcode" style="color: #2563eb !important;">---</div>
-                            </div>
-                            <div class="matrix-kpi-divider"></div>
-
-                            <!-- Free To Use Stock -->
-                            <div class="matrix-kpi-item">
-                                <span class="matrix-kpi-label">Stock</span>
-                                <div class="matrix-kpi-value text-dark" id="picker_matrix_stock_display">0 Units</div>
-                            </div>
-
-                            @if(auth()->check() && auth()->user()->isSuperAdmin())
-                            <div class="matrix-kpi-divider picker-matrix-numeric-divider d-none"></div>
-                            <!-- Cost (Admin / Super Admin Only, toggled with Show Prices) -->
-                            <div class="matrix-kpi-item picker-matrix-numeric-price d-none">
-                                <span class="matrix-kpi-label">Cost</span>
-                                <div class="matrix-kpi-value text-danger" id="picker_matrix_item_cost" style="color: #dc2626 !important;">Rs. 0.00</div>
-                            </div>
-                            @endif
-
-                            <!-- Eye button to toggle numeric prices -->
-                            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2.5 border rounded-pill ms-2 d-inline-flex align-items-center shadow-sm" id="btnTogglePickerMatrixPriceDigits" title="Show/Hide Numeric Prices" style="background: #ffffff; color: #475569; font-size: 11px; font-weight: 600; cursor: pointer; height: 30px; border-color: #cbd5e1;">
-                                <i class="fas fa-eye-slash" id="iconPickerMatrixPriceEye" style="margin-right: 5px;"></i>
-                                <span id="textPickerMatrixPriceToggle">Show Prices</span>
-                            </button>
-                        </div>
-
-                        <!-- Serial & Location Badge -->
-                        <div id="picker_matrix_serial_badge_container" class="d-none text-end d-flex flex-column align-items-end justify-content-center">
-                            <span class="badge font-monospace px-2.5 py-1" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 11.5px; font-weight: 700; border-radius: 6px;" id="picker_matrix_serial_badge"></span>
-                            <div id="picker_matrix_location_badge_wrap" class="mt-1 d-none">
-                                <span class="badge font-monospace px-2 py-0.5 shadow-sm d-inline-flex align-items-center" id="picker_matrix_location_badge" style="background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; font-size: 10.5px; border-radius: 4px;" title="Variant Location">
-                                    <i class="fas fa-map-marker-alt text-danger" style="font-size: 9px; margin-right: 4px;"></i>
-                                    <span id="picker_matrix_location_text">---</span>
-                                </span>
-                            </div>
+                    <!-- Serial & Location Badge (Top Right when variant matched) -->
+                    <div id="picker_matrix_serial_badge_container" class="d-none text-end d-flex align-items-center justify-content-end gap-2 mb-2">
+                        <span class="badge font-monospace px-2.5 py-1" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; font-size: 11.5px; font-weight: 700; border-radius: 6px;" id="picker_matrix_serial_badge"></span>
+                        <div id="picker_matrix_location_badge_wrap" class="d-none">
+                            <span class="badge font-monospace px-2 py-0.5 shadow-sm d-inline-flex align-items-center" id="picker_matrix_location_badge" style="background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; font-size: 10.5px; border-radius: 4px;" title="Variant Location">
+                                <i class="fas fa-map-marker-alt text-danger" style="font-size: 9px; margin-right: 4px;"></i>
+                                <span id="picker_matrix_location_text">---</span>
+                            </span>
                         </div>
                     </div>
 
-                    <!-- Dynamic Attribute Groups with Radio Pills -->
-                    <div id="pickerMatrixAttributeGroups" class="d-flex flex-column gap-2 mb-1">
-                        <!-- Injected dynamically -->
+                    <!-- Dynamic Attribute Groups with Radio Pills + 100x100 Variant Image Preview -->
+                    <div class="d-flex align-items-start gap-3">
+                        <div id="pickerMatrixAttributeGroups" class="d-flex flex-column gap-2 mb-1 flex-grow-1" style="min-width: 0;">
+                            <!-- Injected dynamically -->
+                        </div>
+                        <div id="pickerMatrixVariantImageWrap" class="border rounded bg-light d-flex align-items-center justify-content-center flex-column text-muted flex-shrink-0" style="width: 100px; height: 100px; overflow: hidden; border-color: #cbd5e1 !important;">
+                            <i class="fas fa-image" style="font-size: 24px; opacity: 0.4;"></i>
+                            <span style="font-size: 10px; margin-top: 4px;">No Image</span>
+                        </div>
                     </div>
                 </div>
 
@@ -4126,11 +4078,54 @@
             </div>
 
             {{-- Footer --}}
-            <div class="modal-footer py-2 px-3 bg-light border-top d-flex justify-content-between align-items-center">
-                <div id="pickerSelectedVariantInfo" class="d-flex align-items-center flex-wrap" style="gap: 6px;">
-                    <span class="text-muted small"><i class="fas fa-info-circle me-1 text-primary"></i> Select options above to view availability</span>
+            <div class="modal-footer py-2 px-3 bg-light border-top d-flex flex-nowrap justify-content-between align-items-center gap-2" style="overflow-x: auto;">
+                <div class="d-flex flex-row align-items-center flex-nowrap gap-2" style="min-width: 0;">
+                    {{-- Compact KPI Strip in Footer: P-Code | Stock | [Admin/Super Admin: Cost & Hide/Show Prices] --}}
+                    <div id="pickerFooterKpiStrip" class="matrix-kpi-group bg-white border rounded px-2 py-1 d-flex align-items-center flex-nowrap" style="gap: 10px; white-space: nowrap;">
+                        @if(auth()->check() && auth()->user()->isSuperAdmin())
+                        <div class="matrix-kpi-item d-none" style="display: none !important;">
+                            <span class="matrix-kpi-label">Sky Price</span>
+                            <div class="matrix-kpi-value text-success" id="picker_matrix_item_price" style="color: #059669 !important;">Rs. 0.00</div>
+                        </div>
+                        @endif
+
+                        <div class="matrix-kpi-item">
+                            <span class="matrix-kpi-label">P-Code:</span>
+                            <div class="matrix-kpi-value text-primary font-monospace" id="picker_matrix_item_combined_pcode" style="color: #2563eb !important;">---</div>
+                        </div>
+                        <div class="matrix-kpi-divider"></div>
+
+                        @if(auth()->check() && auth()->user()->isSuperAdmin())
+                        <div class="matrix-kpi-item d-none" style="display: none !important;">
+                            <span class="matrix-kpi-label">Rot Price</span>
+                            <div class="matrix-kpi-value text-info" id="picker_matrix_item_rot_price" style="color: #0284c7 !important;">Rs. 0.00</div>
+                        </div>
+                        @endif
+
+                        <div class="matrix-kpi-item">
+                            <span class="matrix-kpi-label">Stock:</span>
+                            <div class="matrix-kpi-value text-dark" id="picker_matrix_stock_display">0 Units</div>
+                        </div>
+
+                        @if(auth()->check() && auth()->user()->isSuperAdmin())
+                        <div class="matrix-kpi-divider picker-matrix-numeric-divider d-none"></div>
+                        <div class="matrix-kpi-item picker-matrix-numeric-price d-none">
+                            <span class="matrix-kpi-label">Cost:</span>
+                            <div class="matrix-kpi-value text-danger" id="picker_matrix_item_cost" style="color: #dc2626 !important;">Rs. 0.00</div>
+                        </div>
+
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 border rounded-pill ms-1 d-inline-flex align-items-center shadow-sm" id="btnTogglePickerMatrixPriceDigits" title="Show/Hide Numeric Prices" style="background: #ffffff; color: #475569; font-size: 11px; font-weight: 600; cursor: pointer; height: 28px; border-color: #cbd5e1;">
+                            <i class="fas fa-eye-slash" id="iconPickerMatrixPriceEye" style="margin-right: 5px;"></i>
+                            <span id="textPickerMatrixPriceToggle">Show Prices</span>
+                        </button>
+                        @endif
+                    </div>
+
+                    <div id="pickerSelectedVariantInfo" class="d-flex align-items-center flex-nowrap" style="gap: 6px; white-space: nowrap;">
+                        <span class="text-muted small"><i class="fas fa-info-circle me-1 text-primary"></i> Select options above to view availability</span>
+                    </div>
                 </div>
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 ms-auto flex-shrink-0">
                     <button type="button" class="btn btn-secondary btn-sm" id="btnPickerModalCloseFooter" data-dismiss="modal" data-bs-dismiss="modal">Close</button>
                     <button type="button" class="btn btn-sm fw-bold px-3 shadow-sm d-inline-flex align-items-center text-white" id="btnPickerAddMatrixVariant" style="background: #00a09d; border-color: #008a87;" disabled>
                         <i class="fas fa-check me-1"></i> Add Variant
@@ -8884,6 +8879,7 @@ $(document).ready(function() {
         $('#pickerMatrixContainer').removeClass('d-none');
         $('#pickerTableContainer').addClass('d-none');
         $('#btnPickerAddMatrixVariant').removeClass('d-none');
+        $('#pickerFooterKpiStrip').removeClass('d-none');
     });
 
     $(document).on('click', '#btnPickerModeTable', function() {
@@ -8893,6 +8889,7 @@ $(document).ready(function() {
         $('#pickerTableContainer').removeClass('d-none');
         $('#pickerMatrixContainer').addClass('d-none');
         $('#btnPickerAddMatrixVariant').addClass('d-none');
+        $('#pickerFooterKpiStrip').addClass('d-none');
     });
 
     // Eye button to reveal/hide numeric prices
@@ -9010,15 +9007,17 @@ $(document).ready(function() {
         let basePrice = product.size_mode === 'by_size' ? product.price_per_m2 : (product.sale_price_per_piece || product.sale_price_per_box || 0);
         let baseRotPrice = product.wholesale_price || 0;
         let baseCostPrice = product.size_mode === 'by_size' ? (product.purchase_price_per_m2 || product.purchase_price_per_piece || 0) : (product.purchase_price_per_piece || product.purchase_price_per_box || 0);
-        $('#picker_matrix_item_price').text('Rs. ' + parseFloat(basePrice).toFixed(2));
-        let defaultSkyPCode = (window.encodeToPCode ? window.encodeToPCode(basePrice) : '') || product.p_code;
-        $('#picker_matrix_item_pcode').text(defaultSkyPCode || '---');
-        $('#picker_matrix_item_rot_price').text('Rs. ' + parseFloat(baseRotPrice).toFixed(2));
+        let defaultSkyPCode = (window.encodeToPCode ? window.encodeToPCode(basePrice) : '') || product.p_code || '';
+        let defaultRotPCode = (window.encodeToPCode ? window.encodeToPCode(baseRotPrice) : '') || product.rot_p_code || '';
+        let defaultCombinedPCode = window.formatCombinedPCode
+            ? window.formatCombinedPCode(defaultSkyPCode, defaultRotPCode)
+            : (defaultSkyPCode && defaultRotPCode ? `${defaultSkyPCode}-${defaultRotPCode}` : (defaultSkyPCode || defaultRotPCode));
+        $('#picker_matrix_item_combined_pcode').text(defaultCombinedPCode || '---');
+        if ($('#picker_matrix_item_price').length) $('#picker_matrix_item_price').text('Rs. ' + parseFloat(basePrice).toFixed(2));
+        if ($('#picker_matrix_item_rot_price').length) $('#picker_matrix_item_rot_price').text('Rs. ' + parseFloat(baseRotPrice).toFixed(2));
         if ($('#picker_matrix_item_cost').length) {
             $('#picker_matrix_item_cost').text('Rs. ' + (parseFloat(baseCostPrice) || 0).toFixed(2));
         }
-        let defaultRotPCode = (window.encodeToPCode ? window.encodeToPCode(baseRotPrice) : '') || product.rot_p_code;
-        $('#picker_matrix_item_rot_pcode').text(defaultRotPCode || '---');
 
         let totalStock = (product.warehouseStocks && Array.isArray(product.warehouseStocks))
             ? product.warehouseStocks.reduce((sum, ws) => sum + (parseFloat(ws.total_pieces) || 0), 0)
@@ -9339,16 +9338,18 @@ $(document).ready(function() {
                 const rotPrice = matched.wholesale_price !== undefined ? matched.wholesale_price : (product.wholesale_price || 0);
                 const costPrice = matched.cost_price !== undefined ? matched.cost_price : (matched.purchase_price_per_piece ?? matched.trade_price ?? (product.purchase_price_per_piece || 0));
 
-                $('#picker_matrix_item_price').text('Rs. ' + parseFloat(salePrice).toFixed(2));
-                $('#picker_matrix_item_rot_price').text('Rs. ' + parseFloat(rotPrice).toFixed(2));
+                if ($('#picker_matrix_item_price').length) $('#picker_matrix_item_price').text('Rs. ' + parseFloat(salePrice).toFixed(2));
+                if ($('#picker_matrix_item_rot_price').length) $('#picker_matrix_item_rot_price').text('Rs. ' + parseFloat(rotPrice).toFixed(2));
                 if ($('#picker_matrix_item_cost').length) {
                     $('#picker_matrix_item_cost').text('Rs. ' + (parseFloat(costPrice) || 0).toFixed(2));
                 }
 
                 const vSkyPCode = matched.sky_p_code || matched.p_code || (window.encodeToPCode ? window.encodeToPCode(salePrice) : '');
                 const vRotPCode = matched.rot_p_code || (window.encodeToPCode ? window.encodeToPCode(rotPrice) : '');
-                $('#picker_matrix_item_pcode').text(vSkyPCode || '---');
-                $('#picker_matrix_item_rot_pcode').text(vRotPCode || '---');
+                const vCombinedPCode = window.formatCombinedPCode
+                    ? window.formatCombinedPCode(vSkyPCode, vRotPCode)
+                    : (vSkyPCode && vRotPCode ? `${vSkyPCode}-${vRotPCode}` : (vSkyPCode || vRotPCode));
+                $('#picker_matrix_item_combined_pcode').text(vCombinedPCode || '---');
 
                 const stockQty = matched.stock_pieces !== undefined ? matched.stock_pieces : (matched.stock || 0);
                 const unit = matched.unit || product.unit?.name || 'Units';
@@ -9376,6 +9377,17 @@ $(document).ready(function() {
                     $('#picker_matrix_serial_badge_container').addClass('d-none');
                     $('#picker_matrix_location_badge_wrap').addClass('d-none');
                     $('#picker_matrix_location_text').text('---');
+                }
+
+                const vImgRaw = (matched.image || product.image || '').trim();
+                const $imgWrap = $('#pickerMatrixVariantImageWrap');
+                if ($imgWrap.length) {
+                    if (vImgRaw) {
+                        const vImgSrc = (vImgRaw.startsWith('http') || vImgRaw.startsWith('/')) ? vImgRaw : (`/uploads/products/${vImgRaw}`);
+                        $imgWrap.html(`<img src="${escapeHtml(vImgSrc)}" alt="Variant" style="width: 100px; height: 100px; object-fit: cover;">`);
+                    } else {
+                        $imgWrap.html('<i class="fas fa-image" style="font-size: 24px; opacity: 0.4;"></i><span style="font-size: 10px; margin-top: 4px;">No Image</span>');
+                    }
                 }
 
                 $('#pickerSelectedVariantInfo').html(`

@@ -25,28 +25,47 @@
         </div>
     </div>
 
+    @php
+        $drawerUser = Auth::user();
+        $drawerIsAdmin = $drawerUser && ($drawerUser->isSuperAdmin() || $drawerUser->usertype === 'admin');
+        $drawerCanCycle = $drawerIsAdmin || ($drawerUser && $drawerUser->can('cycle_count.view'));
+        $drawerCanImages = $drawerIsAdmin || ($drawerUser && $drawerUser->canAny(['variant_images.view', 'variant_images.edit', 'products.edit']));
+        $drawerCanAttendance = $drawerIsAdmin || ($drawerUser && $drawerUser->canAny(['my_attendance.view', 'hr.attendance.view']));
+    @endphp
     <!-- Quick Touch Shortcuts Row -->
     <div class="app-drawer-quick-actions px-3 py-2 border-bottom">
         <div class="row g-2 text-center">
             @if(Auth::check() && Auth::user()->usertype !== 'admin')
-                <div class="col-4">
-                    <a href="{{ route('cycle_count.index') }}" class="app-drawer-quick-btn text-decoration-none">
-                        <div class="quick-icon bg-indigo"><i class="fas fa-clipboard-check"></i></div>
-                        <span>Counts</span>
+                <div class="col-3">
+                    <a href="{{ route('employee.portal') }}" class="app-drawer-quick-btn text-decoration-none">
+                        <div class="quick-icon bg-sky"><i class="fas fa-th-large"></i></div>
+                        <span>Portal</span>
                     </a>
                 </div>
-                <div class="col-4">
-                    <a href="{{ route('my-attendance') }}" class="app-drawer-quick-btn text-decoration-none">
-                        <div class="quick-icon bg-emerald"><i class="fas fa-user-clock"></i></div>
-                        <span>Attendance</span>
-                    </a>
-                </div>
-                <div class="col-4">
-                    <a href="{{ url('/home') }}" class="app-drawer-quick-btn text-decoration-none">
-                        <div class="quick-icon bg-sky"><i class="fas fa-home"></i></div>
-                        <span>Home</span>
-                    </a>
-                </div>
+                @if($drawerCanCycle)
+                    <div class="col-3">
+                        <a href="{{ route('cycle_count.index') }}" class="app-drawer-quick-btn text-decoration-none">
+                            <div class="quick-icon bg-indigo"><i class="fas fa-clipboard-check"></i></div>
+                            <span>Counts</span>
+                        </a>
+                    </div>
+                @endif
+                @if($drawerCanImages)
+                    <div class="col-3">
+                        <a href="{{ route('employee.variant_images.index') }}" class="app-drawer-quick-btn text-decoration-none">
+                            <div class="quick-icon bg-amber"><i class="fas fa-images"></i></div>
+                            <span>Images</span>
+                        </a>
+                    </div>
+                @endif
+                @if($drawerCanAttendance)
+                    <div class="col-3">
+                        <a href="{{ route('my-attendance') }}" class="app-drawer-quick-btn text-decoration-none">
+                            <div class="quick-icon bg-emerald"><i class="fas fa-user-clock"></i></div>
+                            <span>Attendance</span>
+                        </a>
+                    </div>
+                @endif
             @else
                 @canany(['sales.create', 'sales.view'])
                     <div class="col-3">
@@ -85,47 +104,54 @@
     <!-- Drawer Navigation Accordion Items -->
     <div class="app-drawer-nav-container">
         <ul class="app-drawer-menu-list">
-            <!-- 1. Dashboard -->
-            <li class="app-drawer-item {{ request()->is('home') || request()->is('dashboard') ? 'active' : '' }}">
-                <a href="{{ url('/home') }}" class="app-drawer-link">
+            <!-- 1. Unified Staff Portal / Dashboard -->
+            <li class="app-drawer-item {{ request()->routeIs('employee.portal') ? 'active' : '' }}">
+                <a href="{{ (Auth::check() && Auth::user()->usertype !== 'admin') ? route('employee.portal') : url('/home') }}" class="app-drawer-link">
                     <div class="d-flex align-items-center">
-                        <i class="fas fa-home app-menu-icon"></i>
-                        <span class="app-menu-title">Dashboard</span>
+                        <i class="fas fa-th-large app-menu-icon" style="color: #2563eb;"></i>
+                        <span class="app-menu-title">{{ (Auth::check() && Auth::user()->usertype !== 'admin') ? 'Staff Portal' : 'Dashboard' }}</span>
                     </div>
+                    @if(Auth::check() && Auth::user()->usertype !== 'admin')
+                        <span class="badge badge-primary" style="font-size: 10px; padding: 2px 6px;">App</span>
+                    @endif
                 </a>
             </li>
 
-            <!-- 1.1 Physical Cycle Counts (Staff & Audit Portal) -->
-            <li class="app-drawer-item {{ request()->is('cycle-count*') ? 'active' : '' }}">
-                <a href="{{ route('cycle_count.index') }}" class="app-drawer-link">
-                    <div class="d-flex align-items-center">
-                        <i class="fas fa-clipboard-check app-menu-icon" style="color: #2563eb;"></i>
-                        <span class="app-menu-title">Cycle Counts &amp; Audit</span>
-                    </div>
-                    <span class="badge badge-primary" style="font-size: 10px; padding: 2px 6px;">Portal</span>
-                </a>
-            </li>
+            @if($drawerCanCycle)
+                <!-- 1.1 Physical Cycle Counts -->
+                <li class="app-drawer-item {{ request()->is('cycle-count*') ? 'active' : '' }}">
+                    <a href="{{ route('cycle_count.index') }}" class="app-drawer-link">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-clipboard-check app-menu-icon" style="color: #2563eb;"></i>
+                            <span class="app-menu-title">Cycle Counts &amp; Audit</span>
+                        </div>
+                    </a>
+                </li>
+            @endif
 
-            <!-- 1.1b Variant Image Portal (Employee & Staff) -->
-            <li class="app-drawer-item {{ request()->is('employee/variant-images*') ? 'active' : '' }}">
-                <a href="{{ route('employee.variant_images.index') }}" class="app-drawer-link">
-                    <div class="d-flex align-items-center">
-                        <i class="fas fa-images app-menu-icon" style="color: #7c3aed;"></i>
-                        <span class="app-menu-title">Variant Images</span>
-                    </div>
-                    <span class="badge badge-info" style="font-size: 10px; padding: 2px 6px;">Portal</span>
-                </a>
-            </li>
+            @if($drawerCanImages)
+                <!-- 1.1b Variant Images -->
+                <li class="app-drawer-item {{ request()->is('employee/variant-images*') ? 'active' : '' }}">
+                    <a href="{{ route('employee.variant_images.index') }}" class="app-drawer-link">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-images app-menu-icon" style="color: #7c3aed;"></i>
+                            <span class="app-menu-title">Variant Images</span>
+                        </div>
+                    </a>
+                </li>
+            @endif
 
-            <!-- 1.2 My Attendance -->
-            <li class="app-drawer-item {{ request()->is('my-attendance*') ? 'active' : '' }}">
-                <a href="{{ route('my-attendance') }}" class="app-drawer-link">
-                    <div class="d-flex align-items-center">
-                        <i class="fas fa-user-clock app-menu-icon" style="color: #10b981;"></i>
-                        <span class="app-menu-title">My Attendance</span>
-                    </div>
-                </a>
-            </li>
+            @if($drawerCanAttendance)
+                <!-- 1.2 My Attendance -->
+                <li class="app-drawer-item {{ request()->is('my-attendance*') ? 'active' : '' }}">
+                    <a href="{{ route('my-attendance') }}" class="app-drawer-link">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-user-clock app-menu-icon" style="color: #10b981;"></i>
+                            <span class="app-menu-title">My Attendance</span>
+                        </div>
+                    </a>
+                </li>
+            @endif
 
             <!-- 2. Management -->
             @canany(['products.view', 'discount.products.view', 'categories.view', 'subcategories.view',

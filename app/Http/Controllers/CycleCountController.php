@@ -32,6 +32,11 @@ class CycleCountController extends Controller
      */
     public function index(Request $request)
     {
+        $authUser = Auth::user();
+        if ($authUser && !$authUser->isSuperAdmin() && $authUser->usertype !== 'admin' && !$authUser->can('cycle_count.view')) {
+            abort(403, 'You do not have permission to access Cycle Counts.');
+        }
+
         $query = CycleCount::with(['location', 'counter', 'approver', 'warehouse', 'branch'])
             ->orderBy('count_date', 'desc')
             ->orderBy('id', 'desc');

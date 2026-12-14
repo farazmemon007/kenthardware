@@ -93,11 +93,27 @@ class VariantImageController extends Controller
         ]);
     }
 
+    private function authorizeVariantImageAccess(string $action = 'view'): void
+    {
+        $user = Auth::user();
+        if (!$user || $user->isSuperAdmin() || $user->usertype === 'admin') {
+            return;
+        }
+        $allowed = $action === 'edit'
+            ? $user->canAny(['variant_images.edit', 'variant_images.create', 'products.edit'])
+            : $user->canAny(['variant_images.view', 'variant_images.edit', 'products.edit']);
+
+        if (!$allowed) {
+            abort(403, 'You do not have permission to access Variant Images.');
+        }
+    }
+
     /**
      * Employee & Staff Portal: Variant Image Manager Page.
      */
     public function index()
     {
+        $this->authorizeVariantImageAccess('view');
         return view('admin_panel.product.employee_variant_images');
     }
 
@@ -106,6 +122,7 @@ class VariantImageController extends Controller
      */
     public function search(Request $request)
     {
+        $this->authorizeVariantImageAccess('view');
         $q = trim((string) $request->input('q', ''));
         $filter = $request->input('filter', 'all'); // all | missing | has_image
         $page = max(1, (int) $request->input('page', 1));
@@ -245,6 +262,7 @@ class VariantImageController extends Controller
      */
     public function updateVariantImage(Request $request)
     {
+        $this->authorizeVariantImageAccess('edit');
         $request->validate([
             'product_id'    => 'required|integer|exists:products,id',
             'variant_index' => 'required|integer|min:0',
@@ -299,6 +317,7 @@ class VariantImageController extends Controller
      */
     public function removeVariantImage(Request $request)
     {
+        $this->authorizeVariantImageAccess('edit');
         $request->validate([
             'product_id'    => 'required|integer|exists:products,id',
             'variant_index' => 'required|integer|min:0',

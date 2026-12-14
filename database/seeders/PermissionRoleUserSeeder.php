@@ -56,6 +56,7 @@ class PermissionRoleUserSeeder extends Seeder
                     Permission::firstOrCreate(['name' => $name]);
                 }
             }
+            Permission::firstOrCreate(['name' => 'products.view_cost']);
 
             Permission::firstOrCreate(['name' => 'website-settings.view']);
             Permission::firstOrCreate(['name' => 'website-settings.create']);

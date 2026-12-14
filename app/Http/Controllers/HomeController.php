@@ -22,8 +22,17 @@ class HomeController extends Controller
         if ($usertype == 'user') {
             return view('user_panel.dashboard', compact('userId'));
         } elseif ($usertype == 'employee') {
-            return redirect()->route('cycle_count.index');
+            return redirect()->route('employee.portal');
         } elseif ($usertype == 'admin') {
+            $user = Auth::user();
+            $canViewDashboard = $user->isSuperAdmin() || $user->can('dashboard.view');
+            $shopName = \App\Models\Setting::where('key', 'company_name')->value('value') ?: config('app.name', 'Kent Hardware Center');
+            $shopAddress = \App\Models\Setting::where('key', 'company_address')->value('value') ?: '';
+
+            if (!$canViewDashboard) {
+                return view('admin_panel.dashboard', compact('canViewDashboard', 'shopName', 'shopAddress'));
+            }
+
             // Counts
             $categoryCount = Auth::user()->can('categories.view') ? DB::table('categories')->count() : 0;
             $subcategoryCount = Auth::user()->can('subcategories.view') ? DB::table('subcategories')->count() : 0;
@@ -457,6 +466,9 @@ class HomeController extends Controller
             $recentActivities = $recentSales->concat($recentPurchases)->values();
 
             return view('admin_panel.dashboard', compact(
+                'canViewDashboard',
+                'shopName',
+                'shopAddress',
                 'categoryCount',
                 'subcategoryCount',
                 'productCount',

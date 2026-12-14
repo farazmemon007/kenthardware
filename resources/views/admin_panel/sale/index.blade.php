@@ -759,6 +759,119 @@
             color: #ffffff !important;
             font-weight: 800 !important;
         }
+
+        /* No-list Sales Hub (Image 2 + Image 3 + Image 4) */
+        .sale-hub-wrap {
+            min-height: calc(100vh - 135px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 16px;
+        }
+        .sale-hub-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            width: 100%;
+            max-width: 820px;
+        }
+        .sale-hub-btn {
+            flex: 1 1 230px;
+            max-width: 262px;
+            height: 92px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 21px;
+            font-weight: 700;
+            color: #ffffff !important;
+            text-decoration: none !important;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+        }
+        .sale-hub-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+            color: #ffffff !important;
+        }
+        .sale-hub-btn i {
+            font-size: 20px;
+        }
+        .sale-hub-btn-red {
+            background: linear-gradient(180deg, #e03e36 0%, #c82b24 100%);
+            box-shadow: 0 10px 22px rgba(200, 43, 36, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        .sale-hub-btn-blue {
+            background: linear-gradient(180deg, #2b80e6 0%, #1964c4 100%);
+            box-shadow: 0 10px 22px rgba(25, 100, 196, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        .sale-hub-btn-green {
+            background: linear-gradient(180deg, #339929 0%, #247b1c 100%);
+            box-shadow: 0 10px 22px rgba(36, 123, 28, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        .sale-hub-brand-row {
+            margin-top: 26px;
+            width: 100%;
+            max-width: 820px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sale-hub-brand-pill {
+            width: 100%;
+            background:
+                radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.22), transparent 55%),
+                linear-gradient(135deg, #0b1536 0%, #091024 60%, #0d1b3e 100%);
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            border-radius: 16px;
+            padding: 22px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            box-shadow: 0 14px 32px rgba(9, 16, 36, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .sale-hub-logo-badge {
+            width: 54px;
+            height: 54px;
+            border-radius: 13px;
+            background: #0d1527;
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 26px;
+            letter-spacing: -0.5px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+            flex-shrink: 0;
+        }
+        .sale-hub-brand-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        .sale-hub-brand-text {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: -0.3px;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+        .sale-hub-brand-sub {
+            font-size: 12px;
+            font-weight: 600;
+            color: #94a3b8;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
     </style>
 
     <div class="main-content">
@@ -774,6 +887,7 @@
                     </div>
 
                     {{-- Top Action Buttons (Glossy QuickBooks 3D Buttons) --}}
+                    @can('sale.list.view')
                     <div class="d-flex align-items-center gap-1">
                         <a class="qb-btn-red" href="{{ route('sale.return.index') }}" title="Returns">
                             <i class="fas fa-undo-alt"></i> Returns
@@ -787,8 +901,10 @@
                             </a>
                         @endcan
                     </div>
+                    @endcan
                 </div>
 
+                @can('sale.list.view')
                 {{-- Row 2: Status Ribbon (Left) & Financial KPIs (Right) --}}
                 <div class="qb-sub-ribbon">
                     {{-- Status Filter Pills (QuickBooks Order Tab Style) --}}
@@ -934,6 +1050,59 @@
                         </tbody>
                     </table>
                 </div>
+                @else
+                {{-- No sale.list.view permission: hide sales list and show large action buttons --}}
+                @php
+                    $hubCompName = \App\Models\Setting::get('company_name', 'Kent Hardware Center');
+                    if (stripos($hubCompName, 'Center') === false && stripos($hubCompName, 'Kent Hardware') !== false) {
+                        $hubCompName = 'Kent Hardware Center';
+                    }
+                    $hubInit1 = strtoupper(substr($hubCompName, 0, 1));
+                    $hubInit2 = strlen($hubCompName) > 1 ? strtoupper(substr($hubCompName, 1, 1)) : '';
+                    $hubWords = preg_split('/\s+/', trim($hubCompName));
+                @endphp
+                <div class="sale-hub-wrap">
+                    <div class="sale-hub-actions">
+                        <a class="sale-hub-btn sale-hub-btn-red" href="{{ route('sale.return.index') }}" title="Returns">
+                            <i class="fas fa-undo-alt"></i>
+                            <span>Returns</span>
+                        </a>
+                        <a class="sale-hub-btn sale-hub-btn-blue" href="{{ url('bookings') }}" title="Bookings">
+                            <i class="fas fa-bookmark"></i>
+                            <span>Bookings</span>
+                        </a>
+                        @can('sales.create')
+                            <a class="sale-hub-btn sale-hub-btn-green" href="{{ route('sale.add') }}" title="Add Sale">
+                                <i class="fas fa-plus"></i>
+                                <span>New Sale (F1)</span>
+                            </a>
+                        @endcan
+                    </div>
+
+                    <div class="sale-hub-brand-row">
+                        <div class="sale-hub-brand-pill">
+                            <div class="sale-hub-logo-badge">
+                                <span style="color: #ffffff;">{{ $hubInit1 }}</span><span style="color: #a1a1aa;">{{ $hubInit2 }}</span>
+                            </div>
+                            <div class="sale-hub-brand-info">
+                                <div class="sale-hub-brand-text">
+                                    @if(count($hubWords) >= 3)
+                                        <span style="color: #ffffff;">{{ $hubWords[0] }}</span>
+                                        <span style="color: #93b4ff;"> {{ implode(' ', array_slice($hubWords, 1, -1)) }}</span>
+                                        <span style="color: #ffffff;"> {{ end($hubWords) }}</span>
+                                    @elseif(count($hubWords) === 2)
+                                        <span style="color: #ffffff;">{{ $hubWords[0] }}</span>
+                                        <span style="color: #93b4ff;"> {{ $hubWords[1] }}</span>
+                                    @else
+                                        <span style="color: #ffffff;">{{ $hubCompName }}</span>
+                                    @endif
+                                </div>
+                                <div class="sale-hub-brand-sub">Management &bull; Sales &amp; Invoices</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endcan
 
             </div>
         </div>

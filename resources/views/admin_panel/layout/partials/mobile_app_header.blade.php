@@ -25,7 +25,7 @@
                 <span class="hamburger-bar"></span>
                 <span class="hamburger-bar"></span>
             </button>
-            <a href="{{ url('/home') }}" class="d-flex align-items-center text-decoration-none">
+            <a href="{{ (Auth::check() && Auth::user()->usertype !== 'admin') ? route('employee.portal') : url('/home') }}" class="d-flex align-items-center text-decoration-none">
                 <div class="app-mobile-logo-badge">
                     <span class="init-1">{{ $init1 }}</span><span class="init-2">{{ $init2 }}</span>
                 </div>
@@ -46,9 +46,9 @@
     <!-- Right: Quick Actions & Profile -->
     <div class="d-flex align-items-center gap-2 flex-shrink-0">
         @if(Auth::check() && Auth::user()->usertype !== 'admin')
-            <a href="{{ route('cycle_count.index') }}" class="app-mobile-pos-pill text-decoration-none" style="background: rgba(37, 99, 235, 0.25); border-color: rgba(59, 130, 246, 0.5);" title="Cycle Counts">
-                <i class="fas fa-clipboard-check text-primary"></i>
-                <span>Counts</span>
+            <a href="{{ route('employee.portal') }}" class="app-mobile-pos-pill text-decoration-none" style="background: rgba(37, 99, 235, 0.25); border-color: rgba(59, 130, 246, 0.5);" title="Staff Portal">
+                <i class="fas fa-th-large text-info"></i>
+                <span>Portal</span>
             </a>
         @else
             @canany(['sales.create', 'sales.view'])
