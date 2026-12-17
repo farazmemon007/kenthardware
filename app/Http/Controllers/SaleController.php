@@ -3314,4 +3314,92 @@ class SaleController extends Controller
         $invoiceNo = \App\Models\InvoiceSeries::generateNextNo($prefix);
         return response()->json(['invoice_no' => $invoiceNo]);
     }
+
+    /**
+     * QuickBooks POS Desktop 12.0 style Sales History screen
+     */
+    public function salesHistory(Request $request)
+    {
+        $range = $request->get('range', 'last_30');
+        $q = trim((string) $request->get('q', ''));
+
+        $query = Sale::with(['customer_relation', 'items.product'])
+            ->orderByDesc('id');
+
+        $now = now();
+        if ($range === 'this_week') {
+            $query->where('created_at', '>=', $now->copy()->startOfWeek());
+        } elseif ($range === 'this_month') {
+            $query->where('created_at', '>=', $now->copy()->startOfMonth());
+        } elseif ($range === 'last_30') {
+            $query->where('created_at', '>=', $now->copy()->subDays(30));
+        } elseif ($range === 'last_90') {
+            $query->where('created_at', '>=', $now->copy()->subDays(90));
+        } elseif ($range === 'ytd') {
+            $query->where('created_at', '>=', $now->copy()->startOfYear());
+        }
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('invoice_no', 'like', "%{$q}%")
+                    ->orWhere('id', 'like', "%{$q}%")
+                    ->orWhere('manual_bill_no', 'like', "%{$q}%")
+                    ->orWhereHas('customer_relation', function ($cq) use ($q) {
+                        $cq->where('customer_name', 'like', "%{$q}%");
+                    });
+            });
+        }
+
+        $sales = $query->limit(500)->get();
+
+        $historyRows = $sales->map(function ($s) {
+            $items = $s->items ?? collect();
+            $totalQty = $items->sum(fn($i) => abs((float) ($i->total_pieces ?? $i->qty ?? 0)));
+            $isReturn = ($s->sale_status === 'returned' || (float) $s->total_net < 0);
+            $statusLabel = match ($s->sale_status) {
+                'returned' => 'Reversing',
+                'draft' => 'Draft',
+                'booked' => 'Booked',
+                default => 'Regular',
+            };
+            $receiptType = $isReturn ? 'Return' : 'Sales';
+            $customerName = $s->customer_relation->customer_name ?? ($s->walkin_name ?: 'Walk-in Customer');
+            $cashierName = $s->creater->name ?? (\App\Models\User::find($s->creater_id)->name ?? 'Staff');
+
+            $mappedItems = $items->map(function ($it) {
+                $v = is_array($it->variant_data) ? $it->variant_data : (json_decode($it->variant_data ?? '{}', true) ?: []);
+                return [
+                    'item_no' => $it->item_code ?? ($v['serial_no'] ?? ($it->product->item_code ?? '-')),
+                    'name' => $it->item_name ?? ($it->product->item_name ?? 'Item'),
+                    'attribute' => $v['color'] ?? ($it->color ?: '-'),
+                    'size' => $v['size'] ?? ($it->size ?: '-'),
+                    'qty' => (float) ($it->total_pieces ?? $it->qty ?? 0),
+                    'price' => (float) ($it->price ?? 0),
+                    'total' => (float) ($it->total ?? 0),
+                ];
+            })->values();
+
+            return [
+                'id' => $s->id,
+                'date' => $s->created_at ? $s->created_at->format('n/j/Y') : '-',
+                'date_full' => $s->created_at ? $s->created_at->format('d-M-Y h:i A') : '-',
+                'status' => $statusLabel,
+                'receipt_type' => $receiptType,
+                'receipt_no' => $s->invoice_no ?? ('#' . $s->id),
+                'cashier' => $cashierName,
+                'customer' => $customerName,
+                'no_of_items' => $items->count(),
+                'subtotal' => (float) ($s->total_gross ?? $s->total_net ?? 0),
+                'discount' => (float) ($s->total_discount ?? 0),
+                'total' => (float) ($s->total_net ?? 0),
+                'total_qty' => $totalQty,
+                'payment' => ucfirst((string) ($s->payment_method ?? 'Cash')),
+                'invoice_url' => route('sales.invoice', $s->id),
+                'return_url' => route('sale.return.index'),
+                'items' => $mappedItems,
+            ];
+        })->values();
+
+        return view('admin_panel.sale.sales_history', compact('historyRows', 'range', 'q'));
+    }
 }

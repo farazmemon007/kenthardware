@@ -1855,7 +1855,7 @@ class ProductController extends Controller
         });
 
         if ($request->wantsJson()) {
-            return response()->json(['status' => 'success', 'message' => 'Product created successfully']);
+            return response()->json(['status' => 'success', 'message' => 'Product created successfully', 'product_id' => $product->id ?? null]);
         }
 
         return redirect()->back()->with('success', 'Product created successfully');
@@ -2519,10 +2519,131 @@ class ProductController extends Controller
         });
 
         if ($request->wantsJson()) {
-            return response()->json(['status' => 'success', 'message' => 'Product updated successfully']);
+            return response()->json(['status' => 'success', 'message' => 'Product updated successfully', 'product_id' => (int) $id]);
         }
 
         return redirect()->back()->with('success', 'Product updated successfully');
+    }
+
+    /**
+     * Append a chunk/batch of variants to an existing product (prevents HTTP 413 on large variant matrices).
+     */
+    public function appendVariantsBatch(Request $request, $id)
+    {
+        $product = Product::findOrFail($id);
+        $this->unpackVariantsPayload($request);
+
+        $names = $request->variant_name ?? [];
+        if (empty($names)) {
+            return response()->json(['status' => 'success', 'message' => 'Empty batch skipped', 'product_id' => $product->id]);
+        }
+
+        $sizes = $request->variant_size ?? [];
+        $colors = $request->variant_color ?? [];
+        $stocks = $request->variant_stock ?? [];
+        $sale_prices = $request->variant_sale_price ?? [];
+        $wholesale_prices = $request->variant_wholesale_price ?? [];
+        $weight_factors = $request->variant_weight_per_piece ?? [];
+        $purch_prices = $request->variant_purchase_price ?? [];
+        $alerts = $request->variant_alert_qty ?? [];
+        $barcodes = $request->variant_barcode ?? [];
+        $conv_factors = $request->variant_conv_factor ?? [];
+        $is_bases = $request->variant_is_base ?? [];
+        $units = $request->variant_unit ?? [];
+        $refs = $request->variant_ref ?? [];
+        $locations = $request->variant_location ?? [];
+        $serial_nos = $request->variant_serial_no ?? [];
+        $item_numbers = $request->variant_item_number ?? [];
+        $variant_images = $request->input('variant_image', []);
+        $variant_is_actives = $request->input('variant_is_active', []);
+        $variant_attributes = $request->input('variant_attributes', []);
+        $variant_sales_descs = $request->input('variant_sales_desc', []);
+        $deactivateBarcodes = array_filter((array) ($request->variant_deactivate_barcode ?? []), fn($b) => !empty($b));
+
+        $mode = $product->size_mode ?? 'std';
+        $masterUnitName = $product->unit->name ?? 'Pcs';
+        $prefix = \App\Services\VariantSerialService::generatePrefix($product->item_name ?? 'Product');
+
+        $existingVariants = json_decode($product->color, true);
+        if (!is_array($existingVariants)) {
+            $existingVariants = [];
+        }
+
+        for ($i = 0; $i < count($names); $i++) {
+            if (empty($names[$i])) {
+                continue;
+            }
+            $vStock = (float) ($stocks[$i] ?? 0);
+            $vConvFactor = (float) ($conv_factors[$i] ?? 1);
+            if ($vConvFactor <= 0) $vConvFactor = 1;
+
+            $vSalePrice = (float) ($sale_prices[$i] ?? 0);
+            $vPurchPrice = (float) ($purch_prices[$i] ?? 0);
+            $vWholesalePrice = (float) ($wholesale_prices[$i] ?? 0);
+
+            if (($mode === 'by_cartons' || strtolower($units[$i] ?? '') === 'carton') && $vConvFactor > 1) {
+                $vSalePrice = round($vSalePrice / $vConvFactor, 4);
+                $vPurchPrice = round($vPurchPrice / $vConvFactor, 4);
+                $vWholesalePrice = round($vWholesalePrice / $vConvFactor, 4);
+            }
+
+            $rawSerial = trim((string) ($serial_nos[$i] ?? ''));
+            $vSerial = $rawSerial !== '' ? $rawSerial : sprintf('%s-%04d', $prefix, count($existingVariants) + 1);
+            $vItemNumber = trim((string) ($item_numbers[$i] ?? ''));
+            $vBarcode = $barcodes[$i] ?? '';
+            $vImage = $this->resolveVariantImagePath($request, $i, $variant_images);
+
+            $vAttrs = null;
+            if (!empty($variant_attributes[$i])) {
+                $decodedAttrs = is_string($variant_attributes[$i]) ? json_decode($variant_attributes[$i], true) : $variant_attributes[$i];
+                if (is_array($decodedAttrs) && !empty($decodedAttrs)) {
+                    $vAttrs = $decodedAttrs;
+                }
+            }
+
+            $isActive = isset($variant_is_actives[$i]) ? ((int) $variant_is_actives[$i] ? 1 : 0) : 1;
+            if (!empty($deactivateBarcodes) && in_array($vBarcode, $deactivateBarcodes)) {
+                $isActive = 0;
+            }
+
+            $existingVariants[] = [
+                'name' => $names[$i],
+                'sales_desc' => trim((string) ($variant_sales_descs[$i] ?? '')),
+                'item_number' => $vItemNumber,
+                'size' => $sizes[$i] ?? '-',
+                'color' => $colors[$i] ?? '-',
+                'attributes' => $vAttrs,
+                'stock' => $vStock,
+                'sale_price' => $vSalePrice,
+                'wholesale_price' => $vWholesalePrice,
+                'weight_per_piece' => $weight_factors[$i] ?? 0,
+                'purch_price' => $vPurchPrice,
+                'alert' => $alerts[$i] ?? 0,
+                'barcode' => $vBarcode,
+                'sku' => $refs[$i] ?? '',
+                'serial_no' => $vSerial,
+                'conv_factor' => $vConvFactor,
+                'is_base_variant' => $is_bases[$i] ?? 0,
+                'unit' => !empty($units[$i]) ? $units[$i] : $masterUnitName,
+                'location' => $locations[$i] ?? '',
+                'p_code' => PCodeService::encode($vSalePrice),
+                'sky_p_code' => PCodeService::encode($vSalePrice),
+                'rot_p_code' => PCodeService::encode($vWholesalePrice),
+                'image' => $vImage,
+                'image_updated_by' => $vImage !== '' ? (Auth::user()->name ?? 'Admin') : null,
+                'image_updated_at' => $vImage !== '' ? now()->format('Y-m-d H:i:s') : null,
+                'is_active' => $isActive,
+            ];
+        }
+
+        $product->color = json_encode($existingVariants);
+        $product->save();
+
+        return response()->json([
+            'status' => 'success',
+            'product_id' => $product->id,
+            'total_variants' => count($existingVariants),
+        ]);
     }
 
     public function bulkUpdate(Request $request)

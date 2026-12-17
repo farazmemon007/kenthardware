@@ -2730,6 +2730,90 @@
             padding: 4px 10px !important;
         }
     }
+    /* ── Mobile Flutter / Android App UI (<= 767px) ── */
+    @media (max-width: 767px) {
+        body, .container-fluid {
+            background: #f3f6fb !important;
+            font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+            overflow-x: hidden !important;
+        }
+        .card, .erp-card, .qb-card {
+            border-radius: 20px !important;
+            border: 1px solid #e5eaf3 !important;
+            box-shadow: 0 14px 30px -18px rgba(15, 23, 60, 0.35) !important;
+        }
+        .form-control, .form-select, .select2-selection--single {
+            min-height: 42px !important;
+            border-radius: 12px !important;
+            font-size: 14px !important;
+        }
+        .btn {
+            border-radius: 12px !important;
+            min-height: 40px !important;
+            font-weight: 600 !important;
+        }
+        /* Sale Grid Table -> Flutter Card List (No Horizontal Scroll) */
+        .table-responsive {
+            overflow-x: hidden !important;
+            border: none !important;
+            background: transparent !important;
+        }
+        .qb-grid-table,
+        .qb-grid-table tbody {
+            display: block !important;
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+        .qb-grid-table thead {
+            display: none !important;
+        }
+        .qb-grid-table tbody tr {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px 10px !important;
+            background: #ffffff !important;
+            border: 1px solid #e5eaf3 !important;
+            border-top: 3px solid #2563eb !important;
+            border-radius: 18px !important;
+            padding: 14px !important;
+            margin-bottom: 12px !important;
+            box-shadow: 0 12px 26px -18px rgba(15, 23, 60, 0.35) !important;
+            width: 100% !important;
+        }
+        .qb-grid-table tbody tr td {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            padding: 2px 0 !important;
+            border: none !important;
+            white-space: normal !important;
+        }
+        .qb-grid-table tbody tr td:first-child,
+        .qb-grid-table tbody tr td:nth-child(2),
+        .qb-grid-table tbody tr td:last-child {
+            grid-column: 1 / -1 !important;
+        }
+        .qb-grid-table tbody tr td:last-child {
+            flex-direction: row !important;
+            justify-content: flex-end !important;
+            padding-top: 8px !important;
+            border-top: 1px solid #e5eaf3 !important;
+        }
+        .modal-dialog {
+            margin: 8px !important;
+            max-width: calc(100vw - 16px) !important;
+        }
+        .modal-content {
+            border-radius: 20px !important;
+            overflow: hidden !important;
+        }
+        .modal-footer {
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+        }
+    }
 </style>
 
 <div class="qb-window">
@@ -3802,7 +3886,91 @@
                     #modalQuickWalkinCustomer .form-control::placeholder {
                         font-size: 13px !important;
                     }
-                </style>
+                    /* ── Mobile Flutter / Android App UI (<= 767px) ── */
+    @media (max-width: 767px) {
+        body, .container-fluid {
+            background: #f3f6fb !important;
+            font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+            overflow-x: hidden !important;
+        }
+        .card, .erp-card, .qb-card {
+            border-radius: 20px !important;
+            border: 1px solid #e5eaf3 !important;
+            box-shadow: 0 14px 30px -18px rgba(15, 23, 60, 0.35) !important;
+        }
+        .form-control, .form-select, .select2-selection--single {
+            min-height: 42px !important;
+            border-radius: 12px !important;
+            font-size: 14px !important;
+        }
+        .btn {
+            border-radius: 12px !important;
+            min-height: 40px !important;
+            font-weight: 600 !important;
+        }
+        /* Sale Grid Table -> Flutter Card List (No Horizontal Scroll) */
+        .table-responsive {
+            overflow-x: hidden !important;
+            border: none !important;
+            background: transparent !important;
+        }
+        .qb-grid-table,
+        .qb-grid-table tbody {
+            display: block !important;
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+        .qb-grid-table thead {
+            display: none !important;
+        }
+        .qb-grid-table tbody tr {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px 10px !important;
+            background: #ffffff !important;
+            border: 1px solid #e5eaf3 !important;
+            border-top: 3px solid #2563eb !important;
+            border-radius: 18px !important;
+            padding: 14px !important;
+            margin-bottom: 12px !important;
+            box-shadow: 0 12px 26px -18px rgba(15, 23, 60, 0.35) !important;
+            width: 100% !important;
+        }
+        .qb-grid-table tbody tr td {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            padding: 2px 0 !important;
+            border: none !important;
+            white-space: normal !important;
+        }
+        .qb-grid-table tbody tr td:first-child,
+        .qb-grid-table tbody tr td:nth-child(2),
+        .qb-grid-table tbody tr td:last-child {
+            grid-column: 1 / -1 !important;
+        }
+        .qb-grid-table tbody tr td:last-child {
+            flex-direction: row !important;
+            justify-content: flex-end !important;
+            padding-top: 8px !important;
+            border-top: 1px solid #e5eaf3 !important;
+        }
+        .modal-dialog {
+            margin: 8px !important;
+            max-width: calc(100vw - 16px) !important;
+        }
+        .modal-content {
+            border-radius: 20px !important;
+            overflow: hidden !important;
+        }
+        .modal-footer {
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+        }
+    }
+</style>
                 <form id="formQuickWalkinCustomer" autocomplete="off" onsubmit="return false;">
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-dark d-flex justify-content-between align-items-center mb-1">
@@ -4333,6 +4501,90 @@
         pointer-events: none;
         user-select: none;
         letter-spacing: 2px;
+    }
+    /* ── Mobile Flutter / Android App UI (<= 767px) ── */
+    @media (max-width: 767px) {
+        body, .container-fluid {
+            background: #f3f6fb !important;
+            font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+            overflow-x: hidden !important;
+        }
+        .card, .erp-card, .qb-card {
+            border-radius: 20px !important;
+            border: 1px solid #e5eaf3 !important;
+            box-shadow: 0 14px 30px -18px rgba(15, 23, 60, 0.35) !important;
+        }
+        .form-control, .form-select, .select2-selection--single {
+            min-height: 42px !important;
+            border-radius: 12px !important;
+            font-size: 14px !important;
+        }
+        .btn {
+            border-radius: 12px !important;
+            min-height: 40px !important;
+            font-weight: 600 !important;
+        }
+        /* Sale Grid Table -> Flutter Card List (No Horizontal Scroll) */
+        .table-responsive {
+            overflow-x: hidden !important;
+            border: none !important;
+            background: transparent !important;
+        }
+        .qb-grid-table,
+        .qb-grid-table tbody {
+            display: block !important;
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+        .qb-grid-table thead {
+            display: none !important;
+        }
+        .qb-grid-table tbody tr {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px 10px !important;
+            background: #ffffff !important;
+            border: 1px solid #e5eaf3 !important;
+            border-top: 3px solid #2563eb !important;
+            border-radius: 18px !important;
+            padding: 14px !important;
+            margin-bottom: 12px !important;
+            box-shadow: 0 12px 26px -18px rgba(15, 23, 60, 0.35) !important;
+            width: 100% !important;
+        }
+        .qb-grid-table tbody tr td {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            padding: 2px 0 !important;
+            border: none !important;
+            white-space: normal !important;
+        }
+        .qb-grid-table tbody tr td:first-child,
+        .qb-grid-table tbody tr td:nth-child(2),
+        .qb-grid-table tbody tr td:last-child {
+            grid-column: 1 / -1 !important;
+        }
+        .qb-grid-table tbody tr td:last-child {
+            flex-direction: row !important;
+            justify-content: flex-end !important;
+            padding-top: 8px !important;
+            border-top: 1px solid #e5eaf3 !important;
+        }
+        .modal-dialog {
+            margin: 8px !important;
+            max-width: calc(100vw - 16px) !important;
+        }
+        .modal-content {
+            border-radius: 20px !important;
+            overflow: hidden !important;
+        }
+        .modal-footer {
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+        }
     }
 </style>
 <div class="modal fade" id="modalHeldReceipts" tabindex="-1" aria-hidden="true" style="z-index: 1085;">
@@ -10957,7 +11209,91 @@ $(document).ready(function() {
                 .inv-tot-row.grand { background: #1e3a8a; color: #ffffff; font-weight: 800; font-size: 14.5px; border-bottom: none; }
                 .inv-footer { margin-top: 22px; padding-top: 10px; border-top: 1px dashed #cbd5e1; text-align: center; font-size: 11px; color: #64748b; }
                 @media print { body { background: #ffffff; padding: 0; } .inv-sheet { border: none; box-shadow: none; padding: 10px; max-width: 100%; } }
-            </style></head>
+                /* ── Mobile Flutter / Android App UI (<= 767px) ── */
+    @media (max-width: 767px) {
+        body, .container-fluid {
+            background: #f3f6fb !important;
+            font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif !important;
+            overflow-x: hidden !important;
+        }
+        .card, .erp-card, .qb-card {
+            border-radius: 20px !important;
+            border: 1px solid #e5eaf3 !important;
+            box-shadow: 0 14px 30px -18px rgba(15, 23, 60, 0.35) !important;
+        }
+        .form-control, .form-select, .select2-selection--single {
+            min-height: 42px !important;
+            border-radius: 12px !important;
+            font-size: 14px !important;
+        }
+        .btn {
+            border-radius: 12px !important;
+            min-height: 40px !important;
+            font-weight: 600 !important;
+        }
+        /* Sale Grid Table -> Flutter Card List (No Horizontal Scroll) */
+        .table-responsive {
+            overflow-x: hidden !important;
+            border: none !important;
+            background: transparent !important;
+        }
+        .qb-grid-table,
+        .qb-grid-table tbody {
+            display: block !important;
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+        .qb-grid-table thead {
+            display: none !important;
+        }
+        .qb-grid-table tbody tr {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px 10px !important;
+            background: #ffffff !important;
+            border: 1px solid #e5eaf3 !important;
+            border-top: 3px solid #2563eb !important;
+            border-radius: 18px !important;
+            padding: 14px !important;
+            margin-bottom: 12px !important;
+            box-shadow: 0 12px 26px -18px rgba(15, 23, 60, 0.35) !important;
+            width: 100% !important;
+        }
+        .qb-grid-table tbody tr td {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            padding: 2px 0 !important;
+            border: none !important;
+            white-space: normal !important;
+        }
+        .qb-grid-table tbody tr td:first-child,
+        .qb-grid-table tbody tr td:nth-child(2),
+        .qb-grid-table tbody tr td:last-child {
+            grid-column: 1 / -1 !important;
+        }
+        .qb-grid-table tbody tr td:last-child {
+            flex-direction: row !important;
+            justify-content: flex-end !important;
+            padding-top: 8px !important;
+            border-top: 1px solid #e5eaf3 !important;
+        }
+        .modal-dialog {
+            margin: 8px !important;
+            max-width: calc(100vw - 16px) !important;
+        }
+        .modal-content {
+            border-radius: 20px !important;
+            overflow: hidden !important;
+        }
+        .modal-footer {
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+        }
+    }
+</style></head>
             <body>
                 <div class="inv-sheet">
                     <div class="inv-header">

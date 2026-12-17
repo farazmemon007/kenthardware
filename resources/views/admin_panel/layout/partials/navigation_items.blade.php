@@ -119,6 +119,8 @@
                                                     @can('sales.view')
                                                         <li><a href="{{ url('sale') }}"><i class="fas fa-receipt"></i>
                                                                 Sales</a></li>
+                                                        <li><a href="{{ route('sale.history') }}"><i class="fas fa-history"></i>
+                                                                Sales History</a></li>
                                                     @endcan
                                                     @can('sales.create')
                                                         <li><a href="{{ route('pos.index') }}"><i class="fas fa-cash-register"></i>

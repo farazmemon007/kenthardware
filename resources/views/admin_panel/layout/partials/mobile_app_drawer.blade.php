@@ -75,6 +75,14 @@
                         </a>
                     </div>
                 @endcanany
+                @canany(['sales.view', 'sales.create'])
+                    <div class="col-3">
+                        <a href="{{ url('sale') }}" class="app-drawer-quick-btn text-decoration-none">
+                            <div class="quick-icon bg-primary"><i class="fas fa-receipt"></i></div>
+                            <span>Sale</span>
+                        </a>
+                    </div>
+                @endcanany
                 <div class="col-3">
                     <a href="{{ route('cycle_count.index') }}" class="app-drawer-quick-btn text-decoration-none">
                         <div class="quick-icon bg-emerald"><i class="fas fa-clipboard-check"></i></div>

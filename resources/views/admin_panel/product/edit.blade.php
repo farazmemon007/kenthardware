@@ -4395,6 +4395,120 @@
 
         /* Mobile Responsive */
 
+        @media (max-width: 767px) {
+            /* Full-screen Android-app overlay when Variants Matrix is opened on mobile */
+            #tab-variants-matrix.active {
+                position: fixed !important;
+                inset: 0 !important;
+                z-index: 99999 !important;
+                background: #f3f6fb !important;
+                font-family: "Plus Jakarta Sans", "Segoe UI", Helvetica, Arial, sans-serif !important;
+                overflow-y: auto !important;
+                padding: 0 0 28px 0 !important;
+                display: block !important;
+            }
+            /* Systematic Android-app card layout for Variants Matrix on mobile */
+            .mobile-swipe-hint,
+            #variantsContainer .d-md-none.bg-primary-subtle {
+                display: none !important;
+            }
+            #variantsContainer .table-responsive {
+                overflow-x: hidden !important;
+                border: none !important;
+                background: transparent !important;
+                padding: 4px 2px !important;
+            }
+            #variantsTable,
+            #variantsTable tbody {
+                display: block !important;
+                width: 100% !important;
+                min-width: 0 !important;
+            }
+            #variantsTable thead {
+                display: none !important;
+            }
+            #variantsTable tbody tr {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 10px 12px !important;
+                background: #ffffff !important;
+                border: 1px solid #e5eaf3 !important;
+                border-top: 3px solid #2563eb !important;
+                border-radius: 20px !important;
+                padding: 16px !important;
+                margin-bottom: 14px !important;
+                box-shadow: 0 14px 30px -18px rgba(15, 23, 60, 0.35) !important;
+                width: 100% !important;
+            }
+            #variantsTable tbody tr td {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                justify-content: flex-start !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                border: none !important;
+                white-space: normal !important;
+                gap: 3px !important;
+            }
+            #variantsTable tbody tr td.col-select {
+                grid-column: 1 / -1 !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: flex-start !important;
+                gap: 8px !important;
+                padding-bottom: 6px !important;
+                border-bottom: 1px solid #e2e8f0 !important;
+            }
+            #variantsTable tbody tr td.col-name,
+            #variantsTable tbody tr td.col-attrs,
+            #variantsTable tbody tr td.col-image,
+            #variantsTable tbody tr td.col-storage-type,
+            #variantsTable tbody tr td.col-location,
+            #variantsTable tbody tr td.col-action {
+                grid-column: 1 / -1 !important;
+            }
+            #variantsTable tbody tr td.col-action {
+                flex-direction: row !important;
+                justify-content: flex-end !important;
+                padding-top: 8px !important;
+                border-top: 1px solid #e2e8f0 !important;
+            }
+            #variantsTable tbody tr td::before {
+                font-size: 10.5px !important;
+                font-weight: 700 !important;
+                color: #64748b !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.3px !important;
+            }
+            #variantsTable tbody tr td.col-select::before { content: "Select"; order: 2; }
+            #variantsTable tbody tr td.col-serial::before { content: "Serial No"; }
+            #variantsTable tbody tr td.col-ref::before { content: "Internal Ref"; }
+            #variantsTable tbody tr td.col-item-number::before { content: "Item #"; }
+            #variantsTable tbody tr td.col-name::before { content: "Product Name"; }
+            #variantsTable tbody tr td.col-attrs::before { content: "Attributes"; }
+            #variantsTable tbody tr td.col-image::before { content: "Image"; }
+            #variantsTable tbody tr td.col-storage-type::before { content: "Location Type"; }
+            #variantsTable tbody tr td.col-location::before { content: "Rack / Shelf"; }
+            #variantsTable tbody tr td.col-stock::before { content: "On Hand"; }
+            #variantsTable tbody tr td.col-conv::before { content: "Conv / Pack"; }
+            #variantsTable tbody tr td.col-sale::before { content: "Sky Price"; }
+            #variantsTable tbody tr td.col-sky-pcode::before { content: "Sky P-Code"; }
+            #variantsTable tbody tr td.col-cost::before { content: "Cost"; }
+            #variantsTable tbody tr td.col-wholesale::before { content: "Rot Price"; }
+            #variantsTable tbody tr td.col-rot-pcode::before { content: "Rot P-Code"; }
+            #variantsTable tbody tr td.col-barcode::before { content: "Barcode"; }
+            #variantsTable tbody tr td input:not([type="checkbox"]),
+            #variantsTable tbody tr td select {
+                max-width: 100% !important;
+                width: 100% !important;
+                text-align: left !important;
+                font-size: 13px !important;
+                height: 32px !important;
+            }
+        }
         @media (max-width: 991px) {
 
             .page-container {
@@ -6384,6 +6498,14 @@
                     </div>
 
                     <div class="odoo-tab-pane" id="tab-variants-matrix">
+                        <div class="d-md-none d-flex align-items-center justify-content-between px-3 py-3 text-white sticky-top shadow" style="background: radial-gradient(600px 300px at 90% 0, rgba(99,102,241,.55), transparent 70%), radial-gradient(500px 300px at 0 100%, rgba(37,99,235,.5), transparent 70%), linear-gradient(135deg, #0b1533, #14235a); z-index: 10;">
+                            <button type="button" class="btn btn-sm text-white p-0 d-flex align-items-center gap-2 fw-semibold" onclick="document.querySelector('.odoo-tab-link[data-tab=\'tab-variants\']')?.click();">
+                                <i class="fas fa-arrow-left"></i> <span>Variants Matrix</span>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-light fw-bold px-3 py-1" style="font-size: 12px; border-radius: 6px;" onclick="document.querySelector('.odoo-tab-link[data-tab=\'tab-variants\']')?.click();">
+                                Done
+                            </button>
+                        </div>
 
                         {{-- 2. GENERATED VARIANTS MATRIX (MAXIMIZED OPENING STOCK MATRIX) --}}
 
@@ -13603,56 +13725,42 @@
 
                 // Delete attribute row with confirmation if values or name present
 
-                deleteBtn.addEventListener('click', function() {
+                deleteBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
 
                     const aName = attrInput.value.trim();
 
                     const pills = Array.from(valuesBox.querySelectorAll('.tag-pill'));
 
-                    if (aName || pills.length > 0) {
-
-                        Swal.fire({
-
-                            title: 'Remove Attribute Line?',
-
-                            text: `Are you sure you want to remove "${aName || 'this attribute'}"? All variants using this attribute will be updated.`,
-
-                            icon: 'warning',
-
-                            showCancelButton: true,
-
-                            confirmButtonColor: '#ef4444',
-
-                            cancelButtonColor: '#334155',
-
-                            confirmButtonText: 'Yes, Remove'
-
-                        }).then((result) => {
-
-                            if (result.isConfirmed) {
-
-                                tr.remove();
-
-                                closeValueSuggestDropdown();
-
-                                syncAttributesToVariants();
-
-                                showSmallAlert('Attribute line removed.', 'info');
-
-                            }
-
-                        });
-
-                    } else {
-
+                    const doRemove = () => {
                         tr.remove();
+                        if (typeof closeValueSuggestDropdown === 'function') closeValueSuggestDropdown();
+                        if (typeof syncAttributesToVariants === 'function') syncAttributesToVariants();
+                    };
 
-                        closeValueSuggestDropdown();
-
-                        syncAttributesToVariants();
-
+                    if (aName || pills.length > 0) {
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                title: 'Remove Attribute Line?',
+                                text: `Are you sure you want to remove "${aName || 'this attribute'}"? All variants using this attribute will be updated.`,
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonColor: '#ef4444',
+                                cancelButtonColor: '#334155',
+                                confirmButtonText: 'Yes, Remove'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    doRemove();
+                                    if (typeof showSmallAlert === 'function') showSmallAlert('Attribute line removed.', 'info');
+                                }
+                            });
+                        } else if (confirm(`Remove "${aName || 'this attribute'}"?`)) {
+                            doRemove();
+                        }
+                    } else {
+                        doRemove();
                     }
-
                 });
 
 
@@ -16616,7 +16724,19 @@
                         }
                     });
                 }
-                if (Object.keys(variantsPayload).length > 0) {
+                const BATCH_SIZE = 150;
+                const totalVariants = Array.isArray(variantsPayload['variant_name']) ? variantsPayload['variant_name'].length : 0;
+                const variantChunks = [];
+                if (totalVariants > BATCH_SIZE) {
+                    for (let start = 0; start < totalVariants; start += BATCH_SIZE) {
+                        const chunkObj = {};
+                        for (const [k, arr] of Object.entries(variantsPayload)) {
+                            chunkObj[k] = (k === 'variant_deactivate_barcode') ? arr : (Array.isArray(arr) ? arr.slice(start, start + BATCH_SIZE) : arr);
+                        }
+                        variantChunks.push(chunkObj);
+                    }
+                    formData.set('variants_payload_json', JSON.stringify(variantChunks[0]));
+                } else if (Object.keys(variantsPayload).length > 0) {
                     formData.set('variants_payload_json', JSON.stringify(variantsPayload));
                 }
 
@@ -16654,9 +16774,29 @@
 
                 })
 
-                .then(({ status, body }) => {
+                .then(async ({ status, body }) => {
 
                     if (status === 200 || body.status === 'success') {
+                        if (variantChunks.length > 1 && body.product_id) {
+                            const csrfToken = formEl.querySelector('input[name="_token"]')?.value || '';
+                            for (let c = 1; c < variantChunks.length; c++) {
+                                if (submitBtn) {
+                                    const doneCount = Math.min((c + 1) * BATCH_SIZE, totalVariants);
+                                    submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin me-1"></i> Saving (${doneCount}/${totalVariants})...`;
+                                }
+                                const batchFd = new FormData();
+                                batchFd.append('_token', csrfToken);
+                                batchFd.append('variants_payload_json', JSON.stringify(variantChunks[c]));
+                                const bResp = await fetch(`{{ url('/products') }}/${body.product_id}/variants-batch`, {
+                                    method: 'POST',
+                                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                                    body: batchFd
+                                });
+                                if (!bResp.ok) {
+                                    throw new Error('Batch ' + (c + 1) + ' failed (status ' + bResp.status + ')');
+                                }
+                            }
+                        }
 
                         Swal.fire({
 

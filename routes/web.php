@@ -192,6 +192,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/products/create', [ProductController::class, 'view_store'])->middleware('permission:products.create')->name('product.create');
     Route::post('/store-product', [ProductController::class, 'store_product'])->middleware('permission:products.create|products.edit')->name('store-product');
     Route::match(['put', 'post'], '/product/update/{id}', [ProductController::class, 'update'])->middleware('permission:products.edit')->name('product.update');
+    Route::post('/products/{id}/variants-batch', [ProductController::class, 'appendVariantsBatch'])->middleware('permission:products.create|products.edit')->name('products.variants_batch');
     Route::post('/products/bulk-update', [ProductController::class, 'bulkUpdate'])->middleware('permission:products.edit')->name('products.bulk-update');
     Route::post('/product/{id}/toggle-active', [ProductController::class, 'toggleActive'])->middleware('permission:products.edit')->name('product.toggle.active');
     Route::delete('/product/delete/{id}', [ProductController::class, 'destroy'])->middleware('permission:products.delete|products.edit')->name('product.destroy');
@@ -437,6 +438,7 @@ Route::middleware('auth')->group(function () {
 
     // Route::get('booking/system', [SaleController::class,'booking-system'])->name('booking.index');
     Route::get('sale', [SaleController::class, 'index'])->middleware('permission:sales.view')->name('sale.index');
+    Route::get('sales-history', [SaleController::class, 'salesHistory'])->middleware('permission:sales.view')->name('sale.history');
     Route::get('sale/create', [SaleController::class, 'addsale'])->middleware('permission:sales.create')->name('sale.add');
     Route::get('/invoice-series/fetch', [SaleController::class, 'fetchInvoiceSeries'])->name('invoice_series.fetch');
     Route::post('/invoice-series/store', [SaleController::class, 'storeInvoiceSeries'])->name('invoice_series.store');
