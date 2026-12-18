@@ -189,7 +189,7 @@
                     <li><hr class="dropdown-divider"></li>
 
                     @can('sales.view')
-                        <li>
+                        {{-- <li>
                             <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{{ route('sales.invoice', $sale->id) }}" target="_blank">
                                 <i class="fas fa-file-invoice text-info fa-fw"></i> View Invoice
                             </a>
@@ -208,7 +208,7 @@
                             <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{{ route('sales.dc_thermal', $sale->id) }}" target="_blank">
                                 <i class="fas fa-truck text-muted fa-fw"></i> DC Thermal
                             </a>
-                        </li>
+                        </li> --}}
                         @if ($sale->hasMarketShortage())
                             <li>
                                 <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{{ route('sales.market_slip', $sale->id) }}" target="_blank">

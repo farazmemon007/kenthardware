@@ -65,7 +65,19 @@ class CarpenterController extends Controller
             'default_commission_type' => 'required|in:percentage,fixed',
             'default_commission_rate' => 'required|numeric|min:0',
             'notes' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpeg,jpg,png,webp,gif|max:4096',
         ]);
+
+        if ($request->hasFile('image')) {
+            $dir = public_path('uploads/carpenters');
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            $file = $request->file('image');
+            $filename = 'carp_' . time() . '_' . uniqid() . '.' . strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $file->move($dir, $filename);
+            $validated['image'] = 'uploads/carpenters/' . $filename;
+        }
 
         $validated['status'] = $request->has('status') ? 1 : ($request->input('status', 1) ? 1 : 0);
 
@@ -98,7 +110,27 @@ class CarpenterController extends Controller
             'default_commission_rate' => 'required|numeric|min:0',
             'status' => 'required|in:0,1',
             'notes' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpeg,jpg,png,webp,gif|max:4096',
         ]);
+
+        if ($request->input('remove_image') == '1' && !$request->hasFile('image')) {
+            if ($carpenter->image && is_file(public_path($carpenter->image))) {
+                @unlink(public_path($carpenter->image));
+            }
+            $validated['image'] = null;
+        } elseif ($request->hasFile('image')) {
+            if ($carpenter->image && is_file(public_path($carpenter->image))) {
+                @unlink(public_path($carpenter->image));
+            }
+            $dir = public_path('uploads/carpenters');
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            $file = $request->file('image');
+            $filename = 'carp_' . time() . '_' . uniqid() . '.' . strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $file->move($dir, $filename);
+            $validated['image'] = 'uploads/carpenters/' . $filename;
+        }
 
         $carpenter->update($validated);
 

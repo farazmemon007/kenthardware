@@ -3090,6 +3090,7 @@ class SaleController extends Controller
                 'product_id' => $item->product_id,
                 'is_manual' => $isManual,
                 'item_name' => $itemName,
+                'sales_description' => $item->sales_description ?? '',
                 'item_code' => $itemCode,
                 'variant_display' => $variantDisplay,
                 'unit' => $unit,

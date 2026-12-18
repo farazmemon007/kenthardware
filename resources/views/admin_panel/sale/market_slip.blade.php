@@ -341,13 +341,6 @@
 
     <!-- 80mm Thermal Receipt Container -->
     <div class="receipt-container">
-        <!-- Header -->
-        <div class="company-name">{{ \App\Models\Setting::get('company_name', 'KENT HARDWARE') }}</div>
-        <div class="company-info">
-            <div>{{ \App\Models\Setting::get('company_address', 'Main Market') }}</div>
-            <div>Ph: {{ \App\Models\Setting::get('company_phone', '0300-0000000') }}</div>
-        </div>
-
         <div class="slip-title-box">LOCAL MARKET PURCHASE SLIP</div>
         <div class="slip-subtitle">Local Market Purchase / Demand Slip</div>
 
@@ -406,7 +399,11 @@
                         </td>
                         <td class="item-name">
                             <div>{{ $item->item_name }}</div>
-                            @if (!empty($item->variant_display))
+                            @if (!empty($item->sales_description))
+                                <div class="item-meta">
+                                    {{ $item->sales_description }}
+                                </div>
+                            @elseif (!empty($item->variant_display))
                                 <div class="item-meta">
                                     {{ $item->variant_display }}
                                 </div>
@@ -440,22 +437,6 @@
         <div class="summary-row">
             <span>TOTAL ITEMS TO PURCHASE:</span>
             <span id="summaryTotalUnits">0 Units</span>
-        </div>
-
-        <!-- Signatures -->
-        <div class="sign-box">
-            <div>
-                <div class="sign-line">Purchased By</div>
-            </div>
-            <div>
-                <div class="sign-line">Received / Checked By</div>
-            </div>
-        </div>
-
-        <!-- Footer Instructions -->
-        <div class="footer">
-            <div>⚠️ <strong>Note:</strong> When bringing goods from market, always check size and variant.</div>
-            <div style="margin-top: 3px;">Powered by <strong>Prowave Technologies</strong> | 📞 +92 317 3836 223</div>
         </div>
     </div>
 

@@ -892,8 +892,67 @@
         -webkit-appearance: none;
         margin: 0;
     }
-    .qb-price-inline-input[type=number] {
+    .qb-price-inline-input[type=number],
+    .qb-qty-inline-input[type=number] {
         -moz-appearance: textfield;
+    }
+    .qb-qty-inline-input {
+        width: 56px;
+        height: 25px;
+        padding: 1px 4px;
+        font-size: 1rem;
+        font-weight: 700;
+        text-align: right;
+        color: inherit;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 3px;
+        transition: all 0.12s ease;
+        cursor: pointer;
+        font-family: inherit;
+        line-height: 1.2;
+    }
+    .qb-qty-inline-input:hover {
+        border-color: #94a3b8;
+        background-color: rgba(255, 255, 255, 0.75);
+        cursor: text;
+    }
+    .qb-qty-inline-input:focus {
+        border-color: #2563eb !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        outline: none !important;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25) !important;
+        cursor: text;
+    }
+    .qb-sales-desc-inline-input {
+        width: 100%;
+        min-width: 110px;
+        height: 25px;
+        padding: 1px 6px;
+        font-size: 1rem;
+        font-weight: 500;
+        color: inherit;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 3px;
+        transition: all 0.12s ease;
+        cursor: pointer;
+        font-family: inherit;
+        line-height: 1.2;
+    }
+    .qb-sales-desc-inline-input:hover {
+        border-color: #94a3b8;
+        background-color: rgba(255, 255, 255, 0.75);
+        cursor: text;
+    }
+    .qb-sales-desc-inline-input:focus {
+        border-color: #2563eb !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        outline: none !important;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25) !important;
+        cursor: text;
     }
     .qb-manual-total-input {
         width: 100%;
@@ -3098,6 +3157,34 @@
 <div class="qb-floating-catalog-handle" id="qbFloatingToggleCatalog" onclick="toggleCatalog(event)" title="Show / Hide Product Catalog Slider (F4)">
     <i class="fas fa-chevron-left" id="qbHandleArrow"></i>
     <span class="qb-handle-label">CATALOG</span>
+</div>
+
+{{-- Floating Market Slip Tab (Appears only when out-of-stock / shortage items are in the sale) --}}
+<div id="qbFloatingMarketSlipTab" onclick="window.openMarketSlipPanel(event)" title="View Out-of-Stock Items & Print Market Slip"
+     style="display: none; position: fixed; right: 0; top: calc(50% + 78px); z-index: 1055; background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%); color: #ffffff; border: 1px solid #7f1d1d; border-right: none; border-radius: 8px 0 0 8px; padding: 10px 7px; cursor: pointer; box-shadow: -3px 3px 12px rgba(0,0,0,0.22); flex-direction: column; align-items: center; gap: 5px; user-select: none;">
+    <span class="badge bg-warning text-dark font-monospace" id="qbMarketSlipCountBadge" style="font-size: 10px; padding: 2px 5px; border-radius: 10px;">0</span>
+    <span style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 800; letter-spacing: 1px;">SLIP</span>
+</div>
+
+{{-- Market Slip Slide-in Panel --}}
+<div id="qbMarketSlipBackdrop" onclick="window.closeMarketSlipPanel()" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 1064;"></div>
+<div id="qbMarketSlipPanel" style="position: fixed; top: 0; right: -480px; width: 460px; max-width: 95vw; height: 100vh; background: #ffffff; z-index: 1065; box-shadow: -6px 0 24px rgba(15,23,42,0.22); display: flex; flex-direction: column; transition: right 0.25s ease; border-left: 2px solid #dc2626;">
+    <div style="background: linear-gradient(180deg, #1b4273 0%, #123055 100%); color: #ffffff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-receipt text-warning"></i>
+            <span class="fw-bold" style="font-size: 14px;">Market Purchase Slip (Out of Stock)</span>
+        </div>
+        <button type="button" class="btn btn-link text-white p-0 text-decoration-none shadow-none" onclick="window.closeMarketSlipPanel()" style="font-size: 18px; line-height: 1;"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="p-2 px-3 bg-warning-subtle border-bottom text-dark d-flex justify-content-between align-items-center" style="font-size: 12px;">
+        <span><i class="fas fa-exclamation-triangle text-danger me-1"></i> Items below have insufficient stock.</span>
+        <button type="button" class="btn btn-sm btn-primary fw-bold px-3" onclick="window.printPreSaveMarketSlip()">
+            <i class="fas fa-print me-1"></i> Print Slip
+        </button>
+    </div>
+    <div class="flex-grow-1 overflow-auto p-2" id="qbMarketSlipListBody" style="background: #f8fafc;">
+        {{-- Populated dynamically --}}
+    </div>
 </div>
 
 {{-- Catalog Backdrop for Click-Outside --}}
@@ -7121,7 +7208,7 @@ $(document).ready(function() {
             stock: (item.stock !== undefined ? parseFloat(item.stock) : (item.stock_pieces !== undefined ? parseFloat(item.stock_pieces) : 0)),
             colorJson: item.variantData ? (typeof item.variantData === 'string' ? item.variantData : JSON.stringify(item.variantData)) : '',
             uomUnits: item.uomUnits || item.uom_units || [],
-            uomName: item.uomName || item.uom_sell_unit || item.unit || 'Pcs',
+            uomName: ((item.uom_sell_unit || item.uomSellUnit) && (!item.uomName || item.uomName === 'Pcs')) ? (item.uom_sell_unit || item.uomSellUnit) : (item.uomName || item.unit || 'Pcs'),
             uomRatio: parseFloat(item.uomRatio || 1) || 1
         };
 
@@ -7163,6 +7250,9 @@ $(document).ready(function() {
             if (typeof window.updateHoldButtonState === 'function') {
                 window.updateHoldButtonState();
             }
+            if (typeof window.updateMarketSlipTabState === 'function') {
+                window.updateMarketSlipTabState();
+            }
             return;
         }
 
@@ -7202,7 +7292,7 @@ $(document).ready(function() {
                 <td class="col-item-name">
                     <strong>${row.itemName}</strong>
                     <div class="qb-row-subtext" style="font-size:11px;">
-                        <span class="text-muted">Unit:</span> <span class="badge bg-light text-primary border">${row.uomName || row.unit || 'Pcs'}</span>
+                        <span class="text-muted">Unit:</span> <input type="text" class="qb-uom-inline-input" data-uid="${row.uid}" value="${escapeHtml(row.uomName || row.unit || 'Pcs')}" autocomplete="off" title="Click to edit Unit of Measure" style="width: 58px; height: 20px; padding: 0 5px; font-size: 11px; font-weight: 700; color: #2563eb; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;">
                         ${(row.uomRatio && Math.abs(parseFloat(row.uomRatio) - 1) > 0.0001) ? `<span class="badge bg-secondary-subtle text-secondary border font-monospace ms-1" style="font-size:9.5px;">1 ${row.uomName} = ${row.uomRatio} Base</span>` : ''}
                         ${(row.uomUnits && row.uomUnits.length > 1) ? `
                             <button type="button" class="btn btn-xs btn-outline-primary py-0 px-1 ms-1 btn-open-choose-uom-addsale" data-uid="${row.uid}" style="font-size: 10px; height: 18px; line-height: 16px;">
@@ -7211,14 +7301,18 @@ $(document).ready(function() {
                         ` : ''}
                     </div>
                 </td>
-                <td class="col-sales-desc">${row.salesDesc}</td>
+                <td class="col-sales-desc" data-uid="${row.uid}" title="Click to edit sales description">
+                    <input type="text" class="qb-sales-desc-inline-input" data-uid="${row.uid}" value="${escapeHtml(row.salesDesc || '')}" autocomplete="off">
+                </td>
                 <td class="col-vendor-desc">${row.vendorDesc}</td>
                 <td class="col-attribute">${row.attribute}</td>
-                <td class="col-size">
-                    ${row.size}
-                    ${pCodeHtml}
+                <td class="col-size">${row.size}</td>
+                <td class="col-qty text-end fw-bold" data-uid="${row.uid}" title="Click to edit quantity">
+                    <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                        <input type="number" step="any" class="qb-qty-inline-input" data-uid="${row.uid}" value="${row.qty}" autocomplete="off">
+                        <span class="text-muted fw-semibold" style="font-size: 0.85em;">${escapeHtml(row.uomName || row.unit || 'Pcs')}</span>
+                    </div>
                 </td>
-                <td class="col-qty text-end fw-bold">${row.qty} <span class="text-muted fw-semibold" style="font-size: 0.85em;">${escapeHtml(row.uomName || row.unit || 'Pcs')}</span></td>
                 <td class="col-price text-end" data-uid="${row.uid}" title="Click to edit price">
                     <div class="qb-price-inline-wrap">
                         <input type="number" 
@@ -7251,6 +7345,7 @@ $(document).ready(function() {
                                 <button type="button" class="qb-row-btn btn-row-edit" title="Edit row details"><i class="fas fa-edit"></i> Edit</button>
                                 <button type="button" class="qb-row-btn btn-row-return-item" title="Toggle item as return"><i class="fas fa-undo"></i> Return Item</button>
                             </div>
+                            ${combinedPCode ? `<div class="text-dark font-monospace text-center flex-grow-1" style="font-size: 14px; font-weight: 600;">P-Code: <strong>${escapeHtml(combinedPCode)}</strong></div>` : ''}
                             <div class="d-flex align-items-center gap-2">
                                 <button type="button" class="qb-row-btn btn-row-qty-price-disc" title="Edit Qty / Price / Discount">Qty/Price/Discount</button>
                                 <button type="button" class="qb-row-btn btn-row-qty-plus" style="background: linear-gradient(180deg, #10b981 0%, #059669 100%); border-color: #047857;" title="Increase Quantity (+1)"><i class="fas fa-plus"></i> Qty+</button>
@@ -7277,6 +7372,9 @@ $(document).ready(function() {
         }
         if (typeof window.updateHoldButtonState === 'function') {
             window.updateHoldButtonState();
+        }
+        if (typeof window.updateMarketSlipTabState === 'function') {
+            window.updateMarketSlipTabState();
         }
     }
 
@@ -7589,6 +7687,118 @@ $(document).ready(function() {
 
     $(document).on('blur', '.qb-price-inline-input', function(e) {
         commitInlinePriceChange($(this));
+    });
+
+    // Inline Qty Editing
+    function commitInlineQtyChange($input) {
+        const uid = $input.data('uid');
+        const row = gridRows.find(r => r.uid === uid);
+        if (!row) return;
+        let newQty = parseFloat($input.val());
+        if (isNaN(newQty) || newQty === 0) {
+            $input.val(row.qty);
+            return;
+        }
+        if (row.isReturn && newQty > 0) newQty = -Math.abs(newQty);
+        if (newQty !== row.qty) {
+            row.qty = newQty;
+            const extPrice = (row.qty * row.price) - ((row.qty * row.price) * (row.discount / 100));
+            $input.closest('tr').find('.col-ext-price').text(extPrice.toFixed(2));
+            syncHiddenInputs();
+            recomputeTotals();
+            if (typeof saveCurrentOrderState === 'function') saveCurrentOrderState();
+        }
+    }
+    $(document).on('focus', '.qb-qty-inline-input', function() {
+        const uid = $(this).data('uid');
+        if (uid) activateRowLightweight(uid);
+        const self = this;
+        setTimeout(() => self.select(), 15);
+    });
+    $(document).on('click', '.qb-qty-inline-input', function(e) { e.stopPropagation(); });
+    $(document).on('keydown', '.qb-qty-inline-input', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            commitInlineQtyChange($(this));
+            $(this).blur();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            const row = gridRows.find(r => r.uid === $(this).data('uid'));
+            if (row) $(this).val(row.qty);
+            $(this).blur();
+        }
+    });
+    $(document).on('blur', '.qb-qty-inline-input', function() {
+        commitInlineQtyChange($(this));
+    });
+
+    // Inline Sales Description Editing
+    function commitInlineSalesDescChange($input) {
+        const uid = $input.data('uid');
+        const row = gridRows.find(r => r.uid === uid);
+        if (!row) return;
+        const val = String($input.val() || '').trim();
+        if (val !== row.salesDesc) {
+            row.salesDesc = val;
+            syncHiddenInputs();
+            if (typeof saveCurrentOrderState === 'function') saveCurrentOrderState();
+        }
+    }
+    $(document).on('focus', '.qb-sales-desc-inline-input', function() {
+        const uid = $(this).data('uid');
+        if (uid) activateRowLightweight(uid);
+    });
+    $(document).on('click', '.qb-sales-desc-inline-input', function(e) { e.stopPropagation(); });
+    $(document).on('keydown', '.qb-sales-desc-inline-input', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            commitInlineSalesDescChange($(this));
+            $(this).blur();
+        }
+    });
+    $(document).on('blur', '.qb-sales-desc-inline-input', function() {
+        commitInlineSalesDescChange($(this));
+    });
+
+    // Inline Unit of Measure Editing
+    function commitInlineUomChange($input) {
+        const uid = $input.data('uid');
+        const row = gridRows.find(r => r.uid === uid);
+        if (!row) return;
+        const val = String($input.val() || '').trim();
+        if (!val) {
+            $input.val(row.uomName || row.unit || 'Pcs');
+            return;
+        }
+        if (val !== (row.uomName || row.unit)) {
+            row.uomName = val;
+            row.unit = val;
+            $input.closest('tr').find('.col-qty span.text-muted').text(val);
+            syncHiddenInputs();
+            if (typeof saveCurrentOrderState === 'function') saveCurrentOrderState();
+        }
+    }
+    $(document).on('focus', '.qb-uom-inline-input', function() {
+        const uid = $(this).data('uid');
+        if (uid) activateRowLightweight(uid);
+        const self = this;
+        setTimeout(() => self.select(), 15);
+    });
+    $(document).on('click', '.qb-uom-inline-input', function(e) { e.stopPropagation(); });
+    $(document).on('keydown', '.qb-uom-inline-input', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            commitInlineUomChange($(this));
+            $(this).blur();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            const row = gridRows.find(r => r.uid === $(this).data('uid'));
+            if (row) $(this).val(row.uomName || row.unit || 'Pcs');
+            $(this).blur();
+        }
+    });
+    $(document).on('blur', '.qb-uom-inline-input', function() {
+        commitInlineUomChange($(this));
     });
 
     // In-Row Actions: Qty+, Qty-, Remove, Edit, Return (Delegated Listeners)
@@ -11372,6 +11582,108 @@ $(document).ready(function() {
 
     // Initialize Hold / Held Receipts button state on page load
     updateHoldButtonState();
+
+    // ==============================================================
+    // PRE-SAVE MARKET SLIP PANEL (OUT-OF-STOCK / SHORTAGE ITEMS)
+    // ==============================================================
+    function getShortageItemsFromGrid() {
+        const list = [];
+        (gridRows || []).forEach(r => {
+            if (r.isReturn || parseFloat(r.qty || 0) <= 0) return;
+            const avail = parseFloat((r.raw && r.raw.stock_pieces !== undefined) ? r.raw.stock_pieces : (r.raw && r.raw.stock !== undefined ? r.raw.stock : (r.stock ?? 0))) || 0;
+            const ratio = parseFloat(r.uomRatio || 1) || 1;
+            const neededPieces = Math.abs(parseFloat(r.qty || 0)) * ratio;
+            if (avail < neededPieces) {
+                const shortagePieces = Math.max(0, neededPieces - avail);
+                const shortageUnits = ratio > 1 ? +(shortagePieces / ratio).toFixed(2) : shortagePieces;
+                list.push({
+                    uid: r.uid,
+                    name: r.itemName || 'Item',
+                    attr: r.attribute && r.attribute !== '-' ? r.attribute : '',
+                    size: r.size && r.size !== '-' ? r.size : '',
+                    unit: r.uomName || r.unit || 'Pcs',
+                    neededQty: parseFloat(r.qty || 0),
+                    availStock: avail,
+                    shortageQty: shortageUnits
+                });
+            }
+        });
+        return list;
+    }
+
+    window.updateMarketSlipTabState = function() {
+        const tab = document.getElementById('qbFloatingMarketSlipTab');
+        const badge = document.getElementById('qbMarketSlipCountBadge');
+        if (!tab) return;
+        const shortages = getShortageItemsFromGrid();
+        if (shortages.length > 0) {
+            tab.style.display = 'flex';
+            if (badge) badge.textContent = shortages.length;
+        } else {
+            tab.style.display = 'none';
+            window.closeMarketSlipPanel();
+        }
+    };
+
+    window.openMarketSlipPanel = function(e) {
+        if (e) e.stopPropagation();
+        if (typeof processSubmission === 'function') {
+            processSubmission('booking', function(savedId) {
+                window.open(`{{ url('sales') }}/${savedId}/market-slip?from=pos`, '_blank');
+            });
+        }
+    };
+
+    window.closeMarketSlipPanel = function() {
+        const b = document.getElementById('qbMarketSlipBackdrop');
+        const p = document.getElementById('qbMarketSlipPanel');
+        if (b) b.style.display = 'none';
+        if (p) p.style.right = '-480px';
+    };
+
+    window.printPreSaveMarketSlip = function() {
+        const shortages = getShortageItemsFromGrid();
+        const checked = [];
+        document.querySelectorAll('.qb-ms-chk:checked').forEach(chk => {
+            const it = shortages[parseInt(chk.dataset.idx, 10)];
+            if (it) checked.push(it);
+        });
+        if (!checked.length) {
+            alert('Please select at least one item to print.');
+            return;
+        }
+        const invNo = ($('#qbInvoiceNoBadge').text() || 'DRAFT').trim();
+        const rowsHtml = checked.map((it, i) => `
+            <tr>
+                <td style="padding:4px 2px;border-bottom:1px dashed #ccc;">${i + 1}</td>
+                <td style="padding:4px 2px;border-bottom:1px dashed #ccc;">
+                    <strong>${escapeHtml(it.name)}</strong>
+                    ${(it.attr || it.size) ? `<div style="font-size:10px;color:#444;">${escapeHtml([it.attr, it.size].filter(Boolean).join(' / '))}</div>` : ''}
+                </td>
+                <td style="padding:4px 2px;border-bottom:1px dashed #ccc;text-align:right;font-weight:bold;">${it.shortageQty} ${escapeHtml(it.unit)}</td>
+            </tr>
+        `).join('');
+        const w = window.open('', '_blank', 'width=360,height=600');
+        if (w) {
+            w.document.write(`<!doctype html><html><head><title>Market Slip</title></head><body style="font-family:Arial,sans-serif;font-size:12px;width:76mm;margin:0 auto;padding:8px;">
+                <div style="text-align:center;font-weight:bold;border:1px solid #000;padding:4px;margin-bottom:6px;">LOCAL MARKET PURCHASE SLIP</div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px;">
+                    <span><strong>Ref:</strong> ${escapeHtml(invNo)}</span>
+                    <span><strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}</span>
+                </div>
+                <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+                    <thead><tr><th style="text-align:left;border-bottom:1px solid #000;padding:3px 2px;">#</th><th style="text-align:left;border-bottom:1px solid #000;padding:3px 2px;">Item</th><th style="text-align:right;border-bottom:1px solid #000;padding:3px 2px;">Qty</th></tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                <div style="margin-top:8px;font-weight:bold;display:flex;justify-content:space-between;border-top:1px solid #000;padding-top:4px;">
+                    <span>TOTAL ITEMS:</span><span>${checked.length}</span>
+                </div>
+                <script>window.onload=function(){window.print();};<\/script></body></html>`);
+            w.document.close();
+        }
+    };
+
+    updateMarketSlipTabState();
 
     // Universal Modal Dismiss Handler (Supports Bootstrap 4, Bootstrap 5, & direct jQuery)
     $(document).on('click', '[data-bs-dismiss="modal"], [data-dismiss="modal"], .btn-close', function(e) {

@@ -101,7 +101,7 @@
     .evp-table td {
         padding: 10px 12px;
         vertical-align: middle;
-        font-size: 14px;
+        font-size: 16px;
         color: #0f172a;
         border-bottom: 1px solid #f1f5f9;
     }
@@ -323,22 +323,22 @@
                     </div>
                 </td>
                 <td>
-                    <div class="fw-bold text-primary font-monospace" style="font-size: 14px;">${esc(v.serial_no)}</div>
-                    <div class="text-muted font-monospace" style="font-size: 13px;">${esc(v.item_number)}</div>
+                    <div class="fw-bold text-primary font-monospace" style="font-size: 16px;">${esc(v.serial_no)}</div>
+                    <div class="text-muted font-monospace" style="font-size: 14px;">${esc(v.item_number)}</div>
                 </td>
                 <td>
-                    <div class="fw-semibold text-dark" style="font-size: 14px;">${esc(v.name)}</div>
+                    <div class="fw-semibold text-dark" style="font-size: 16px;">${esc(v.name)}</div>
                     <div class="mt-1 d-flex flex-wrap gap-1">${attrBadges || '<span class="text-muted" style="font-size:13px;">Standard</span>'}</div>
                 </td>
-                <td class="font-monospace text-dark" style="font-size: 14px;">${esc(v.barcode || '-')}</td>
-                <td class="text-center fw-bold" style="font-size: 14px;">${esc(v.stock)}</td>
-                <td style="font-size: 14px;">
+                <td class="font-monospace text-dark" style="font-size: 16px;">${esc(v.barcode || '-')}</td>
+                <td class="text-center fw-bold" style="font-size: 16px;">${esc(v.stock)}</td>
+                <td style="font-size: 16px;">
                     ${(v.location && v.location !== '-')
                         ? `<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle"><i class="fas fa-map-marker-alt me-1"></i>${esc(v.location)}</span>`
                         : '<span class="text-muted">—</span>'
                     }
                 </td>
-                <td style="font-size: 13px;" class="text-muted evp-audit-cell">
+                <td style="font-size: 14px;" class="text-muted evp-audit-cell">
                     ${v.image_updated_by
                         ? `<div><i class="fas fa-user-check text-success me-1"></i>${esc(v.image_updated_by)}</div><div>${esc(v.image_updated_at || '')}</div>`
                         : '<span>—</span>'

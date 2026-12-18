@@ -244,7 +244,8 @@
     }
     .qb-table {
         margin-bottom: 0 !important;
-        font-size: 13px !important;
+        font-size: 16px !important;
+        font-family: Calibri, 'Segoe UI', Tahoma, sans-serif !important;
         width: 100% !important;
         border-collapse: collapse !important;
     }
@@ -277,7 +278,8 @@
         border-right: 1px solid #edf2f7 !important;
         border-top: none !important;
         padding: 7px 10px !important;
-        font-size: 13px !important;
+        font-size: 16px !important;
+        font-family: Calibri, 'Segoe UI', Tahoma, sans-serif !important;
         color: #1a202c !important;
         vertical-align: middle !important;
         font-variant-numeric: tabular-nums;
@@ -433,6 +435,7 @@
                         <thead>
                             <tr>
                                 <th style="width: 45px;" class="text-center">#</th>
+                                <th style="width: 60px;" class="text-center">Image</th>
                                 <th>Carpenter Name</th>
                                 <th>Contact / Phone</th>
                                 <th>CNIC</th>
@@ -449,24 +452,41 @@
                                     <td class="text-center text-muted fw-bold font-monospace" style="font-size: 11.5px;">
                                         {{ $carpenters->firstItem() + $index }}
                                     </td>
+                                    <td class="text-center" style="padding: 4px 6px !important;">
+                                        @if(!empty($carpenter->image))
+                                            <div class="vt-thumb-wrap mx-auto" style="width: 36px; height: 36px;"
+                                                 onclick="window.openVariantImageModal('{{ asset($carpenter->image) }}', '{{ addslashes($carpenter->name) }}', '{{ addslashes($carpenter->phone ?: '') }}')"
+                                                 title="Click to view large image">
+                                                <img src="{{ asset($carpenter->image) }}" alt="{{ $carpenter->name }}">
+                                            </div>
+                                        @else
+                                            <div class="vt-thumb-wrap mx-auto" style="width: 36px; height: 36px; cursor: default;" title="No image">
+                                                <span class="vt-thumb-empty"><i class="fas fa-user"></i></span>
+                                            </div>
+                                        @endif
+                                    </td>
                                     <td class="text-nowrap" style="min-width: 180px;">
                                         @php
                                             $cInitial = strtoupper(substr($carpenter->name ?: 'C', 0, 1));
                                         @endphp
                                         <div class="d-flex align-items-center">
-                                            <div class="avatar-circle bg-dark text-white fw-bold d-flex align-items-center justify-content-center rounded-circle flex-shrink-0">
-                                                {{ $cInitial }}
-                                            </div>
+                                            @if(!empty($carpenter->image))
+                                                <img src="{{ asset($carpenter->image) }}" alt="{{ $carpenter->name }}" class="avatar-circle rounded-circle flex-shrink-0" style="object-fit: cover; border: 1px solid #cbd5e1;">
+                                            @else
+                                                <div class="avatar-circle bg-dark text-white fw-bold d-flex align-items-center justify-content-center rounded-circle flex-shrink-0">
+                                                    {{ $cInitial }}
+                                                </div>
+                                            @endif
                                             <div>
                                                 <div class="d-flex align-items-center gap-1">
-                                                    <span class="fw-bold text-dark" style="font-size: 13px;">{{ $carpenter->name }}</span>
+                                                    <span class="fw-bold text-dark" style="font-size: 16px; text-transform: capitalize;">{{ $carpenter->name }}</span>
                                                     @if($carpenter->status && $carpenter->days_inactive >= $thresholdDays)
-                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle font-monospace py-0 px-1" style="font-size: 9.5px;" title="No sales recorded for {{ $carpenter->days_inactive }} days">
+                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle font-monospace py-0 px-1" style="font-size: 13px;" title="No sales recorded for {{ $carpenter->days_inactive }} days">
                                                             <i class="fas fa-user-clock me-1"></i>{{ $carpenter->days_inactive }}d Absent
                                                         </span>
                                                     @endif
                                                 </div>
-                                                <div class="text-muted" style="font-size: 10.5px;">
+                                                <div class="text-muted" style="font-size: 14px;">
                                                     @if($carpenter->lastSale)
                                                         <i class="fas fa-history me-1"></i>Last sale: {{ $carpenter->lastSale->created_at->format('d/m/Y') }} ({{ $carpenter->days_inactive }}d ago)
                                                     @else
@@ -474,12 +494,12 @@
                                                     @endif
                                                 </div>
                                                 @if($carpenter->address)
-                                                    <small class="text-secondary d-block" style="font-size: 10.5px;"><i class="fas fa-map-marker-alt me-1"></i>{{ Str::limit($carpenter->address, 35) }}</small>
+                                                    <small class="text-secondary d-block" style="font-size: 14px;"><i class="fas fa-map-marker-alt me-1"></i>{{ Str::limit($carpenter->address, 35) }}</small>
                                                 @endif
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="text-nowrap font-monospace fw-semibold text-dark" style="font-size: 12.5px;">
+                                    <td class="text-nowrap font-monospace fw-semibold text-dark" style="font-size: 16px;">
                                         {{ $carpenter->phone ?: '—' }}
                                     </td>
                                     <td class="text-nowrap font-monospace text-secondary" style="font-size: 12px;">
@@ -573,7 +593,7 @@
 <div class="modal fade" id="modalAddCarpenter" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 6px; overflow: hidden;">
-            <form action="{{ route('carpenters.store') }}" method="POST">
+            <form action="{{ route('carpenters.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="modal-header py-2 px-3" style="background: linear-gradient(180deg, #18385e 0%, #102641 100%); color: #ffffff;">
                     <h6 class="modal-title fw-bold mb-0 text-white" style="font-size: 13px;">
@@ -582,6 +602,16 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" style="font-size: 10px;"></button>
                 </div>
                 <div class="modal-body p-3 bg-white">
+                    <div class="d-flex align-items-center gap-3 mb-2 pb-2 border-bottom">
+                        <div style="width: 56px; height: 56px; border-radius: 50%; overflow: hidden; border: 1px solid #cbd5e1; background: #f8fafc; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <img id="add_carp_preview" src="" alt="" class="d-none" style="width: 100%; height: 100%; object-fit: cover;">
+                            <i id="add_carp_placeholder" class="fas fa-user text-muted" style="font-size: 22px;"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <label class="form-label fw-bold small text-dark mb-1">Carpenter Photo</label>
+                            <input type="file" name="image" id="add_carp_image" accept="image/*" class="form-control form-control-sm" onchange="window.previewCarpenterImg(this, 'add_carp_preview', 'add_carp_placeholder')">
+                        </div>
+                    </div>
                     <div class="mb-2">
                         <label class="form-label fw-bold small text-dark mb-1">Carpenter Name <span class="text-danger">*</span></label>
                         <input type="text" name="name" class="form-control qb-input" style="height: 30px !important;" required placeholder="e.g. Ustad Tariq">
@@ -637,9 +667,10 @@
 <div class="modal fade" id="modalEditCarpenter" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 6px; overflow: hidden;">
-            <form id="formEditCarpenter" method="POST">
+            <form id="formEditCarpenter" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="remove_image" id="edit_remove_image" value="0">
                 <div class="modal-header py-2 px-3" style="background: linear-gradient(180deg, #18385e 0%, #102641 100%); color: #ffffff;">
                     <h6 class="modal-title fw-bold mb-0 text-white" style="font-size: 13px;">
                         <i class="fas fa-edit me-1 text-warning"></i> Edit Carpenter
@@ -647,6 +678,19 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" style="font-size: 10px;"></button>
                 </div>
                 <div class="modal-body p-3 bg-white">
+                    <div class="d-flex align-items-center gap-3 mb-2 pb-2 border-bottom">
+                        <div style="width: 56px; height: 56px; border-radius: 50%; overflow: hidden; border: 1px solid #cbd5e1; background: #f8fafc; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <img id="edit_carp_preview" src="" alt="" class="d-none" style="width: 100%; height: 100%; object-fit: cover;">
+                            <i id="edit_carp_placeholder" class="fas fa-user text-muted" style="font-size: 22px;"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-bold small text-dark mb-0">Carpenter Photo</label>
+                                <button type="button" id="btnRemoveEditCarpImg" class="btn btn-xs btn-outline-danger py-0 px-1 d-none" style="font-size: 10px;" onclick="window.clearEditCarpenterImg()">Remove</button>
+                            </div>
+                            <input type="file" name="image" id="edit_carp_image" accept="image/*" class="form-control form-control-sm" onchange="document.getElementById('edit_remove_image').value='0'; window.previewCarpenterImg(this, 'edit_carp_preview', 'edit_carp_placeholder', 'btnRemoveEditCarpImg')">
+                        </div>
+                    </div>
                     <div class="mb-2">
                         <label class="form-label fw-bold small text-dark mb-1">Carpenter Name <span class="text-danger">*</span></label>
                         <input type="text" name="name" id="edit_name" class="form-control qb-input" style="height: 30px !important;" required>
@@ -765,7 +809,34 @@
     </div>
 </div>
 
+@include('admin_panel.partials.variant_image_lightbox')
+
 <script>
+window.previewCarpenterImg = function(input, previewId, placeholderId, removeBtnId) {
+    const file = input.files && input.files[0];
+    const img = document.getElementById(previewId);
+    const ph = document.getElementById(placeholderId);
+    const rm = removeBtnId ? document.getElementById(removeBtnId) : null;
+    if (file && img) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            img.src = e.target.result;
+            img.classList.remove('d-none');
+            if (ph) ph.classList.add('d-none');
+            if (rm) rm.classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+};
+window.clearEditCarpenterImg = function() {
+    document.getElementById('edit_remove_image').value = '1';
+    document.getElementById('edit_carp_image').value = '';
+    document.getElementById('edit_carp_preview').src = '';
+    document.getElementById('edit_carp_preview').classList.add('d-none');
+    document.getElementById('edit_carp_placeholder').classList.remove('d-none');
+    document.getElementById('btnRemoveEditCarpImg').classList.add('d-none');
+};
+
 document.addEventListener('DOMContentLoaded', function() {
     $('.btn-edit-carpenter').on('click', function() {
         const c = $(this).data('carpenter');
@@ -777,6 +848,18 @@ document.addEventListener('DOMContentLoaded', function() {
         $('#edit_address').val(c.address || '');
         $('#edit_notes').val(c.notes || '');
         $('#edit_status').prop('checked', c.status == 1);
+        $('#edit_remove_image').val('0');
+        $('#edit_carp_image').val('');
+
+        if (c.image) {
+            $('#edit_carp_preview').attr('src', "{{ asset('') }}" + c.image.replace(/^\/+/, '')).removeClass('d-none');
+            $('#edit_carp_placeholder').addClass('d-none');
+            $('#btnRemoveEditCarpImg').removeClass('d-none');
+        } else {
+            $('#edit_carp_preview').attr('src', '').addClass('d-none');
+            $('#edit_carp_placeholder').removeClass('d-none');
+            $('#btnRemoveEditCarpImg').addClass('d-none');
+        }
 
         const updateUrl = "{{ url('carpenters') }}/" + c.id;
         $('#formEditCarpenter').attr('action', updateUrl);

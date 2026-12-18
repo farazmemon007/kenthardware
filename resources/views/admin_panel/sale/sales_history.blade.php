@@ -147,6 +147,10 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        font-size: 16px !important;
+    }
+    .qb-sh-details-pane * {
+        font-size: 16px !important;
     }
 </style>
 
@@ -254,7 +258,7 @@
                 </div>
 
                 {{-- Right Details Preview Pane (Hidden by default, toggled via Show Details / F8) --}}
-                <div id="shDetailsPane" class="qb-sh-details-pane d-none">
+                <div id="shDetailsPane" class="qb-sh-details-pane d-none" style="font-size: 16px;">
                     <div class="p-2 px-3 bg-light border-bottom d-flex justify-content-between align-items-start" style="font-size: 12px;">
                         <div>
                             <div class="fw-semibold text-dark" id="shDetDate">-</div>
@@ -269,9 +273,8 @@
                         <table class="table table-sm mb-0" style="font-size: 11.5px; table-layout: fixed; width: 100%;">
                             <thead class="table-light" style="border-bottom: 1px solid #cbd5e1;">
                                 <tr>
-                                    <th style="width: 34%; padding: 4px 6px;">Item Name</th>
-                                    <th style="width: 18%; padding: 4px 6px;">Attr</th>
-                                    <th style="width: 18%; padding: 4px 6px;">Size</th>
+                                    <th style="width: 30%; min-width: 110px; padding: 4px 6px;">Item Name</th>
+                                    <th style="width: 38%; padding: 4px 6px;">Attr</th>
                                     <th class="text-end" style="width: 13%; padding: 4px 6px;">Qty</th>
                                     <th class="text-end" style="width: 17%; padding: 4px 6px;">Price</th>
                                 </tr>
@@ -348,16 +351,34 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('shDetTotal').textContent = parseFloat(rec.total || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         document.getElementById('shDetPayment').textContent = rec.payment || 'Cash';
 
+        const formatAttr = (raw) => {
+            if (!raw || raw === '-') return '-';
+            let val = String(raw).trim();
+            if (/^[A-Za-z0-9+/=]{8,}$/.test(val) && !val.includes(' ')) {
+                try {
+                    const decoded = atob(val);
+                    const obj = JSON.parse(decoded);
+                    if (obj && typeof obj === 'object') {
+                        return Object.entries(obj).map(([k, v]) => `${k}: ${v}`).join(', ');
+                    }
+                } catch (e) {}
+            }
+            return val;
+        };
+
         const tbody = document.getElementById('shDetItemsBody');
-        tbody.innerHTML = (rec.items || []).map(it => `
-            <tr>
-                <td class="fw-semibold text-dark text-truncate" style="padding: 4px 6px;" title="${esc(it.name)}">${esc(it.name)}</td>
-                <td class="text-secondary text-truncate" style="padding: 4px 6px;">${esc(it.attribute)}</td>
-                <td class="text-secondary text-truncate" style="padding: 4px 6px;">${esc(it.size)}</td>
-                <td class="text-end" style="padding: 4px 6px;">${it.qty}</td>
-                <td class="text-end" style="padding: 4px 6px;">${parseFloat(it.price || 0).toFixed(2)}</td>
+        tbody.innerHTML = (rec.items || []).map(it => {
+            const attrText = formatAttr(it.attribute);
+            const itemDesc = it.sales_description || it.description || it.name;
+            return `
+            <tr style="font-size: 16px;">
+                <td class="fw-semibold text-dark" style="padding: 6px 8px; white-space: normal; word-break: break-word;" title="${esc(itemDesc)}">${esc(itemDesc)}</td>
+                <td class="text-secondary" style="padding: 6px 8px; white-space: normal; word-break: break-word;" title="${esc(attrText)}"><span class="badge bg-light text-dark border" style="font-weight:500; font-size: 14px; white-space: normal; text-align: left;">${esc(attrText)}</span></td>
+                <td class="text-end fw-semibold" style="padding: 6px 8px; white-space: nowrap;">${it.qty}</td>
+                <td class="text-end fw-semibold" style="padding: 6px 8px; white-space: nowrap;">${parseFloat(it.price || 0).toFixed(2)}</td>
             </tr>
-        `).join('');
+        `;
+        }).join('');
     }
 
     function toggleDetails() {

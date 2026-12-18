@@ -298,7 +298,7 @@
                     @endphp
                     <tr>
                         <td class="item-name">
-                            {{ \Illuminate\Support\Str::limit($item['item_name'], 30) }}
+                            {{ !empty($item['sales_description']) ? $item['sales_description'] : $item['item_name'] }}
                             @if (!empty($variantStr))
                                 <div class="item-meta mt-1">
                                     {{ $variantStr }}

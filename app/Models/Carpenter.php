@@ -20,6 +20,7 @@ class Carpenter extends Model
         'default_commission_rate',
         'status',
         'notes',
+        'image',
     ];
 
     protected $casts = [
