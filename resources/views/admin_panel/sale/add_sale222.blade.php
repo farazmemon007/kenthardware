@@ -7292,7 +7292,16 @@ $(document).ready(function() {
                 <td class="col-item-name">
                     <strong>${row.itemName}</strong>
                     <div class="qb-row-subtext" style="font-size:11px;">
-                        <span class="text-muted">Unit:</span> <input type="text" class="qb-uom-inline-input" data-uid="${row.uid}" value="${escapeHtml(row.uomName || row.unit || 'Pcs')}" autocomplete="off" title="Click to edit Unit of Measure" style="width: 58px; height: 20px; padding: 0 5px; font-size: 11px; font-weight: 700; color: #2563eb; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center;">
+                        <span class="text-muted">Unit:</span> <select class="qb-uom-inline-select" data-uid="${row.uid}" title="Select Unit of Measure" style="height: 20px; padding: 0 4px; font-size: 11px; font-weight: 700; color: #2563eb; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer;">
+                            ${(() => {
+                                const currentUnit = row.uomName || row.unit || 'Pcs';
+                                const unitNames = (row.uomUnits && row.uomUnits.length > 0)
+                                    ? row.uomUnits.map(u => u.name).filter(Boolean)
+                                    : (Array.isArray(window.qbAllUnitsList) && window.qbAllUnitsList.length ? window.qbAllUnitsList : ['Pcs']);
+                                if (!unitNames.includes(currentUnit)) unitNames.unshift(currentUnit);
+                                return unitNames.map(uName => `<option value="${escapeHtml(uName)}" ${uName === currentUnit ? 'selected' : ''}>${escapeHtml(uName)}</option>`).join('') + `<option value="__custom__">+ Custom...</option>`;
+                            })()}
+                        </select>
                         ${(row.uomRatio && Math.abs(parseFloat(row.uomRatio) - 1) > 0.0001) ? `<span class="badge bg-secondary-subtle text-secondary border font-monospace ms-1" style="font-size:9.5px;">1 ${row.uomName} = ${row.uomRatio} Base</span>` : ''}
                         ${(row.uomUnits && row.uomUnits.length > 1) ? `
                             <button type="button" class="btn btn-xs btn-outline-primary py-0 px-1 ms-1 btn-open-choose-uom-addsale" data-uid="${row.uid}" style="font-size: 10px; height: 18px; line-height: 16px;">
@@ -7760,45 +7769,49 @@ $(document).ready(function() {
         commitInlineSalesDescChange($(this));
     });
 
-    // Inline Unit of Measure Editing
-    function commitInlineUomChange($input) {
-        const uid = $input.data('uid');
-        const row = gridRows.find(r => r.uid === uid);
-        if (!row) return;
-        const val = String($input.val() || '').trim();
-        if (!val) {
-            $input.val(row.uomName || row.unit || 'Pcs');
-            return;
-        }
-        if (val !== (row.uomName || row.unit)) {
-            row.uomName = val;
-            row.unit = val;
-            $input.closest('tr').find('.col-qty span.text-muted').text(val);
-            syncHiddenInputs();
-            if (typeof saveCurrentOrderState === 'function') saveCurrentOrderState();
-        }
-    }
-    $(document).on('focus', '.qb-uom-inline-input', function() {
+    // Inline Unit of Measure Dropdown Selection
+    window.qbAllUnitsList = @json(\App\Models\Unit::orderBy('name')->pluck('name')->values()->all());
+
+    $(document).on('click mousedown', '.qb-uom-inline-select', function(e) {
+        e.stopPropagation();
+    });
+
+    $(document).on('focus', '.qb-uom-inline-select', function() {
         const uid = $(this).data('uid');
         if (uid) activateRowLightweight(uid);
-        const self = this;
-        setTimeout(() => self.select(), 15);
     });
-    $(document).on('click', '.qb-uom-inline-input', function(e) { e.stopPropagation(); });
-    $(document).on('keydown', '.qb-uom-inline-input', function(e) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            commitInlineUomChange($(this));
-            $(this).blur();
-        } else if (e.key === 'Escape') {
-            e.preventDefault();
-            const row = gridRows.find(r => r.uid === $(this).data('uid'));
-            if (row) $(this).val(row.uomName || row.unit || 'Pcs');
-            $(this).blur();
+
+    $(document).on('change', '.qb-uom-inline-select', function(e) {
+        e.stopPropagation();
+        const uid = $(this).data('uid');
+        const row = gridRows.find(r => r.uid === uid);
+        if (!row) return;
+        let val = String($(this).val() || '').trim();
+        if (val === '__custom__') {
+            const customVal = prompt('Enter custom Unit of Measure:', row.uomName || row.unit || 'Pcs');
+            if (!customVal || !customVal.trim()) {
+                $(this).val(row.uomName || row.unit || 'Pcs');
+                return;
+            }
+            val = customVal.trim();
         }
-    });
-    $(document).on('blur', '.qb-uom-inline-input', function() {
-        commitInlineUomChange($(this));
+        if (!val) return;
+
+        row.uomName = val;
+        row.unit = val;
+
+        if (Array.isArray(row.uomUnits)) {
+            const matchedUnit = row.uomUnits.find(u => u && u.name === val);
+            if (matchedUnit) {
+                row.uomRatio = parseFloat(matchedUnit.ratio || 1) || 1;
+                if (matchedUnit.price !== undefined && parseFloat(matchedUnit.price) > 0) {
+                    row.price = parseFloat(matchedUnit.price);
+                }
+            }
+        }
+
+        renderGrid();
+        if (typeof saveCurrentOrderState === 'function') saveCurrentOrderState();
     });
 
     // In-Row Actions: Qty+, Qty-, Remove, Edit, Return (Delegated Listeners)
