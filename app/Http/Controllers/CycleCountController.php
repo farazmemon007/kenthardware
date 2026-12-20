@@ -51,8 +51,9 @@ class CycleCountController extends Controller
             $query->whereBetween('count_date', [Carbon::now()->addWeek()->startOfWeek(), Carbon::now()->addWeek()->endOfWeek()]);
         }
 
-        // Role check: If employee, only show counts assigned to this employee
-        if (Auth::user() && Auth::user()->usertype !== 'admin') {
+        // Role check: If not Admin/Super Admin, only show counts assigned to this user
+        $isAdminOrSuper = $authUser && ($authUser->isSuperAdmin() || $authUser->usertype === 'admin');
+        if (!$isAdminOrSuper) {
             $query->where('assigned_to', Auth::id());
         } elseif ($request->filled('staff_id') && $request->staff_id !== 'all') {
             $query->where('assigned_to', $request->staff_id);
@@ -70,7 +71,7 @@ class CycleCountController extends Controller
         $thisWeekStart = $now->copy()->startOfWeek();
         $thisWeekEnd = $now->copy()->endOfWeek();
 
-        $isStaff = Auth::check() && Auth::user()->usertype !== 'admin';
+        $isStaff = !$isAdminOrSuper;
         $baseStatQuery = CycleCount::query();
         if ($isStaff) {
             $baseStatQuery->where('assigned_to', Auth::id());
