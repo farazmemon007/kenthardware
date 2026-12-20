@@ -25,7 +25,7 @@ class EmployeePortalController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $isAdmin = $user->isSuperAdmin() || $user->usertype === 'admin';
+        $isAdmin = $user->isSuperAdmin();
 
         // Core portal module permissions
         $canCycleCount = $isAdmin || $user->can('cycle_count.view');

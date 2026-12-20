@@ -863,7 +863,7 @@
         {{-- Top Dark Bar --}}
         <div class="img2-top-bar">
             <div class="title-section">
-                @if(Auth::check() && Auth::user()->usertype !== 'admin')
+                @if(Auth::check() && !Auth::user()->isSuperAdmin())
                     <span class="main-title">My Assigned Cycle Counts</span>
                     <span class="badge-pill-role" style="background: #2563eb; color: #ffffff;">Staff Portal · Physical Counting</span>
                 @else
@@ -873,7 +873,7 @@
             </div>
             <div class="d-flex align-items-center" style="gap: 12px;">
                 <div class="concept-note">
-                    @if(Auth::check() && Auth::user()->usertype !== 'admin')
+                    @if(Auth::check() && !Auth::user()->isSuperAdmin())
                         Physical count tasks assigned to you. Click <strong>Start Count</strong> to open the blind count sheet.
                     @else
                         CONCEPT for approval · item names, dates and staff are illustrative
@@ -888,7 +888,7 @@
         {{-- Sub-header Toolbar --}}
         <div class="img2-toolbar">
             <div class="img2-toolbar-left">
-                @if(Auth::check() && Auth::user()->usertype === 'admin')
+                @if(Auth::check() && Auth::user()->isSuperAdmin())
                     <a href="{{ route('cycle_count.create') }}" class="btn-assign-count">
                         + Assign cycle count
                     </a>
@@ -909,7 +909,7 @@
                         </select>
                     </div>
 
-                    @if(Auth::check() && Auth::user()->usertype === 'admin')
+                    @if(Auth::check() && Auth::user()->isSuperAdmin())
                         <div class="filter-inline-select">
                             <span>Staff</span>
                             <select name="staff_id" class="filter-select-input" onchange="document.getElementById('filterFormSchedule').submit()">
@@ -937,7 +937,7 @@
             </div>
 
             <div class="toolbar-right-note">
-                @if(Auth::check() && Auth::user()->usertype !== 'admin')
+                @if(Auth::check() && !Auth::user()->isSuperAdmin())
                     Open your assigned rack/shelf, click <strong>Start Count</strong>, count items blindly, and submit.
                 @else
                     Counts are created on screen 1 <strong>Assign</strong> and appear here at once as "Not started".
@@ -1108,7 +1108,7 @@
                                 <div class="m-exact-prog-fill" style="width: {{ $percent }}%;"></div>
                             </div>
 
-                            @if(Auth::check() && Auth::user()->usertype !== 'admin')
+                            @if(Auth::check() && !Auth::user()->isSuperAdmin())
                                 @if($count->status === 'not_started')
                                     <a href="{{ route('cycle_count.sheet', $count->id) }}" class="m-exact-btn-pill">
                                         <i class="fas fa-play" style="font-size: 11px;"></i> Start Blind Count
@@ -1225,7 +1225,7 @@
                                 @endif
                             </td>
                             <td style="text-align: right; white-space: nowrap;">
-                                @if(Auth::check() && Auth::user()->usertype !== 'admin')
+                                @if(Auth::check() && !Auth::user()->isSuperAdmin())
                                     {{-- STAFF VIEW: Never sees Open Review or Admin Approval Screen --}}
                                     @if($count->status === 'not_started')
                                         <a href="{{ route('cycle_count.sheet', $count->id) }}" class="btn btn-sm btn-primary text-white" style="font-size: 0.78rem; padding: 4px 12px; font-weight: 700; border-radius: 4px;">
@@ -1321,7 +1321,7 @@
 
         {{-- Bottom 4 Explanatory Boxes (Image 2) --}}
         <div class="img2-bottom-grid">
-            @if(Auth::check() && Auth::user()->usertype !== 'admin')
+            @if(Auth::check() && !Auth::user()->isSuperAdmin())
                 <div class="img2-box">
                     <h6>Your Task List</h6>
                     <p>Locations (racks and shelves) assigned to you for physical counting. Click <strong>Start Count</strong> to open your sheet.</p>

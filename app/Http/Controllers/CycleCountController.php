@@ -33,7 +33,7 @@ class CycleCountController extends Controller
     public function index(Request $request)
     {
         $authUser = Auth::user();
-        if ($authUser && !$authUser->isSuperAdmin() && $authUser->usertype !== 'admin' && !$authUser->can('cycle_count.view')) {
+        if ($authUser && !$authUser->isSuperAdmin() && !$authUser->can('cycle_count.view')) {
             abort(403, 'You do not have permission to access Cycle Counts.');
         }
 
@@ -51,8 +51,8 @@ class CycleCountController extends Controller
             $query->whereBetween('count_date', [Carbon::now()->addWeek()->startOfWeek(), Carbon::now()->addWeek()->endOfWeek()]);
         }
 
-        // Role check: If not Admin/Super Admin, only show counts assigned to this user
-        $isAdminOrSuper = $authUser && ($authUser->isSuperAdmin() || $authUser->usertype === 'admin');
+        // Role check: Only Admin / Super Admin role sees all counts; everyone else sees only their own assigned counts
+        $isAdminOrSuper = $authUser && $authUser->isSuperAdmin();
         if (!$isAdminOrSuper) {
             $query->where('assigned_to', Auth::id());
         } elseif ($request->filled('staff_id') && $request->staff_id !== 'all') {
@@ -541,7 +541,7 @@ class CycleCountController extends Controller
         $cycleCount = CycleCount::with(['location', 'counter', 'approver'])->findOrFail($id);
 
         // Security: Employee can only see their assigned count, or admin can inspect
-        if (Auth::user()->usertype !== 'admin' && Auth::id() != $cycleCount->assigned_to) {
+        if (!Auth::user()->isSuperAdmin() && Auth::id() != $cycleCount->assigned_to) {
             abort(403, 'Unauthorized access to this count sheet.');
         }
 
@@ -697,10 +697,10 @@ class CycleCountController extends Controller
         $cycleCount = CycleCount::with(['location', 'counter', 'approver', 'items.product'])->findOrFail($id);
 
         // Security check: Approval screen is strictly for Admin / In-charge, NEVER the counter
-        if (Auth::user()->usertype !== 'admin' && Auth::id() != $cycleCount->approver_id) {
+        if (!Auth::user()->isSuperAdmin() && Auth::id() != $cycleCount->approver_id) {
             abort(403, 'Unauthorized access. Screen 4 (Approval) is strictly for Owner / In-charge only.');
         }
-        if (Auth::user()->usertype !== 'admin' && Auth::id() == $cycleCount->assigned_to) {
+        if (!Auth::user()->isSuperAdmin() && Auth::id() == $cycleCount->assigned_to) {
             abort(403, 'Four-eyes security violation: A counter cannot approve their own count.');
         }
 
