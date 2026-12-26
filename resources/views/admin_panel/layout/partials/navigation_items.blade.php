@@ -90,6 +90,7 @@
                                                                 Warehouse</a></li>
                                                         <li><a href="{{ route('storage_locations.index') }}"><i class="fas fa-layer-group"></i>
                                                                 Racks & Shelves</a></li>
+                                                        <li><a href="{{ route('variant_locations.index') }}"><i class="fas fa-map-pin"></i> Variant Locations</a></li>
                                                     @endcan
                                                     @can('warehouse.stock.view')
                                                         <li><a href="{{ url('warehouse_stocks') }}"><i class="fas fa-boxes"></i>

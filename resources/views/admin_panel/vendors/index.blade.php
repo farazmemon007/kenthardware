@@ -139,23 +139,167 @@
         margin-bottom: 0 !important;
     }
     .datanew thead th {
-        background: #f8fafc;
-        color: #475569;
-        font-size: 0.72rem;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 0.75rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        border-bottom: 1px solid #e2e8f0;
-        padding: 14px 20px;
+        border-bottom: 2px solid #e2e8f0;
+        padding: 12px 16px;
+        white-space: nowrap;
     }
     .datanew tbody td {
-        padding: 14px 20px;
+        padding: 11px 16px;
         vertical-align: middle;
-        font-size: 0.88rem;
+        font-size: 0.9rem;
         border-bottom: 1px solid #f1f5f9;
     }
     .datanew tbody tr:hover {
         background-color: #f8fafc;
+    }
+    .vendor-name-text {
+        font-weight: 700;
+        color: #0f172a;
+        text-transform: capitalize;
+        font-size: 0.94rem;
+    }
+    .vendor-phone-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .vendor-balance-pill {
+        display: inline-flex;
+        align-items: center;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #047857;
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-weight: 700;
+        font-size: 0.86rem;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .vendor-address-text {
+        color: #475569 !important;
+        text-transform: capitalize;
+        font-size: 0.88rem;
+    }
+    .vendor-action-cell {
+        white-space: nowrap;
+    }
+    .vendor-action-wrap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        flex-wrap: nowrap;
+    }
+    .vendor-action-wrap .btn {
+        padding: 5px 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border-radius: 8px;
+        white-space: nowrap;
+        margin: 0;
+    }
+
+    /* Filter Bar */
+    .vendor-filter-bar {
+        padding: 12px 24px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .vendor-filter-search-wrap {
+        position: relative;
+        flex: 1 1 260px;
+        max-width: 420px;
+    }
+    .vendor-filter-search-wrap i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        font-size: 0.85rem;
+        pointer-events: none;
+    }
+    .vendor-filter-input {
+        width: 100%;
+        height: 38px;
+        padding: 6px 12px 6px 34px;
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: #0f172a;
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .vendor-filter-input:focus,
+    .vendor-filter-select:focus {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    .vendor-filter-select {
+        height: 38px;
+        padding: 6px 12px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: #334155;
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        outline: none;
+        min-width: 185px;
+    }
+    .vendor-filter-reset {
+        height: 38px;
+        padding: 0 14px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: #475569;
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+    }
+    .vendor-filter-reset:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: #0f172a;
+    }
+    @media (max-width: 768px) {
+        .vendor-filter-bar {
+            padding: 12px 14px;
+        }
+        .vendor-filter-search-wrap,
+        .vendor-filter-select,
+        .vendor-filter-reset {
+            width: 100%;
+            max-width: none;
+            justify-content: center;
+        }
     }
 
     /* Avatar Circle */
@@ -252,7 +396,7 @@
         </div>
         <div class="vendor-action-hub">
             @can('vendors.create')
-                <button type="button" class="btn-vendor-primary" id="btnAddVendor">
+                <button type="button" class="btn-vendor-primary" id="btnAddVendor" onclick="openNewVendorModal()">
                     <i class="fas fa-plus"></i> Add Vendor
                 </button>
             @endcan
@@ -285,7 +429,27 @@
     <div class="vendor-card">
         <div class="vendor-card-header">
             <div class="fw-bold text-dark"><i class="fas fa-list me-1 text-muted"></i> All Vendors</div>
-            <div class="text-muted small">Showing {{ count($vendors) }} entries</div>
+            <div class="text-muted small" id="vendorShowingCount">Showing {{ count($vendors) }} entries</div>
+        </div>
+
+        {{-- Vendor Filter Bar --}}
+        <div class="vendor-filter-bar">
+            <div class="vendor-filter-search-wrap">
+                <i class="fas fa-search"></i>
+                <input type="text"
+                       id="vendorSearchInput"
+                       class="vendor-filter-input"
+                       placeholder="Search by name, phone, or address..."
+                       autocomplete="off">
+            </div>
+            <select id="vendorBalanceFilter" class="vendor-filter-select" aria-label="Filter by opening balance">
+                <option value="all">All Balances</option>
+                <option value="positive">Opening Balance &gt; 0</option>
+                <option value="zero">Zero Balance</option>
+            </select>
+            <button type="button" id="btnResetVendorFilter" class="vendor-filter-reset">
+                <i class="fas fa-rotate-left"></i> Clear
+            </button>
         </div>
 
         @if (session()->has('success'))
@@ -305,51 +469,62 @@
                         <th class="text-start">Contact Phone</th>
                         <th class="text-start">Opening Balance</th>
                         <th class="text-start">Address</th>
-                        <th class="text-end pe-4" style="width: 140px;">Action</th>
+                        <th class="text-end pe-4" style="width: 170px;">Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($vendors as $key => $v)
-                        <tr>
+                        <tr class="vendor-row"
+                            data-name="{{ strtolower($v->name ?? '') }}"
+                            data-phone="{{ strtolower($v->phone ?? '') }}"
+                            data-address="{{ strtolower($v->address ?? '') }}"
+                            data-balance="{{ (float) $v->opening_balance }}">
                             <td class="text-center fw-bold text-muted">{{ $key + 1 }}</td>
                             <td>
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="vendor-avatar">
                                         {{ strtoupper(substr($v->name, 0, 1)) }}
                                     </div>
-                                    <span class="fw-semibold text-dark">{{ $v->name }}</span>
+                                    <span class="vendor-name-text">{{ $v->name }}</span>
                                 </div>
                             </td>
                             <td>
                                 @if ($v->phone)
-                                    <span class="badge bg-light text-dark border px-2 py-1"><i class="fas fa-phone-alt me-1 text-muted"></i>{{ $v->phone }}</span>
+                                    <span class="vendor-phone-pill"><i class="fas fa-phone-alt text-muted"></i>{{ $v->phone }}</span>
                                 @else
                                     <span class="text-muted small">—</span>
                                 @endif
                             </td>
-                            <td class="fw-bold text-success">
-                                Rs. {{ number_format((float) $v->opening_balance, 2) }}
+                            <td>
+                                <span class="vendor-balance-pill">Rs. {{ number_format((float) $v->opening_balance, 2) }}</span>
                             </td>
-                            <td class="text-secondary small">{{ Str::limit($v->address, 35) ?: '—' }}</td>
-                            <td class="text-end pe-4">
-                                @include('admin_panel.partials.action_buttons', [
-                                    'editRoute' => 'javascript:void(0)',
-                                    'deleteRoute' => url('vendor/delete/' . $v->id),
-                                    'editIsLink' => false,
-                                    'permissions' => [
-                                        'edit' => 'vendors.edit',
-                                        'delete' => 'vendors.delete',
-                                    ],
-                                    'dataId' => $v->id,
-                                ])
+                            <td class="vendor-address-text">{{ Str::limit($v->address, 35) ?: '—' }}</td>
+                            <td class="text-end pe-4 vendor-action-cell">
+                                <div class="vendor-action-wrap">
+                                    @include('admin_panel.partials.action_buttons', [
+                                        'editRoute' => 'javascript:void(0)',
+                                        'deleteRoute' => url('vendor/delete/' . $v->id),
+                                        'editIsLink' => false,
+                                        'permissions' => [
+                                            'edit' => 'vendors.edit',
+                                            'delete' => 'vendors.delete',
+                                        ],
+                                        'dataId' => $v->id,
+                                    ])
+                                </div>
+                                <!-- Hidden inputs for reliable JS edit -->
+                                <input type="hidden" class="v-name" value="{{ $v->name }}">
+                                <input type="hidden" class="v-phone" value="{{ $v->phone }}">
+                                <input type="hidden" class="v-balance" value="{{ $v->opening_balance }}">
+                                <input type="hidden" class="v-address" value="{{ $v->address }}">
                             </td>
-                            <!-- Hidden inputs for reliable JS edit -->
-                            <input type="hidden" class="v-name" value="{{ $v->name }}">
-                            <input type="hidden" class="v-phone" value="{{ $v->phone }}">
-                            <input type="hidden" class="v-balance" value="{{ $v->opening_balance }}">
-                            <input type="hidden" class="v-address" value="{{ $v->address }}">
                         </tr>
                     @endforeach
+                    <tr id="vendorNoMatchRow" style="display: none;">
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-search me-1"></i> No matching vendors found.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -357,7 +532,11 @@
         {{-- Mobile Cards View (< 768px) --}}
         <div class="mobile-vendor-cards">
             @foreach ($vendors as $key => $v)
-                <div class="vendor-mcard">
+                <div class="vendor-mcard"
+                     data-name="{{ strtolower($v->name ?? '') }}"
+                     data-phone="{{ strtolower($v->phone ?? '') }}"
+                     data-address="{{ strtolower($v->address ?? '') }}"
+                     data-balance="{{ (float) $v->opening_balance }}">
                     <div class="vendor-mcard-hdr">
                         <div class="d-flex align-items-center gap-2">
                             <div class="vendor-avatar">
@@ -413,7 +592,7 @@
 
                 <div class="modal-header bg-white px-4 py-3 border-bottom">
                     <h5 class="modal-title fw-bold text-dark" id="modalTitle"><i class="fas fa-truck text-primary me-2"></i>New Vendor</h5>
-                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close close" data-dismiss="modal" data-bs-dismiss="modal" onclick="closeVendorModal()" aria-label="Close" style="background: transparent; border: none; font-size: 1.5rem; line-height: 1; padding: 0 6px; cursor: pointer; opacity: 0.7;">&times;</button>
                 </div>
 
                 <div class="modal-body p-4">
@@ -440,49 +619,156 @@
                 </div>
 
                 <div class="modal-footer bg-light px-4 py-3 border-top">
-                    <button type="button" class="btn btn-outline-secondary px-4 fw-semibold" data-dismiss="modal" style="border-radius: 8px;">Cancel</button>
-                    @can('vendors.create')
+                    <button type="button" class="btn btn-outline-secondary px-4 fw-semibold" data-dismiss="modal" data-bs-dismiss="modal" onclick="closeVendorModal()" style="border-radius: 8px;">Cancel</button>
+                    @canany(['vendors.create', 'vendors.edit'])
                         <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm" style="border-radius: 8px; background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%); border: none;">
                             <i class="fas fa-check me-1"></i> Save Vendor
                         </button>
-                    @endcan
+                    @endcanany
                 </div>
             </form>
         </div>
     </div>
 </div>
 
+<script>
+    window.openVendorModal = function() {
+        var modalEl = document.getElementById('vendorModal');
+        if (!modalEl) return;
+
+        try {
+            if (window.bootstrap && window.bootstrap.Modal) {
+                window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            } else if (window.jQuery && window.jQuery.fn && typeof window.jQuery.fn.modal === 'function') {
+                window.jQuery(modalEl).modal('show');
+            }
+        } catch (e) {
+            console.error('Vendor modal show error:', e);
+        }
+
+        if (!modalEl.classList.contains('show')) {
+            modalEl.style.display = 'block';
+            modalEl.style.backgroundColor = 'rgba(15,23,42,0.55)';
+            modalEl.removeAttribute('aria-hidden');
+            modalEl.setAttribute('aria-modal', 'true');
+            modalEl.classList.add('show');
+            document.body.classList.add('modal-open');
+        }
+    };
+
+    window.closeVendorModal = function() {
+        var modalEl = document.getElementById('vendorModal');
+        if (!modalEl) return;
+
+        try {
+            if (window.bootstrap && window.bootstrap.Modal) {
+                var inst = window.bootstrap.Modal.getInstance(modalEl);
+                if (inst) inst.hide();
+            } else if (window.jQuery && window.jQuery.fn && typeof window.jQuery.fn.modal === 'function') {
+                window.jQuery(modalEl).modal('hide');
+            }
+        } catch (e) {
+            console.error('Vendor modal hide error:', e);
+        }
+
+        modalEl.classList.remove('show');
+        modalEl.style.display = 'none';
+        modalEl.style.backgroundColor = '';
+        modalEl.setAttribute('aria-hidden', 'true');
+        modalEl.removeAttribute('aria-modal');
+        document.querySelectorAll('.modal-backdrop').forEach(function(el) {
+            el.remove();
+        });
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+    };
+
+    window.openNewVendorModal = function() {
+        var form = document.getElementById('vendorForm');
+        if (form) form.reset();
+        var idEl = document.getElementById('vendor_id');
+        if (idEl) idEl.value = '';
+        var titleEl = document.getElementById('modalTitle');
+        if (titleEl) titleEl.innerHTML = '<i class="fas fa-truck text-primary me-2"></i>New Vendor';
+        var balEl = document.getElementById('opening_balance');
+        if (balEl) balEl.readOnly = false;
+        window.openVendorModal();
+    };
+
+    // Real-time Vendor Filter (Desktop Table + Mobile Cards)
+    (function() {
+        var searchInput = document.getElementById('vendorSearchInput');
+        var balanceFilter = document.getElementById('vendorBalanceFilter');
+        var resetBtn = document.getElementById('btnResetVendorFilter');
+        var countEl = document.getElementById('vendorShowingCount');
+        var noMatchRow = document.getElementById('vendorNoMatchRow');
+        var totalVendors = document.querySelectorAll('tr.vendor-row').length;
+
+        function matchesVendor(el, q, balMode) {
+            var name = el.getAttribute('data-name') || '';
+            var phone = el.getAttribute('data-phone') || '';
+            var address = el.getAttribute('data-address') || '';
+            var balance = parseFloat(el.getAttribute('data-balance') || '0') || 0;
+
+            var textMatch = !q || name.indexOf(q) !== -1 || phone.indexOf(q) !== -1 || address.indexOf(q) !== -1;
+            var balMatch = true;
+            if (balMode === 'positive') {
+                balMatch = balance > 0;
+            } else if (balMode === 'zero') {
+                balMatch = balance === 0;
+            }
+            return textMatch && balMatch;
+        }
+
+        function filterVendors() {
+            var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            var balMode = balanceFilter ? balanceFilter.value : 'all';
+            var visibleCount = 0;
+
+            document.querySelectorAll('tr.vendor-row').forEach(function(row) {
+                var show = matchesVendor(row, q, balMode);
+                row.style.display = show ? '' : 'none';
+                if (show) visibleCount++;
+            });
+
+            document.querySelectorAll('.vendor-mcard').forEach(function(card) {
+                var show = matchesVendor(card, q, balMode);
+                card.style.display = show ? '' : 'none';
+            });
+
+            if (countEl) {
+                countEl.textContent = (q || balMode !== 'all')
+                    ? 'Showing ' + visibleCount + ' of ' + totalVendors + ' entries'
+                    : 'Showing ' + totalVendors + ' entries';
+            }
+
+            if (noMatchRow) {
+                noMatchRow.style.display = visibleCount === 0 ? '' : 'none';
+            }
+        }
+
+        if (searchInput) searchInput.addEventListener('input', filterVendors);
+        if (balanceFilter) balanceFilter.addEventListener('change', filterVendors);
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function() {
+                if (searchInput) searchInput.value = '';
+                if (balanceFilter) balanceFilter.value = 'all';
+                filterVendors();
+                if (searchInput) searchInput.focus();
+            });
+        }
+    })();
+</script>
+
 @endsection
 
 @section('js')
 <script>
     $(document).ready(function() {
-        if ($.fn.DataTable.isDataTable('.datanew')) {
-            $('.datanew').DataTable().destroy();
-        }
-        $('.datanew').DataTable({
-            "pageLength": 10,
-            "order": [],
-            "language": {
-                "search": "",
-                "searchPlaceholder": "Search vendors..."
-            },
-            "dom": "<'row mb-3'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
-                "<'row'<'col-sm-12'tr>>" +
-                "<'row mt-3'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-        });
-
-        // Open Modal for Create
-        $('#btnAddVendor').click(function() {
-            $('#vendorForm')[0].reset();
-            $('#vendor_id').val('');
-            $('#modalTitle').html('<i class="fas fa-truck text-primary me-2"></i>New Vendor');
-            $('#opening_balance').prop('readonly', false);
-            $('#vendorModal').modal('show');
-        });
-
         // Edit Vendor
-        $(document).on('click', '.edit-btn', function() {
+        $(document).on('click', '.edit-btn', function(e) {
+            e.preventDefault();
             const $container = $(this).closest('tr, .vendor-mcard');
             const id = $(this).data('id');
 
@@ -498,8 +784,30 @@
             $('#vaddress').val(address);
 
             $('#modalTitle').html('<i class="fas fa-edit text-primary me-2"></i>Edit Vendor');
-            $('#vendorModal').modal('show');
+            window.openVendorModal();
         });
+
+        // Guard DataTable init so errors cannot block modal buttons
+        try {
+            if ($.fn && $.fn.DataTable) {
+                if ($.fn.DataTable.isDataTable('.datanew')) {
+                    $('.datanew').DataTable().destroy();
+                }
+                $('.datanew').DataTable({
+                    "pageLength": 10,
+                    "order": [],
+                    "language": {
+                        "search": "",
+                        "searchPlaceholder": "Search vendors..."
+                    },
+                    "dom": "<'row mb-3'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
+                        "<'row'<'col-sm-12'tr>>" +
+                        "<'row mt-3'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+                });
+            }
+        } catch (e) {
+            console.error('Vendor DataTable init error:', e);
+        }
     });
 </script>
 @endsection

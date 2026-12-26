@@ -96,7 +96,7 @@ class VariantImageController extends Controller
     private function authorizeVariantImageAccess(string $action = 'view'): void
     {
         $user = Auth::user();
-        if (!$user || $user->isSuperAdmin() || $user->usertype === 'admin') {
+        if (!$user || $user->isSuperAdmin()) {
             return;
         }
         $allowed = $action === 'edit'

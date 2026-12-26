@@ -189,7 +189,15 @@ class ProductController extends Controller
             ", [$term, $exactItemNumJson1, $exactItemNumJson2, $term, "{$term}%", "{$term}%", "{$firstToken}%"]);
         }
 
-        $perPage = !empty($productId) ? 50 : (!empty($term) ? 40 : 10);
+        $chunkVariants = $request->boolean('chunk_variants');
+        $vLimit = max(1, min(50, (int) ($request->get('limit', 10) ?: 10)));
+        $vOffset = max(0, (int) ($request->get('offset', 0) ?: 0));
+
+        if ($chunkVariants) {
+            $perPage = min(200, max(50, (int) ceil(($vOffset + $vLimit + 10) / 2)));
+        } else {
+            $perPage = !empty($productId) ? 50 : (!empty($term) ? 40 : 10);
+        }
         $products = $query->paginate($perPage); // Lazy loading
 
         $results = $products->getCollection()->flatMap(function ($p) use ($term, $productId, $searchTokens, $context) {
@@ -420,6 +428,7 @@ class ProductController extends Controller
                         ),
                         'variant_key' => $vKey,
                         'variant_index' => $vIdx,
+                        'storage_location_id' => $vWhRows->first()?->storage_location_id ?? ($v['storage_location_id'] ?? null),
                         'is_active' => isset($v['is_active']) ? (int)$v['is_active'] : 1,
                         'uom_units' => $p->getUomUnitsList(),
                         'uom_sell_unit' => $p->getUomSellUnit(),
@@ -473,6 +482,7 @@ class ProductController extends Controller
                 'uom_units' => $p->getUomUnitsList(),
                 'uom_sell_unit' => $p->getUomSellUnit(),
                 'base_unit_name' => $unitName,
+                'storage_location_id' => $p->warehouseStocks->first()?->storage_location_id ?? null,
             ]];
         });
 
@@ -550,6 +560,19 @@ class ProductController extends Controller
 
                 return 100;
             })->values();
+        }
+
+        if ($chunkVariants) {
+            $totalLoadedVariants = $results->count();
+            $sliced = $results->slice($vOffset, $vLimit)->values();
+            $nextOffset = $vOffset + $sliced->count();
+            $hasMore = ($nextOffset < $totalLoadedVariants) || $products->hasMorePages();
+
+            return response()->json([
+                'results' => $sliced,
+                'pagination' => ['more' => $hasMore],
+                'next_offset' => $nextOffset,
+            ]);
         }
 
         return response()->json([

@@ -187,10 +187,44 @@
             background-color: #f8fafc !important; /* Elegant row hover background */
         }
         
-        /* Table Responsive border fix */
+        /* Table Responsive border fix + Sale List style + Action menu never clipped */
+        .table-responsive,
+        .card,
+        .card-body,
+        .dataTables_wrapper {
+            overflow: visible !important;
+        }
         .table-responsive {
             border-radius: 8px !important;
-            overflow: visible !important;
+        }
+        #purchase-table {
+            width: 100% !important;
+            table-layout: auto !important;
+            font-size: 13px !important;
+        }
+        #purchase-table thead th {
+            padding: 8px 7px !important;
+            font-size: 11.5px !important;
+            white-space: nowrap !important;
+            background: #eff6ff !important;
+            color: #1e3a8a !important;
+            border-bottom: 2px solid #93c5fd !important;
+        }
+        #purchase-table tbody td {
+            padding: 7px 7px !important;
+            font-size: 13px !important;
+            white-space: nowrap !important;
+        }
+        #purchase-table tbody tr:nth-child(even) {
+            background: #f8fafc !important;
+        }
+        #purchase-table tbody tr:hover {
+            background: #eff6ff !important;
+        }
+        #purchase-table .dropdown-menu {
+            z-index: 9999 !important;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15) !important;
+            border-radius: 8px !important;
         }
 
         /* Custom styled controls for inline Bulk Discount Card */
@@ -250,58 +284,94 @@
                 gap: 8px;
             }
         }
+        /* ===== Sale-List look-alike ===== */
+        .main-content .container-fluid.py-4 { padding-top: 8px !important; padding-left: 8px !important; padding-right: 8px !important; }
+        .pl-hdr { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+            background: linear-gradient(90deg,#0f2a4a 0%,#1e3a5f 100%); color:#fff; padding:8px 14px; border-radius:6px 6px 0 0; }
+        .pl-hdr-title { font-size:20px; font-weight:700; display:flex; align-items:center; gap:10px; }
+        .pl-hdr-title i { color:#60a5fa; }
+        .pl-hdr-title span { font-size:14px; font-weight:500; color:#93c5fd; letter-spacing:1px; }
+        .pl-hdr-actions { display:flex; gap:6px; flex-wrap:wrap; }
+        .pl-hbtn { display:inline-flex; align-items:center; gap:6px; padding:6px 16px; border-radius:6px; font-weight:700; font-size:15px; color:#fff !important; text-decoration:none; border:1px solid rgba(0,0,0,.2); }
+        .pl-hbtn-red { background: linear-gradient(180deg,#ef4444,#dc2626); }
+        .pl-hbtn-blue { background: linear-gradient(180deg,#3b82f6,#2563eb); }
+        .pl-hbtn-green { background: linear-gradient(180deg,#22c55e,#16a34a); }
+        .pl-toolbar { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:6px; background:#eef2f7; padding:5px 8px; border:1px solid #d6dee8; border-top:0; overflow-x:auto; }
+        .pl-pills { display:flex; gap:4px; flex-wrap:nowrap; align-items:center; background:transparent; padding:0; border:0; flex-shrink:0; }
+        .pl-pill { display:inline-flex; align-items:center; gap:4px; height:28px; padding:0 9px; background:#fff; border:1px solid #cbd5e1; border-radius:999px; color:#0f172a !important; font-weight:700; font-size:12px; text-decoration:none; white-space:nowrap; }
+        .pl-pill.active { border:2px solid #0f172a; }
+        .premium-card { border-radius:0 0 6px 6px !important; border:1px solid #d6dee8 !important; border-top:0 !important; box-shadow:none !important; }
+        .pl-filter-form { display:flex; flex-wrap:nowrap; align-items:center; gap:4px; margin:0; flex-shrink:0; }
+        .pl-filter-form .form-control, .pl-filter-form .form-select { height:30px !important; padding:0 6px !important; border-radius:6px !important; font-size:12px !important; border:1px solid #cbd5e1 !important; width:auto !important; }
+        .pl-filter-form #quick_filter { width:108px !important; }
+        .pl-filter-form #filter_from_date, .pl-filter-form #filter_to_date { width:95px !important; }
+        .pl-filter-form #filter_bill_no { width:76px !important; }
+        .pl-filter-form #filter_vendor_id { width:115px !important; }
+        .pl-filter-form #btnSearch { background:#1d4ed8 !important; border:1px solid #1e40af !important; color:#fff !important; border-radius:6px !important; height:30px; padding:0 10px; font-size:12px; font-weight:600; white-space:nowrap; display:inline-flex; align-items:center; gap:4px; }
+        .pl-filter-form #btnReset { background:#fff !important; border:1px solid #94a3b8 !important; color:#0f172a !important; border-radius:6px !important; height:30px; padding:0 9px; font-size:12px; font-weight:600; white-space:nowrap; display:inline-flex; align-items:center; gap:4px; }
+        @media (max-width: 1199px) {
+            .pl-toolbar, .pl-pills, .pl-filter-form { flex-wrap:wrap; }
+        }
+        .table-responsive { padding: 0 10px 10px 10px !important; }
+        #purchase-table thead th { background:#fff !important; color:#0f172a !important; font-weight:800 !important; font-size:14px !important; border-bottom:2px solid #cbd5e1 !important; border-top:0 !important; padding:10px 10px !important; }
+        #purchase-table tbody td { font-size:15px !important; padding:12px 10px !important; border-bottom:1px solid #e2e8f0 !important; }
+        #purchase-table tbody tr:nth-child(even) { background:#fff !important; }
+        #purchase-table tbody tr:hover { background:#e0ecfb !important; }
     </style>
 
     <div class="main-content">
         <div class="main-content-inner">
             <div class="container-fluid py-4">
 
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-                    <div>
-                        <h4 class="fw-bold mb-0 text-dark">Purchase Management</h4>
-                        <p class="text-muted mb-0 small">View and manage your purchase invoices</p>
-                    </div>
-                    <div class="purch-hdr-actions">
-                        <a class="btn btn-outline-danger px-3 shadow-sm fw-medium d-inline-flex align-items-center gap-1 justify-content-center"
-                            href="{{ route('purchase.return.index') }}" style="border-radius: 8px;">
-                            <i class="fas fa-undo"></i> Returns
-                        </a>
-
+                @php $pStatus = request('status') ?: 'all'; @endphp
+                {{-- Sale-List style dark header bar --}}
+                <div class="pl-hdr">
+                    <div class="pl-hdr-title"><i class="fas fa-file-invoice"></i> Purchase Management <span>/ INVOICES</span></div>
+                    <div class="pl-hdr-actions">
+                        <a class="pl-hbtn pl-hbtn-red" href="{{ route('purchase.return.index') }}"><i class="fas fa-undo"></i> Returns</a>
                         @can('purchases.create')
-                            <a class="btn btn-success px-3 shadow-sm fw-medium d-inline-flex align-items-center gap-1 justify-content-center"
-                                href="{{ route('purchase.quick_create') }}" style="border-radius: 8px;">
-                                <i class="fas fa-bolt"></i> Quick Purchase
-                            </a>
-                            <a class="btn btn-primary px-3 shadow-sm fw-medium d-inline-flex align-items-center gap-1 justify-content-center"
-                                href="{{ route('add_purchase') }}" style="border-radius: 8px;">
-                                <i class="fas fa-plus"></i> Add Purchase
-                            </a>
+                            <a class="pl-hbtn pl-hbtn-green" href="{{ route('add_purchase') }}"><i class="fas fa-plus"></i> + Add Purchase</a>
                         @endcan
                     </div>
                 </div>
 
-                {{-- Status Filters --}}
-                <div class="mb-4 purch-status-pills">
-                    <a href="{{ route('Purchase.home', ['status' => 'all']) }}"
-                        class="btn btn-sm {{ request('status') == 'all' || !request('status') ? 'btn-secondary' : 'btn-outline-secondary' }} rounded-3 shadow-sm px-3">
-                        All
-                    </a>
-                    <a href="{{ route('Purchase.home', ['status' => 'approved']) }}"
-                        class="btn btn-sm {{ request('status') == 'approved' ? 'btn-success' : 'btn-outline-success' }} rounded-3 shadow-sm px-3">
-                        Approved
-                    </a>
-                    <a href="{{ route('Purchase.home', ['status' => 'draft']) }}"
-                        class="btn btn-sm {{ request('status') == 'draft' ? 'btn-warning text-dark' : 'btn-outline-warning' }} rounded-3 shadow-sm px-3">
-                        Draft
-                    </a>
-                    <a href="{{ route('Purchase.home', ['status' => 'Returned']) }}"
-                        class="btn btn-sm {{ request('status') == 'Returned' ? 'btn-danger' : 'btn-outline-danger' }} rounded-3 shadow-sm px-3">
-                        Returned
-                    </a>
+                {{-- Combined Status Pills + Filter Toolbar (Single Row) --}}
+                <div class="pl-toolbar">
+                    <div class="pl-pills">
+                        <a href="{{ route('Purchase.home', ['status' => 'all']) }}" class="pl-pill {{ $pStatus == 'all' ? 'active' : '' }}">All</a>
+                        <a href="{{ route('Purchase.home', ['status' => 'approved']) }}" class="pl-pill {{ $pStatus == 'approved' ? 'active' : '' }}"><i class="fas fa-check-circle" style="color:#10b981"></i> Approved</a>
+                        <a href="{{ route('Purchase.home', ['status' => 'draft']) }}" class="pl-pill {{ $pStatus == 'draft' ? 'active' : '' }}"><i class="fas fa-pencil-alt" style="color:#eab308"></i> Draft</a>
+                        <a href="{{ route('Purchase.home', ['status' => 'Returned']) }}" class="pl-pill {{ $pStatus == 'Returned' ? 'active' : '' }}"><i class="fas fa-undo" style="color:#ef4444"></i> Returned</a>
+                    </div>
+
+                    <form id="filterForm" class="pl-filter-form" autocomplete="off">
+                        <select id="quick_filter" class="form-select">
+                            <option value="custom">Custom Range</option>
+                            <option value="daily">Daily (Today)</option>
+                            <option value="weekly">Weekly (This Week)</option>
+                            <option value="monthly">Monthly (This Month)</option>
+                            <option value="yearly">Yearly (This Year)</option>
+                        </select>
+                        <input type="text" class="form-control datepicker-custom bg-white" name="from_date" id="filter_from_date" placeholder="From Date">
+                        <input type="text" class="form-control datepicker-custom bg-white" name="to_date" id="filter_to_date" placeholder="To Date">
+                        <input type="text" class="form-control" name="bill_no" id="filter_bill_no" placeholder="PUR-...">
+                        <select class="form-select" name="vendor_id" id="filter_vendor_id">
+                            <option value="">All Vendors</option>
+                            @foreach ($vendors as $v)
+                                <option value="{{ $v->id }}">{{ $v->name }}</option>
+                            @endforeach
+                        </select>
+                        <button type="button" class="btn btn-premium-secondary" id="btnReset">
+                            <i class="fas fa-undo"></i>Reset
+                        </button>
+                        <button type="submit" class="btn btn-premium-primary" id="btnSearch">
+                            <i class="fas fa-search"></i>Search
+                        </button>
+                    </form>
                 </div>
 
                 <div class="card premium-card">
-                    <div class="card-body p-4">
+                    <div class="card-body p-0">
                         @if (session('success'))
                             <div class="alert alert-success d-flex align-items-center gap-2 rounded-3 mb-4">
                                 <i class="fas fa-check-circle"></i>
@@ -310,68 +380,6 @@
                                     aria-label="Close"></button>
                             </div>
                         @endif
-
-                        {{-- AJAX Filter Panel --}}
-                        <div class="card filter-panel mb-4">
-                            <div class="card-body p-0">
-                                <form id="filterForm" class="row g-3 align-items-end" autocomplete="off">
-                                    <div class="col-md-2">
-                                        <label class="form-label mb-1">Quick Filter</label>
-                                        <select id="quick_filter" class="form-select">
-                                            <option value="custom">Custom Range</option>
-                                            <option value="daily">Daily (Today)</option>
-                                            <option value="weekly">Weekly (This Week)</option>
-                                            <option value="monthly">Monthly (This Month)</option>
-                                            <option value="yearly">Yearly (This Year)</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label class="form-label mb-1">From Date</label>
-                                        <input type="text" class="form-control datepicker-custom bg-white" name="from_date" id="filter_from_date" placeholder="dd/mm/yyyy">
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label class="form-label mb-1">To Date</label>
-                                        <input type="text" class="form-control datepicker-custom bg-white" name="to_date" id="filter_to_date" placeholder="dd/mm/yyyy">
-                                    </div>
-                                    <!-- <div class="col-md-2">
-                                        <label class="form-label mb-1">Mobile No</label>
-                                        <input type="text" class="form-control" name="mobile_no" id="filter_mobile_no" placeholder="Search mobile...">
-                                    </div> -->
-                                    <div class="col-md-1">
-                                        <label class="form-label mb-1">Bill#</label>
-                                        <input type="text" class="form-control" name="bill_no" id="filter_bill_no" placeholder="PUR-...">
-                                    </div>
-                                    <div class="col-md-1">
-                                        <label class="form-label mb-1">M.Bill#</label>
-                                        <input type="text" class="form-control" name="reference" id="filter_reference" placeholder="M.Bill...">
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label class="form-label mb-1">Vendor</label>
-                                        <select class="form-select" name="vendor_id" id="filter_vendor_id">
-                                            <option value="">All Vendors</option>
-                                            @foreach ($vendors as $v)
-                                                <option value="{{ $v->id }}">{{ $v->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <!-- <div class="col-md-2">
-                                        <label class="form-label mb-1">Order By</label>
-                                        <select class="form-select" name="order_by" id="filter_order_by">
-                                            <option value="purchase_date">Invoice Date</option>
-                                            <option value="invoice_no">Invoice No</option>
-                                        </select>
-                                    </div> -->
-                                    <div class="col-md-2 d-flex gap-2">
-                                        <button type="button" class="btn btn-premium-secondary w-50" id="btnReset">
-                                            <i class="fas fa-undo me-1"></i>Reset
-                                        </button>
-                                        <button type="submit" class="btn btn-premium-primary w-50" id="btnSearch">
-                                            <i class="fas fa-search me-1"></i>Search
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
 
                         <div class="table-responsive">
                             <table id="purchase-table" class="table table-hover align-middle datanew premium-table" style="width:100%">
@@ -383,7 +391,6 @@
                                         <th class="py-3 text-secondary fw-semibold text-uppercase small">Bill#</th>
                                         <th class="py-3 text-secondary fw-semibold text-uppercase small">Date</th>
                                         <th class="py-3 text-secondary fw-semibold text-uppercase small">Invoice No</th>
-                                        <th class="py-3 text-secondary fw-semibold text-uppercase small">M.Bill</th>
                                         <th class="py-3 text-secondary fw-semibold text-uppercase small">Status</th>
                                         <th class="py-3 text-secondary fw-semibold text-uppercase small">Vendor</th>
                                         <th class="py-3 text-secondary fw-semibold text-uppercase small">Location</th>
@@ -461,6 +468,363 @@
             </div>
         </div>
     </div>
+
+    {{-- Purchase Put-Away (Set Variant Locations) Modal --}}
+    <style>
+        .pa-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
+            z-index: 3200;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .pa-backdrop.open { display: flex; }
+        .pa-modal {
+            width: 100%;
+            max-width: 980px;
+            max-height: 90vh;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .pa-head {
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #1b4273 0%, #123055 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .pa-title { font-size: 1.08rem; font-weight: 800; margin: 0; }
+        .pa-meta { font-size: 0.82rem; color: #cbd5e1; margin-top: 2px; }
+        .pa-close {
+            background: rgba(255,255,255,0.14);
+            border: 1px solid rgba(255,255,255,0.28);
+            color: #ffffff;
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            font-size: 1.3rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .pa-bulk-bar {
+            padding: 11px 20px;
+            background: #f1f5f9;
+            border-bottom: 1px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pa-body {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding: 0;
+        }
+        .pa-table {
+            width: 100%;
+            min-width: 720px;
+            border-collapse: collapse;
+        }
+        .pa-table thead th {
+            background: #f8fafc;
+            color: #334155;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 11px 14px;
+            border-bottom: 2px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+        .pa-table tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            font-size: 0.88rem;
+        }
+        .pa-loc-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .pa-loc-badge.rack { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
+        .pa-loc-badge.shelf { background: #f5f3ff; border: 1px solid #ddd6fe; color: #6d28d9; }
+        .pa-loc-badge.legacy { background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; }
+        .pa-loc-badge.none { background: #fffbeb; border: 1px solid #fcd34d; color: #b45309; }
+        .pa-foot {
+            padding: 13px 20px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .pa-select {
+            height: 35px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: #0f172a;
+            background: #ffffff;
+            outline: none;
+        }
+        .pa-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+        }
+    </style>
+
+    <div class="pa-backdrop" id="purchasePutawayModal" aria-hidden="true">
+        <div class="pa-modal">
+            <div class="pa-head">
+                <div>
+                    <h5 class="pa-title"><i class="fas fa-map-pin me-2"></i>Set Variant Locations (Put-Away)</h5>
+                    <div class="pa-meta" id="paPurchaseMeta">Loading purchase details...</div>
+                </div>
+                <button type="button" class="pa-close" id="paCloseBtn" onclick="closePurchasePutawayModal()" aria-label="Close">&times;</button>
+            </div>
+            <div class="pa-bulk-bar">
+                <div class="fw-bold small text-dark"><i class="fas fa-bolt text-primary me-1"></i> Apply Same Rack / Shelf to All Items:</div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <select id="paBulkSelect" class="pa-select" style="min-width: 240px;"></select>
+                    <button type="button" class="btn btn-sm btn-primary fw-bold px-3" id="paApplyAllBtn" style="height:35px; border-radius:8px;">
+                        Apply to All
+                    </button>
+                </div>
+            </div>
+            <div class="pa-body">
+                <table class="pa-table">
+                    <thead>
+                        <tr>
+                            <th style="width:130px;">Item #</th>
+                            <th>Product &amp; Variant</th>
+                            <th style="width:90px; text-align:right;">Qty</th>
+                            <th style="width:220px;">Current Location</th>
+                            <th style="width:260px;">Assign Rack / Shelf</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paItemsBody">
+                        <tr>
+                            <td colspan="5" style="text-align:center; padding:32px; color:#64748b;">
+                                <i class="fas fa-spinner fa-spin me-1"></i> Loading items...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pa-foot">
+                <button type="button" class="btn btn-outline-secondary fw-semibold px-4" onclick="closePurchasePutawayModal()" style="border-radius:8px;">Close</button>
+                <button type="button" class="btn btn-success fw-bold px-4" id="paSaveAllBtn" style="border-radius:8px;">
+                    <i class="fas fa-save me-1"></i> Save All Locations
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        'use strict';
+
+        var CSRF_TOKEN = @json(csrf_token());
+        var PUTAWAY_BASE = @json(url('purchase'));
+        var activePurchaseId = null;
+        var paItems = [];
+        var paLocations = [];
+
+        function esc(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function buildLocOptions(selectedId, placeholder) {
+            var racks = paLocations.filter(function(l) { return l.type === 'warehouse_rack'; });
+            var shelves = paLocations.filter(function(l) { return l.type === 'shop_shelf'; });
+            var html = '<option value="">' + esc(placeholder || '-- Select Rack / Shelf --') + '</option>';
+            if (racks.length) {
+                html += '<optgroup label="Warehouse Racks">';
+                racks.forEach(function(l) {
+                    var sel = String(selectedId || '') === String(l.id) ? 'selected' : '';
+                    html += '<option value="' + l.id + '" ' + sel + '>' + esc(l.full_display_name) + '</option>';
+                });
+                html += '</optgroup>';
+            }
+            if (shelves.length) {
+                html += '<optgroup label="Shop Shelves">';
+                shelves.forEach(function(l) {
+                    var sel = String(selectedId || '') === String(l.id) ? 'selected' : '';
+                    html += '<option value="' + l.id + '" ' + sel + '>' + esc(l.full_display_name) + '</option>';
+                });
+                html += '</optgroup>';
+            }
+            return html;
+        }
+
+        function renderBadge(item) {
+            if (!item.location_label) {
+                return '<span class="pa-loc-badge none"><i class="fas fa-exclamation-circle"></i> Unassigned</span>';
+            }
+            var cls = item.location_type === 'warehouse_rack' ? 'rack' : (item.location_type === 'shop_shelf' ? 'shelf' : 'legacy');
+            var icon = item.location_type === 'warehouse_rack' ? 'fa-warehouse' : (item.location_type === 'shop_shelf' ? 'fa-store' : 'fa-map-pin');
+            return '<span class="pa-loc-badge ' + cls + '"><i class="fas ' + icon + '"></i> ' + esc(item.location_label) + '</span>';
+        }
+
+        function notify(type, title, text) {
+            if (window.Swal && typeof window.Swal.fire === 'function') {
+                return window.Swal.fire({ icon: type, title: title, text: text });
+            }
+            alert((title ? title + '\n' : '') + (text || ''));
+        }
+
+        window.closePurchasePutawayModal = function() {
+            var modal = document.getElementById('purchasePutawayModal');
+            if (!modal) return;
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+        };
+
+        window.openPurchasePutawayModal = function(purchaseId) {
+            activePurchaseId = purchaseId;
+            var modal = document.getElementById('purchasePutawayModal');
+            var metaEl = document.getElementById('paPurchaseMeta');
+            var bodyEl = document.getElementById('paItemsBody');
+            var bulkSel = document.getElementById('paBulkSelect');
+
+            metaEl.textContent = 'Loading purchase #' + purchaseId + '...';
+            bodyEl.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:32px; color:#64748b;"><i class="fas fa-spinner fa-spin me-1"></i> Loading items...</td></tr>';
+            bulkSel.innerHTML = '<option value="">Loading...</option>';
+            modal.classList.add('open');
+            modal.removeAttribute('aria-hidden');
+
+            fetch(PUTAWAY_BASE + '/' + purchaseId + '/putaway-items', {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var p = data.purchase || {};
+                paItems = Array.isArray(data.items) ? data.items : [];
+                paLocations = Array.isArray(data.locations) ? data.locations : [];
+
+                metaEl.textContent = (p.invoice_no || ('#' + purchaseId)) + '  •  ' + (p.vendor_name || 'N/A') + '  •  ' + (p.purchase_date || '');
+                bulkSel.innerHTML = buildLocOptions('', '-- Choose Rack / Shelf --');
+
+                if (!paItems.length) {
+                    bodyEl.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:28px; color:#64748b;">No items found in this purchase.</td></tr>';
+                    return;
+                }
+
+                bodyEl.innerHTML = paItems.map(function(item, idx) {
+                    return '<tr>' +
+                        '<td><span style="font-family:monospace; font-weight:700; color:#1e3a8a;">' + esc(item.display_code) + '</span></td>' +
+                        '<td><div style="font-weight:700; color:#0f172a;">' + esc(item.product_name) + '</div>' +
+                        '<div style="font-size:0.79rem; color:#475569; font-weight:600;">' + esc(item.variant_label) + '</div></td>' +
+                        '<td style="text-align:right; font-weight:700;">' + esc(item.qty) + ' ' + esc(item.unit) + '</td>' +
+                        '<td>' + renderBadge(item) + '</td>' +
+                        '<td><select class="pa-select pa-row-select w-100" data-idx="' + idx + '">' +
+                        buildLocOptions(item.storage_location_id, '-- Unassigned (Clear) --') +
+                        '</select></td>' +
+                    '</tr>';
+                }).join('');
+            })
+            .catch(function() {
+                bodyEl.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:28px; color:#dc2626;">Failed to load purchase items. Please try again.</td></tr>';
+            });
+        };
+
+        var modalEl = document.getElementById('purchasePutawayModal');
+        if (modalEl) {
+            modalEl.addEventListener('click', function(e) {
+                if (e.target === modalEl) window.closePurchasePutawayModal();
+            });
+        }
+
+        var applyBtn = document.getElementById('paApplyAllBtn');
+        if (applyBtn) {
+            applyBtn.addEventListener('click', function() {
+                var val = document.getElementById('paBulkSelect').value;
+                if (!val) {
+                    notify('warning', 'Select Location', 'Please choose a Rack or Shelf first.');
+                    return;
+                }
+                document.querySelectorAll('.pa-row-select').forEach(function(sel) {
+                    sel.value = val;
+                });
+            });
+        }
+
+        var saveBtn = document.getElementById('paSaveAllBtn');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', function() {
+                if (!activePurchaseId || !paItems.length) return;
+                var assignments = paItems.map(function(item, idx) {
+                    var sel = document.querySelector('.pa-row-select[data-idx="' + idx + '"]');
+                    var val = sel ? sel.value : '';
+                    return {
+                        product_id: item.product_id,
+                        variant_key: item.variant_key,
+                        variant_index: item.variant_index,
+                        storage_location_id: val ? parseInt(val, 10) : null
+                    };
+                });
+
+                saveBtn.disabled = true;
+                var origHtml = saveBtn.innerHTML;
+                saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Saving...';
+
+                fetch(PUTAWAY_BASE + '/' + activePurchaseId + '/putaway-save', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': CSRF_TOKEN,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ assignments: assignments })
+                })
+                .then(async function(r) {
+                    var data = await r.json().catch(function() { return {}; });
+                    if (!r.ok || !data.success) {
+                        throw new Error(data.message || 'Could not save locations.');
+                    }
+                    return data;
+                })
+                .then(function(data) {
+                    notify('success', 'Locations Saved!', data.message || 'All locations updated.');
+                    window.openPurchasePutawayModal(activePurchaseId);
+                })
+                .catch(function(err) {
+                    notify('error', 'Save Failed', err.message || 'Unexpected error.');
+                })
+                .finally(function() {
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = origHtml;
+                });
+            });
+        }
+    })();
+    </script>
 @endsection
 
 @section('js')
@@ -487,6 +851,77 @@
 
             // Initial call
             initDataTable();
+
+            // Action menu never clipped: direct click-based portal to document.body
+            var activePortal = null;
+            function restorePortalMenu() {
+                if (!activePortal) return;
+                var m = activePortal.menu, p = activePortal.parent, t = activePortal.toggle;
+                activePortal = null;
+                if (t) t.setAttribute('aria-expanded', 'false');
+                if (m) {
+                    m.classList.remove('show');
+                    ['display', 'position', 'inset', 'transform', 'margin', 'z-index', 'top', 'left', 'min-width'].forEach(function (k) {
+                        m.style.removeProperty(k);
+                    });
+                    if (p && m.parentNode === document.body) {
+                        p.appendChild(m);
+                    }
+                }
+            }
+            $(document).on('click', '#purchase-table [data-toggle="dropdown"], #purchase-table [data-bs-toggle="dropdown"], #purchase-table .dropdown-toggle', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                var toggle = this;
+                if (activePortal && activePortal.toggle === toggle) {
+                    restorePortalMenu();
+                    return;
+                }
+                restorePortalMenu();
+                var wrap = toggle.closest('.dropdown, .btn-group') || toggle.parentElement;
+                var menu = wrap ? wrap.querySelector('.dropdown-menu') : null;
+                if (!menu) return;
+                activePortal = { menu: menu, parent: wrap, toggle: toggle };
+                toggle.setAttribute('aria-expanded', 'true');
+                document.body.appendChild(menu);
+                menu.classList.add('show');
+                menu.style.setProperty('display', 'block', 'important');
+                menu.style.setProperty('position', 'fixed', 'important');
+                menu.style.setProperty('inset', 'auto', 'important');
+                menu.style.setProperty('transform', 'none', 'important');
+                menu.style.setProperty('margin', '0', 'important');
+                menu.style.setProperty('z-index', '999999', 'important');
+                menu.style.setProperty('min-width', '210px', 'important');
+                var r = toggle.getBoundingClientRect();
+                var mw = menu.offsetWidth || 220;
+                var mh = menu.offsetHeight || 220;
+                var left = Math.max(8, Math.min(r.right - mw, window.innerWidth - mw - 8));
+                var top = (r.bottom + mh + 8 > window.innerHeight) ? Math.max(8, r.top - mh - 4) : r.bottom + 4;
+                menu.style.setProperty('top', top + 'px', 'important');
+                menu.style.setProperty('left', left + 'px', 'important');
+            });
+            $(document).on('click', function (e) {
+                if (!activePortal) return;
+                if (e.target.closest && e.target.closest('.dropdown-menu') === activePortal.menu) {
+                    if (e.target.closest('.dropdown-item')) {
+                        setTimeout(restorePortalMenu, 50);
+                    }
+                    return;
+                }
+                restorePortalMenu();
+            });
+            $(document).on('keydown', function (e) {
+                if (e.key === 'Escape' && activePortal) {
+                    restorePortalMenu();
+                }
+            });
+            window.addEventListener('scroll', function () {
+                if (activePortal) restorePortalMenu();
+            }, true);
+            window.addEventListener('resize', function () {
+                if (activePortal) restorePortalMenu();
+            });
 
             // Submit form via AJAX
             // Quick Filter Logic

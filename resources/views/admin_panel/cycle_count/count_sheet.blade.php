@@ -1196,7 +1196,7 @@
                 <span class="badge-pill-role">Staff screen · blind</span>
             </div>
             <div class="d-flex align-items-center" style="gap:10px;">
-                @if(in_array($cycleCount->status, ['submitted', 'approved']) && Auth::check() && Auth::user()->usertype === 'admin')
+                @if(in_array($cycleCount->status, ['submitted', 'approved']) && Auth::check() && Auth::user()->isSuperAdmin())
                     <a href="{{ route('cycle_count.approve', $cycleCount->id) }}"
                        style="display:inline-flex; align-items:center; gap:5px; background:#dc2626; color:#fff; padding:4px 12px; border-radius:4px; font-size:0.78rem; font-weight:700; text-decoration:none; white-space:nowrap;">
                         <i class="fas fa-tasks"></i> Back to Approval / Review

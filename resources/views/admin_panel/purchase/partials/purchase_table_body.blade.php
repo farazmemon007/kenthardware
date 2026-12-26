@@ -9,7 +9,6 @@
             {{ \Carbon\Carbon::parse($purchase->purchase_date)->format('d/m/Y') }}
         </td>
         <td class="font-monospace text-dark">{{ $purchase->invoice_no }}</td>
-        <td class="font-monospace text-dark small">{{ $purchase->note ?? '-' }}</td>
         <td>
             @if ($purchase->status_purchase == 'draft')
                 <span class="badge badge-warning text-dark border border-warning">Draft</span>
@@ -28,8 +27,29 @@
                 <span class="fw-medium text-dark">{{ $purchase->vendor->name ?? 'N/A' }}</span>
             </div>
         </td>
-        <td class="text-muted small">
-            {{ $purchase->warehouse->warehouse_name ?? 'N/A' }}
+        <td class="text-nowrap">
+            @php
+                $totalLocItems = $purchase->items->count();
+                $setLocItems = 0;
+                foreach ($purchase->items as $it) {
+                    if ($it->product_id && \App\Models\WarehouseStock::where('product_id', $it->product_id)->whereNotNull('storage_location_id')->exists()) {
+                        $setLocItems++;
+                    }
+                }
+            @endphp
+            @if ($totalLocItems > 0 && $setLocItems >= $totalLocItems)
+                <button type="button" onclick="openPurchasePutawayModal({{ $purchase->id }})" class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="cursor:pointer; font-size:12px;" title="Click to manage locations">
+                    <i class="fas fa-check-circle me-1"></i>Location Set
+                </button>
+            @elseif ($setLocItems > 0)
+                <button type="button" onclick="openPurchasePutawayModal({{ $purchase->id }})" class="badge bg-warning-subtle text-dark border border-warning-subtle px-2 py-1" style="cursor:pointer; font-size:12px;" title="Click to set remaining locations">
+                    <i class="fas fa-map-pin me-1"></i>Partial ({{ $setLocItems }}/{{ $totalLocItems }})
+                </button>
+            @else
+                <button type="button" onclick="openPurchasePutawayModal({{ $purchase->id }})" class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1" style="cursor:pointer; font-size:12px;" title="Click to set locations">
+                    <i class="fas fa-clock me-1"></i>Pending
+                </button>
+            @endif
         </td>
 
         <td class="text-end text-dark">
@@ -99,6 +119,12 @@
                     <i class="fas fa-ellipsis-v small me-1"></i> Actions
                 </button>
                 <ul class="dropdown-menu dropdown-menu-right border-0 shadow-lg rounded-3">
+                    <li>
+                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2 text-primary fw-semibold" onclick="openPurchasePutawayModal({{ $purchase->id }})">
+                            <i class="fas fa-map-pin fa-fw"></i> Set Locations (Put-Away)
+                        </button>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
                     @can('purchases.edit')
                         <li>
                             <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{{ route('purchase.edit', $purchase->id) }}">

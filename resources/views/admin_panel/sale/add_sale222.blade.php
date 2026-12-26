@@ -11643,6 +11643,7 @@ $(document).ready(function() {
         if (typeof processSubmission === 'function') {
             processSubmission('booking', function(savedId) {
                 window.open(`{{ url('sales') }}/${savedId}/market-slip?from=pos`, '_blank');
+                if (typeof refreshInvoiceNumber === 'function') refreshInvoiceNumber();
             });
         }
     };

@@ -33,6 +33,7 @@ use App\Http\Controllers\VoucherController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\WarehouseStockController;
 use App\Http\Controllers\StorageLocationController;
+use App\Http\Controllers\VariantLocationController;
 use App\Http\Controllers\CycleCountController;
 use App\Http\Controllers\ZoneController;
 use App\Http\Controllers\PCodeController;
@@ -328,6 +329,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/storage-locations/delete/{id}', [StorageLocationController::class, 'delete'])->name('storage_locations.delete');
     Route::get('/storage-locations/get-json', [StorageLocationController::class, 'getJson'])->name('storage_locations.get_json');
 
+    // Variant Location Manager (Assign / Move Variants to Racks & Shelves)
+    Route::middleware('permission:warehouse.view|warehouse.stock.view|products.edit')->group(function () {
+        Route::get('/variant-locations', [VariantLocationController::class, 'index'])->name('variant_locations.index');
+        Route::get('/variant-locations/list', [VariantLocationController::class, 'list'])->name('variant_locations.list');
+        Route::post('/variant-locations/assign', [VariantLocationController::class, 'assign'])->name('variant_locations.assign');
+        Route::post('/variant-locations/quick-location', [VariantLocationController::class, 'quickCreateLocation'])->name('variant_locations.quick_location');
+    });
+
     // Cycle Count & Physical Inventory Audit
     Route::get('/cycle-count', [CycleCountController::class, 'index'])->name('cycle_count.index');
     Route::get('/cycle-count/assign', [CycleCountController::class, 'create'])->name('cycle_count.create');
@@ -401,6 +410,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/get-price', [ProductController::class, 'getPrice'])->name('get-price');
     Route::get('/purchase/{id}/invoice', [PurchaseController::class, 'Invoice'])->middleware('permission:purchases.view')->name('purchase.invoice');
     Route::get('/purchase/{id}/receipt', [PurchaseController::class, 'receipt'])->middleware('permission:purchases.view')->name('purchase.receipt');
+    Route::get('/purchase/{id}/putaway-items', [PurchaseController::class, 'putawayItems'])->middleware('permission:purchases.view|purchases.edit|warehouse.view|warehouse.stock.view')->name('purchase.putaway.items');
+    Route::post('/purchase/{id}/putaway-save', [PurchaseController::class, 'savePutawayLocations'])->middleware('permission:purchases.edit|purchases.create|warehouse.view|warehouse.stock.view')->name('purchase.putaway.save');
 
     Route::get('purchase/return', [PurchaseController::class, 'purchaseReturnIndex'])->name('purchase.return.index');
     Route::get('purchase/return/{id}/view', [PurchaseController::class, 'viewReturn'])->name('purchase.return.view');

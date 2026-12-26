@@ -392,7 +392,7 @@
                                     $locLabel = $cc->location->code ?? $cc->location->name ?? ('Count #' . $cc->id);
                                     $whLabel = $cc->warehouse->warehouse_name ?? '';
                                     $targetUrl = ($cc->status === 'submitted' && $canCycleCountApprove)
-                                        ? route('cycle_count.approve_screen', $cc->id)
+                                        ? route('cycle_count.approve', $cc->id)
                                         : route('cycle_count.sheet', $cc->id);
                                 @endphp
                                 <a href="{{ $targetUrl }}" class="erp-task-item">

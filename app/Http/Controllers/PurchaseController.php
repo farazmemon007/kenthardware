@@ -190,14 +190,37 @@ class PurchaseController extends Controller
         $Warehouse = Warehouse::get();
         // Filter active Cash and Bank accounts for payment selection
         $accounts = \App\Services\BalanceService::getCashAndBankAccounts();
+        $accounts->load('head');
+        $accounts->each(function ($acc) {
+            $jeNet = (float) \App\Models\JournalEntry::where('account_id', $acc->id)
+                ->selectRaw('COALESCE(SUM(debit - credit), 0) as net')
+                ->value('net');
+            $acc->current_balance = (float) ($acc->opening_balance ?? 0) + $jeNet;
+        });
+
+        $bankAccounts = $accounts->filter(function ($acc) {
+            $headName = $acc->head->name ?? '';
+            return stripos($headName, 'bank') !== false
+                || stripos($acc->title ?? '', 'bank') !== false
+                || strtoupper($acc->account_code ?? '') === 'BANK';
+        })->values();
+
+        $cashAccounts = $accounts->reject(function ($acc) use ($bankAccounts) {
+            return $bankAccounts->contains('id', $acc->id);
+        })->values();
 
         $lastInvoice = Purchase::latest('id')->value('invoice_no');
         $nextInvoice = $lastInvoice
             ? 'PUR-'.str_pad(((int) preg_replace('/[^0-9]/', '', $lastInvoice)) + 1, 3, '0', STR_PAD_LEFT)
             : 'PUR-001';
 
-        // Return new V2 view
-        return view('admin_panel.purchase.add_purchase_v2', compact('Vendor', 'Warehouse', 'Purchase', 'accounts', 'nextInvoice'));
+        $storageLocations = \App\Models\StorageLocation::with(['warehouse', 'branch'])
+            ->orderBy('type')
+            ->orderBy('name')
+            ->get();
+
+        // Return QuickBooks POS-style Purchase Invoice / Order view
+        return view('admin_panel.purchase.add_purchase_qb', compact('Vendor', 'Warehouse', 'Purchase', 'accounts', 'cashAccounts', 'bankAccounts', 'nextInvoice', 'storageLocations'));
     }
     public function quickCreate()
     {
@@ -744,6 +767,8 @@ class PurchaseController extends Controller
             $stockService = app(\App\Services\StockService::class);
             $uomNames = (array) $request->input('uom_name', []);
             $uomRatios = (array) $request->input('uom_ratio', []);
+            $storageLocationIds = (array) $request->input('storage_location_id', []);
+            $pendingLocationAssignments = [];
 
             foreach ($pids as $i => $pid) {
                 $pid = (int) ($pid ?? 0);
@@ -845,6 +870,16 @@ class PurchaseController extends Controller
                     'width' => $widths[$i] ?? null,
                 ]);
 
+                $rawLocId = $storageLocationIds[$i] ?? null;
+                if (! empty($rawLocId) && is_numeric($rawLocId)) {
+                    $pendingLocationAssignments[] = [
+                        'product_id' => $pid,
+                        'warehouse_id' => $warehouseId,
+                        'color' => $pColorVal,
+                        'storage_location_id' => (int) $rawLocId,
+                    ];
+                }
+
                 $subtotal += $lineTotal;
             }
 
@@ -918,6 +953,90 @@ class PurchaseController extends Controller
                         }
                     } catch (\Throwable $e) {
                         \Log::error('Purchase Payment Processing Error: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
+                    }
+                }
+            }
+
+            // Sync per-item Rack / Shelf storage location assignments (both WarehouseStock & Product JSON)
+            if (! empty($pendingLocationAssignments)) {
+                $locCache = \App\Models\StorageLocation::with(['warehouse', 'branch'])
+                    ->whereIn('id', array_unique(array_column($pendingLocationAssignments, 'storage_location_id')))
+                    ->get()
+                    ->keyBy('id');
+
+                foreach ($pendingLocationAssignments as $assign) {
+                    $loc = $locCache->get($assign['storage_location_id']);
+                    if (! $loc) {
+                        continue;
+                    }
+
+                    $prod = Product::find($assign['product_id']);
+                    if (! $prod) {
+                        continue;
+                    }
+
+                    $targetVKey = 'default';
+                    $decodedVariant = null;
+                    if (! empty($assign['color'])) {
+                        $b64 = base64_decode($assign['color'], true);
+                        $parsedV = ($b64 !== false) ? json_decode($b64, true) : json_decode($assign['color'], true);
+                        if (is_array($parsedV)) {
+                            $decodedVariant = $parsedV;
+                            $targetVKey = ! empty($parsedV['variant_key'])
+                                ? (string) $parsedV['variant_key']
+                                : $stockService->buildVariantKey($parsedV, isset($parsedV['variant_index']) ? (int) $parsedV['variant_index'] : null);
+                        }
+                    }
+
+                    // Update matching WarehouseStock row (prefer current warehouse, fallback to same variant)
+                    $ws = WarehouseStock::where('product_id', $prod->id)
+                        ->where('warehouse_id', $assign['warehouse_id'])
+                        ->where(function ($q) use ($targetVKey) {
+                            $q->where('variant_key', $targetVKey);
+                            if ($targetVKey === 'default') {
+                                $q->orWhereNull('variant_key')->orWhere('variant_key', '');
+                            }
+                        })
+                        ->first();
+
+                    if (! $ws) {
+                        $ws = WarehouseStock::where('product_id', $prod->id)
+                            ->where(function ($q) use ($targetVKey) {
+                                $q->where('variant_key', $targetVKey);
+                                if ($targetVKey === 'default') {
+                                    $q->orWhereNull('variant_key')->orWhere('variant_key', '');
+                                }
+                            })
+                            ->first();
+                    }
+
+                    if ($ws) {
+                        $ws->storage_location_id = $loc->id;
+                        $ws->save();
+                    }
+
+                    // Sync variant JSON metadata so Product, Variant Images, and Cycle Count stay aligned
+                    if ($decodedVariant !== null && ! empty($prod->color)) {
+                        $variants = is_string($prod->color) ? json_decode($prod->color, true) : $prod->color;
+                        if (is_array($variants) && count($variants) > 0 && isset($variants[0]) && is_array($variants[0])) {
+                            $matched = false;
+                            foreach ($variants as $vIdx => &$vRow) {
+                                $rowKey = $stockService->buildVariantKey($vRow, $vIdx);
+                                $idxMatch = isset($decodedVariant['variant_index']) && (int) $decodedVariant['variant_index'] === $vIdx;
+                                if ($rowKey === $targetVKey || $idxMatch) {
+                                    $vRow['storage_location_id'] = $loc->id;
+                                    $vRow['location'] = $loc->full_display_name;
+                                    $vRow['rack_shelf'] = $loc->name;
+                                    $matched = true;
+                                    break;
+                                }
+                            }
+                            unset($vRow);
+                            if ($matched) {
+                                $prod->color = json_encode($variants);
+                                $prod->save();
+                            }
+                        }
                     }
                 }
             }
@@ -2385,5 +2504,261 @@ class PurchaseController extends Controller
     {
         $return = \App\Models\PurchaseReturn::with(['vendor', 'warehouse', 'items.product'])->findOrFail($id);
         return view('admin_panel.purchase.purchase_return.show', compact('return'));
+    }
+
+    /**
+     * Fetch purchased items and available storage locations for the Put-Away modal.
+     */
+    public function putawayItems($id)
+    {
+        $purchase = Purchase::with([
+            'vendor',
+            'items.product.warehouseStocks.storageLocation.warehouse',
+            'items.product.warehouseStocks.storageLocation.branch',
+        ])->findOrFail($id);
+
+        $stockService = app(\App\Services\StockService::class);
+        $locations = \App\Models\StorageLocation::with(['warehouse', 'branch'])
+            ->orderBy('type')
+            ->orderBy('name')
+            ->get();
+
+        $locationsById = $locations->keyBy('id');
+        $itemsPayload = [];
+
+        foreach ($purchase->items as $item) {
+            $product = $item->product;
+            if (! $product) {
+                continue;
+            }
+
+            $vKey = 'default';
+            $vIdx = null;
+            $variantLabel = 'Standard';
+            $itemNumber = trim((string) ($item->item_number ?: ($product->item_number ?? '')));
+            $serialNo = '';
+
+            if (! empty($item->color)) {
+                $b64 = base64_decode($item->color, true);
+                $decoded = ($b64 !== false) ? json_decode($b64, true) : json_decode($item->color, true);
+                if (is_array($decoded)) {
+                    $vIdx = isset($decoded['variant_index']) ? (int) $decoded['variant_index'] : null;
+                    $vKey = ! empty($decoded['variant_key'])
+                        ? (string) $decoded['variant_key']
+                        : $stockService->buildVariantKey($decoded, $vIdx);
+
+                    $cPart = (isset($decoded['color']) && $decoded['color'] !== '-') ? trim((string) $decoded['color']) : '';
+                    $sPart = (isset($decoded['size']) && $decoded['size'] !== '-') ? trim((string) $decoded['size']) : '';
+                    $attrParts = array_filter([$cPart, $sPart], fn ($x) => $x !== '');
+                    if (! empty($attrParts)) {
+                        $variantLabel = implode(' / ', $attrParts);
+                    } elseif (! empty($decoded['name']) && $decoded['name'] !== $product->item_name) {
+                        $variantLabel = trim((string) $decoded['name']);
+                    }
+
+                    if ($itemNumber === '') {
+                        $itemNumber = trim((string) ($decoded['item_number'] ?? ($decoded['item_no'] ?? '')));
+                    }
+                    $serialNo = trim((string) ($decoded['serial_no'] ?? ''));
+                }
+            }
+
+            // Locate matching variant index inside product JSON if missing
+            $jsonLocId = null;
+            $legacyLocText = '';
+            if (! empty($product->color)) {
+                $pVariants = is_string($product->color) ? json_decode($product->color, true) : $product->color;
+                if (is_array($pVariants) && count($pVariants) > 0 && isset($pVariants[0]) && is_array($pVariants[0])) {
+                    foreach ($pVariants as $idx => $pv) {
+                        $pk = $stockService->buildVariantKey($pv, $idx);
+                        if ($pk === $vKey || ($vIdx !== null && $vIdx === $idx)) {
+                            $vIdx = $idx;
+                            $jsonLocId = ! empty($pv['storage_location_id']) ? (int) $pv['storage_location_id'] : null;
+                            $legacyLocText = trim((string) ($pv['location'] ?? ($pv['rack_shelf'] ?? '')));
+                            if ($serialNo === '') {
+                                $serialNo = trim((string) ($pv['serial_no'] ?? ''));
+                            }
+                            if ($itemNumber === '') {
+                                $itemNumber = trim((string) ($pv['item_number'] ?? ($pv['item_no'] ?? '')));
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+
+            $ws = $product->warehouseStocks->first(function ($row) use ($vKey) {
+                if ($vKey === 'default') {
+                    return $row->variant_key === 'default' || $row->variant_key === null || $row->variant_key === '';
+                }
+                return $row->variant_key === $vKey;
+            });
+
+            $locId = $ws?->storage_location_id ? (int) $ws->storage_location_id : $jsonLocId;
+            $locObj = $locId ? ($ws?->storageLocation ?: $locationsById->get($locId)) : null;
+
+            $codeParts = array_values(array_unique(array_filter([$itemNumber, $serialNo], fn ($x) => $x !== '')));
+            $displayCode = ! empty($codeParts) ? implode(' / ', $codeParts) : '-';
+
+            $itemsPayload[] = [
+                'purchase_item_id' => $item->id,
+                'product_id' => $product->id,
+                'variant_key' => $vKey,
+                'variant_index' => $vIdx,
+                'display_code' => $displayCode,
+                'product_name' => $product->item_name,
+                'variant_label' => $variantLabel,
+                'qty' => (float) $item->qty,
+                'unit' => (string) ($item->uom_name ?: ($item->unit ?: 'Pcs')),
+                'storage_location_id' => $locObj?->id,
+                'location_label' => $locObj ? $locObj->full_display_name : ($legacyLocText !== '' ? $legacyLocText : null),
+                'location_type' => $locObj ? $locObj->type : ($legacyLocText !== '' ? 'legacy' : null),
+            ];
+        }
+
+        $locationsPayload = $locations->map(function ($l) {
+            return [
+                'id' => $l->id,
+                'type' => $l->type,
+                'full_display_name' => $l->full_display_name,
+            ];
+        })->values();
+
+        return response()->json([
+            'purchase' => [
+                'id' => $purchase->id,
+                'invoice_no' => $purchase->invoice_no,
+                'vendor_name' => $purchase->vendor->name ?? 'N/A',
+                'purchase_date' => $purchase->purchase_date ? \Carbon\Carbon::parse($purchase->purchase_date)->format('d M Y') : '-',
+                'status' => $purchase->status_purchase,
+            ],
+            'items' => $itemsPayload,
+            'locations' => $locationsPayload,
+        ]);
+    }
+
+    /**
+     * Save bulk Rack / Shelf locations assigned to items of a purchase invoice/order.
+     */
+    public function savePutawayLocations(Request $request, $id)
+    {
+        $purchase = Purchase::findOrFail($id);
+
+        $validated = $request->validate([
+            'assignments' => 'required|array|min:1',
+            'assignments.*.product_id' => 'required|exists:products,id',
+            'assignments.*.variant_key' => 'nullable|string|max:191',
+            'assignments.*.variant_index' => 'nullable|integer|min:0',
+            'assignments.*.storage_location_id' => 'nullable|exists:storage_locations,id',
+        ]);
+
+        $stockService = app(\App\Services\StockService::class);
+        $defaultWarehouseId = $purchase->warehouse_id ?: Warehouse::value('id');
+        $locIds = array_values(array_unique(array_filter(array_column($validated['assignments'], 'storage_location_id'))));
+        $locCache = ! empty($locIds)
+            ? \App\Models\StorageLocation::with(['warehouse', 'branch'])->whereIn('id', $locIds)->get()->keyBy('id')
+            : collect();
+
+        $updatedCount = 0;
+
+        DB::transaction(function () use ($validated, $locCache, $stockService, $defaultWarehouseId, &$updatedCount) {
+            $grouped = [];
+            foreach ($validated['assignments'] as $row) {
+                $grouped[(int) $row['product_id']][] = $row;
+            }
+
+            foreach ($grouped as $productId => $rows) {
+                $product = Product::find($productId);
+                if (! $product) {
+                    continue;
+                }
+
+                $variants = [];
+                $hasJsonVariants = false;
+                if (! empty($product->color)) {
+                    $parsed = is_string($product->color) ? json_decode($product->color, true) : $product->color;
+                    if (is_array($parsed) && count($parsed) > 0 && isset($parsed[0]) && is_array($parsed[0])) {
+                        $variants = $parsed;
+                        $hasJsonVariants = true;
+                    }
+                }
+                $jsonDirty = false;
+
+                foreach ($rows as $row) {
+                    $vKey = trim((string) ($row['variant_key'] ?? 'default'));
+                    if ($vKey === '') {
+                        $vKey = 'default';
+                    }
+                    $vIdx = isset($row['variant_index']) && $row['variant_index'] !== null ? (int) $row['variant_index'] : null;
+                    $locId = ! empty($row['storage_location_id']) ? (int) $row['storage_location_id'] : null;
+                    $loc = $locId ? $locCache->get($locId) : null;
+
+                    // Sync WarehouseStock row
+                    $ws = WarehouseStock::where('product_id', $product->id)
+                        ->where(function ($q) use ($vKey) {
+                            $q->where('variant_key', $vKey);
+                            if ($vKey === 'default') {
+                                $q->orWhereNull('variant_key')->orWhere('variant_key', '');
+                            }
+                        })
+                        ->first();
+
+                    if ($ws) {
+                        $update = ['storage_location_id' => $loc?->id];
+                        if ($loc && $loc->type === 'warehouse_rack' && $loc->warehouse_id) {
+                            $update['warehouse_id'] = (int) $loc->warehouse_id;
+                        }
+                        $ws->update($update);
+                    } elseif ($defaultWarehouseId) {
+                        $targetWhId = ($loc && $loc->type === 'warehouse_rack' && $loc->warehouse_id)
+                            ? (int) $loc->warehouse_id
+                            : (int) $defaultWarehouseId;
+                        WarehouseStock::create([
+                            'warehouse_id' => $targetWhId,
+                            'product_id' => $product->id,
+                            'variant_key' => $vKey,
+                            'variant_name' => $product->item_name,
+                            'quantity' => 0,
+                            'total_pieces' => 0,
+                            'storage_location_id' => $loc?->id,
+                        ]);
+                    }
+
+                    // Sync product JSON metadata
+                    if ($hasJsonVariants) {
+                        foreach ($variants as $idx => &$pv) {
+                            $pk = $stockService->buildVariantKey($pv, $idx);
+                            if ($pk === $vKey || ($vIdx !== null && $vIdx === $idx)) {
+                                if ($loc) {
+                                    $pv['storage_location_id'] = $loc->id;
+                                    $pv['location'] = $loc->full_display_name;
+                                    $pv['rack_shelf'] = $loc->name;
+                                } else {
+                                    unset($pv['storage_location_id']);
+                                    $pv['location'] = '';
+                                    $pv['rack_shelf'] = '';
+                                }
+                                $jsonDirty = true;
+                                break;
+                            }
+                        }
+                        unset($pv);
+                    }
+
+                    $updatedCount++;
+                }
+
+                if ($jsonDirty) {
+                    $product->color = json_encode($variants);
+                    $product->save();
+                }
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => "Saved Rack / Shelf locations for {$updatedCount} item(s) of {$purchase->invoice_no}.",
+            'updated_count' => $updatedCount,
+        ]);
     }
 }

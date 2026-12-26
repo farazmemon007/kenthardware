@@ -280,7 +280,9 @@
                         }
                     }
 
-                    if ($variantNameDisplay !== '') {
+                    if (!empty($variantDetails)) {
+                        $fullItemTitle = $baseProductName . ' (' . implode(' | ', $variantDetails) . ')';
+                    } elseif ($variantNameDisplay !== '') {
                         if (stripos($variantNameDisplay, $baseProductName) !== false) {
                             $fullItemTitle = $variantNameDisplay;
                         } else {
@@ -288,10 +290,6 @@
                         }
                     } else {
                         $fullItemTitle = $baseProductName;
-                    }
-
-                    if (!empty($variantDetails)) {
-                        $fullItemTitle .= ' (' . implode(' | ', $variantDetails) . ')';
                     }
                 @endphp
                 <tr>
@@ -367,7 +365,6 @@
 
     <div class="footer">
         <p>Purchase Record</p>
-        <p style="font-size: 9px;">Software by: Antigravity AI</p>
     </div>
 
 </body>
