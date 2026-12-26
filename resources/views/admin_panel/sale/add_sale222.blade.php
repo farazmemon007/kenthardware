@@ -7354,7 +7354,7 @@ $(document).ready(function() {
                                 <button type="button" class="qb-row-btn btn-row-edit" title="Edit row details"><i class="fas fa-edit"></i> Edit</button>
                                 <button type="button" class="qb-row-btn btn-row-return-item" title="Toggle item as return"><i class="fas fa-undo"></i> Return Item</button>
                             </div>
-                            ${combinedPCode ? `<div class="text-dark font-monospace text-center flex-grow-1" style="font-size: 14px; font-weight: 600;">P-Code: <strong>${escapeHtml(combinedPCode)}</strong></div>` : ''}
+                            ${combinedPCode ? `<div class="text-dark font-monospace text-center flex-grow-1" style="font-size: 14px; font-weight: 600;"><strong>${escapeHtml(combinedPCode)}</strong></div>` : ''}
                             <div class="d-flex align-items-center gap-2">
                                 <button type="button" class="qb-row-btn btn-row-qty-price-disc" title="Edit Qty / Price / Discount">Qty/Price/Discount</button>
                                 <button type="button" class="qb-row-btn btn-row-qty-plus" style="background: linear-gradient(180deg, #10b981 0%, #059669 100%); border-color: #047857;" title="Increase Quantity (+1)"><i class="fas fa-plus"></i> Qty+</button>
@@ -11032,27 +11032,25 @@ $(document).ready(function() {
                 }
 
                 if (isInsufficientStock) {
+                    const hasOtherWh = msg.toLowerCase().includes('available in');
                     Swal.fire({
-                        title: 'Insufficient Stock Warning',
+                        title: hasOtherWh ? 'Stock Available in Another Warehouse' : 'Insufficient Stock Warning',
                         html: `
                             <div class="text-center py-1">
-                                <div class="alert alert-warning py-2 px-3 text-dark fw-bold mb-3 text-start" style="font-size: 13px; border-radius: 6px; background-color: #fff3cd; border: 1px solid #ffeeba;">
-                                    <i class="fas fa-exclamation-triangle text-warning me-2"></i> ${msg}
+                                <div class="alert ${hasOtherWh ? 'alert-info' : 'alert-warning'} py-2 px-3 text-dark fw-bold mb-3 text-start" style="font-size: 13px; border-radius: 6px;">
+                                    <i class="fas ${hasOtherWh ? 'fa-warehouse text-primary' : 'fa-exclamation-triangle text-warning'} me-2"></i> ${msg}
                                 </div>
                                 <div style="font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 5px;">
-                                    Aapke paas inventory me stock mojood nahi hai.
+                                    ${hasOtherWh ? 'Is warehouse mein stock nahi/kam hai, doosre warehouse mein maujood hai.' : 'Aapke paas inventory me stock mojood nahi hai.'}
                                 </div>
-                                <div style="font-size: 14px; font-weight: 700; color: #dc2626;">
-                                    Do you still want to sell?
-                                </div>
-                                <div class="text-muted small mt-2" style="font-size: 11px;">
-                                    If you click <strong>Yes, Sell Anyway</strong>, negative stock will be recorded and the sale will be confirmed.
+                                <div style="font-size: 14px; font-weight: 700; color: ${hasOtherWh ? '#16a34a' : '#dc2626'};">
+                                    ${hasOtherWh ? 'Kya aap wahan se sale karna chahte hain?' : 'Do you still want to sell?'}
                                 </div>
                             </div>
                         `,
-                        icon: 'warning',
+                        icon: hasOtherWh ? 'question' : 'warning',
                         showCancelButton: true,
-                        confirmButtonText: '<i class="fas fa-check-circle me-1"></i> Yes, Sell Anyway',
+                        confirmButtonText: hasOtherWh ? '<i class="fas fa-check-circle me-1"></i> Yes, Sell From There' : '<i class="fas fa-check-circle me-1"></i> Yes, Sell Anyway',
                         cancelButtonText: '<i class="fas fa-times-circle me-1"></i> No, Cancel',
                         confirmButtonColor: '#16a34a',
                         cancelButtonColor: '#64748b',

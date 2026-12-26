@@ -2683,6 +2683,22 @@ class SaleController extends Controller
                 if ((float) $shopStock->total_pieces < $qtyPieces && !$allowNegative) {
                     $availFormatted = number_format(max(0, (float) $shopStock->total_pieces), 3);
                     $unitLabel = in_array($productMode, ['by_kg', 'by_gm']) ? 'Kg' : ($product->unit->name ?? 'Pcs');
+
+                    // Check if another warehouse has stock for this product/variant
+                    $altStocks = WarehouseStock::where('product_id', $item->product_id)
+                        ->where('warehouse_id', '!=', $shopWhId)
+                        ->where('total_pieces', '>', 0)
+                        ->orderByDesc('total_pieces')
+                        ->get();
+
+                    if ($altStocks->isNotEmpty()) {
+                        $whList = $altStocks->map(function ($s) use ($unitLabel) {
+                            $wName = Warehouse::find($s->warehouse_id)?->warehouse_name ?? "Warehouse #{$s->warehouse_id}";
+                            return $wName . ' (' . rtrim(rtrim(number_format((float) $s->total_pieces, 2, '.', ''), '0'), '.') . ' ' . $unitLabel . ')';
+                        })->implode(', ');
+                        throw new \Exception('Insufficient stock for ' . $item->product_name . ' in current warehouse (' . $availFormatted . ' ' . $unitLabel . '). Stock available in ' . $whList . '.');
+                    }
+
                     throw new \Exception('Insufficient stock for ' . $item->product_name . '. Available across all locations: ' . $availFormatted . ' ' . $unitLabel);
                 }
 
