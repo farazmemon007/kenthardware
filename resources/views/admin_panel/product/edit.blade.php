@@ -9213,59 +9213,69 @@
 
 
 
-        window.renderLocationSelectHtml = function(currentVal, type, whId) {
-
+        window.buildLocationOptionsHtml = function(currentVal, type, whId) {
             type = type || 'warehouse';
-
             var locs = window.getFilteredStorageLocationsFor(type, whId);
-
             var placeholder = (type === 'shop') ? 'Select Shelf' : 'Select Rack';
 
-
-
             var optionsHtml = '<option value="">-- ' + placeholder + ' --</option>';
-
             var hasCurrent = false;
 
-
-
             locs.forEach(function(loc) {
-
                 var val = loc.name;
-
                 var isSelected = (currentVal && String(currentVal).trim().toLowerCase() === String(val).trim().toLowerCase());
-
                 if (isSelected) hasCurrent = true;
-
                 var label = loc.name + (loc.code ? ' (' + loc.code + ')' : '');
-
                 optionsHtml += '<option value="' + escapeHtml(val) + '" ' + (isSelected ? 'selected' : '') + '>' + escapeHtml(label) + '</option>';
-
             });
 
-
-
             if (currentVal && !hasCurrent && String(currentVal).trim() !== '' && currentVal !== '__custom__' && currentVal !== '__create_new__') {
-
                 optionsHtml += '<option value="' + escapeHtml(currentVal) + '" selected>' + escapeHtml(currentVal) + ' (Custom)</option>';
-
             }
 
-
-
             var createLabel = (type === 'shop') ? '+ Create New Shelf...' : '+ Create New Rack...';
-
             optionsHtml += '<option value="__create_new__" style="color: #2563eb; font-weight: bold;">' + createLabel + '</option>';
-
-
-
-            return '<select class="form-select form-select-sm variant-location-input" name="variant_location[]">' +
-
-                optionsHtml +
-
-            '</select>';
-
+            return optionsHtml;
         };
+
+        // Lazy-render only placeholder + current selected option to avoid 80k+ <option> DOM nodes on large variant matrices
+        window.renderLocationSelectHtml = function(currentVal, type, whId) {
+            type = type || 'warehouse';
+            var placeholder = (type === 'shop') ? 'Select Shelf' : 'Select Rack';
+            var valStr = (currentVal !== undefined && currentVal !== null) ? String(currentVal).trim() : '';
+            var whAttr = (whId !== undefined && whId !== null && whId !== '') ? escapeHtml(String(whId)) : '';
+
+            var optionsHtml = '<option value="">-- ' + placeholder + ' --</option>';
+            if (valStr !== '' && valStr !== '__custom__' && valStr !== '__create_new__') {
+                optionsHtml += '<option value="' + escapeHtml(valStr) + '" selected>' + escapeHtml(valStr) + '</option>';
+            }
+
+            return '<select class="form-select form-select-sm variant-location-input" name="variant_location[]" ' +
+                'data-lazy-loc="1" data-loc-type="' + escapeHtml(type) + '" data-loc-wh="' + whAttr + '" data-loc-val="' + escapeHtml(valStr) + '">' +
+                optionsHtml +
+            '</select>';
+        };
+
+        window.populateLazyLocationSelect = function(sel) {
+            if (!sel || sel.getAttribute('data-lazy-loc') !== '1') return;
+            var type = sel.getAttribute('data-loc-type') || 'warehouse';
+            var whId = sel.getAttribute('data-loc-wh') || '';
+            var curVal = sel.value || sel.getAttribute('data-loc-val') || '';
+            sel.innerHTML = window.buildLocationOptionsHtml(curVal, type, whId || null);
+            sel.removeAttribute('data-lazy-loc');
+        };
+
+        if (!window._lazyLocBound) {
+            window._lazyLocBound = true;
+            document.addEventListener('mousedown', function(e) {
+                var sel = e.target && e.target.closest ? e.target.closest('select.variant-location-input[data-lazy-loc="1"]') : null;
+                if (sel) window.populateLazyLocationSelect(sel);
+            }, true);
+            document.addEventListener('focus', function(e) {
+                var sel = e.target && e.target.closest ? e.target.closest('select.variant-location-input[data-lazy-loc="1"]') : null;
+                if (sel) window.populateLazyLocationSelect(sel);
+            }, true);
+        }
 
 
 
@@ -15061,6 +15071,7 @@
 
 
 
+                const frag = document.createDocumentFragment();
                 combos.forEach((combo, idx) => {
 
                     const isBase = (idx === firstActiveIdx) ? 1 : 0;
@@ -15315,7 +15326,7 @@
 
                     `;
 
-                    variantsBody.appendChild(tr);
+                    frag.appendChild(tr);
 
                     // Restore deactivated state from exclusion or saved data
                     if (isRowDisabled) {
@@ -15340,6 +15351,8 @@
                     }
 
                 });
+
+                variantsBody.appendChild(frag);
 
 
 
