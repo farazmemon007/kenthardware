@@ -16144,15 +16144,8 @@
                 }
                 variantKeysToDelete.forEach(k => formData.delete(k));
                 const rawVarFiles = formData.getAll('variant_image_file[]');
-                if (rawVarFiles.length > 0) {
-                    formData.delete('variant_image_file[]');
-                    rawVarFiles.forEach((f, idx) => {
-                        if (f instanceof File && f.size > 0) {
-                            formData.append(`variant_image_file[${idx}]`, f);
-                        }
-                    });
-                }
-                const BATCH_SIZE = 150;
+                formData.delete('variant_image_file[]');
+                const BATCH_SIZE = 80;
                 const totalVariants = Array.isArray(variantsPayload['variant_name']) ? variantsPayload['variant_name'].length : 0;
                 const variantChunks = [];
                 if (totalVariants > BATCH_SIZE) {
@@ -16164,8 +16157,20 @@
                         variantChunks.push(chunkObj);
                     }
                     formData.set('variants_payload_json', JSON.stringify(variantChunks[0]));
-                } else if (Object.keys(variantsPayload).length > 0) {
-                    formData.set('variants_payload_json', JSON.stringify(variantsPayload));
+                    rawVarFiles.slice(0, BATCH_SIZE).forEach((f, idx) => {
+                        if (f instanceof File && f.size > 0) {
+                            formData.append(`variant_image_file[${idx}]`, f);
+                        }
+                    });
+                } else {
+                    if (Object.keys(variantsPayload).length > 0) {
+                        formData.set('variants_payload_json', JSON.stringify(variantsPayload));
+                    }
+                    rawVarFiles.forEach((f, idx) => {
+                        if (f instanceof File && f.size > 0) {
+                            formData.append(`variant_image_file[${idx}]`, f);
+                        }
+                    });
                 }
 
                 fetch(formEl.action, {
@@ -16215,6 +16220,12 @@
                                 const batchFd = new FormData();
                                 batchFd.append('_token', csrfToken);
                                 batchFd.append('variants_payload_json', JSON.stringify(variantChunks[c]));
+                                const cStart = c * BATCH_SIZE;
+                                rawVarFiles.slice(cStart, cStart + BATCH_SIZE).forEach((f, idx) => {
+                                    if (f instanceof File && f.size > 0) {
+                                        batchFd.append(`variant_image_file[${idx}]`, f);
+                                    }
+                                });
                                 const bResp = await fetch(`{{ url('/products') }}/${body.product_id}/variants-batch`, {
                                     method: 'POST',
                                     headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
