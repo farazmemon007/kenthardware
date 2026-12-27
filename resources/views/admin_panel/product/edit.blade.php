@@ -15422,8 +15422,16 @@
                     return tr;
                 };
 
-                const CHUNK_SIZE = 150;
+                const PAGE_SIZE = 30;
+                const colSpanCount = (variantsBody.closest('table')?.querySelectorAll('thead th').length) || 19;
+
+                const removeLoadMoreRow = () => {
+                    const old = variantsBody.querySelector('tr.variant-load-more-row');
+                    if (old) old.remove();
+                };
+
                 const renderSyncAll = () => {
+                    removeLoadMoreRow();
                     const frag = document.createDocumentFragment();
                     for (let i = 0; i < combos.length; i++) {
                         frag.appendChild(buildComboRow(combos[i], i));
@@ -15432,35 +15440,87 @@
                     toggleFactorColumns();
                 };
 
-                if (combos.length <= CHUNK_SIZE || forceImmediate === 'sync') {
+                if (combos.length <= PAGE_SIZE || forceImmediate === 'sync') {
                     renderSyncAll();
                 } else {
                     let cursor = 0;
-                    const appendChunk = () => {
-                        if (renderToken !== _variantRenderToken) return;
+                    let isLoadingBatch = false;
+
+                    const getScrollParent = (el) => {
+                        let p = el ? el.parentElement : null;
+                        while (p && p !== document.body) {
+                            const st = window.getComputedStyle(p);
+                            if (st.overflowY === 'auto' || st.overflowY === 'scroll') return p;
+                            p = p.parentElement;
+                        }
+                        return el?.closest('.table-responsive') || window;
+                    };
+
+                    const appendLoadMoreRow = () => {
+                        removeLoadMoreRow();
+                        if (cursor >= combos.length) return;
+                        const remaining = combos.length - cursor;
+                        const nextBatch = Math.min(PAGE_SIZE, remaining);
+                        const moreTr = document.createElement('tr');
+                        moreTr.className = 'variant-load-more-row';
+                        moreTr.style.cssText = 'cursor:pointer; background:#eff6ff;';
+                        moreTr.innerHTML = `<td colspan="${colSpanCount}" style="text-align:center; padding:12px; font-weight:700; color:#1d4ed8; font-size:13px;">
+                            <i class="fas fa-arrow-down me-1"></i> Showing ${cursor} of ${combos.length} variants — scroll down or click to load next ${nextBatch}
+                        </td>`;
+                        moreTr.addEventListener('click', loadNextBatch);
+                        variantsBody.appendChild(moreTr);
+                    };
+
+                    const loadNextBatch = () => {
+                        if (isLoadingBatch || renderToken !== _variantRenderToken || cursor >= combos.length) return;
+                        isLoadingBatch = true;
+                        removeLoadMoreRow();
                         const frag = document.createDocumentFragment();
-                        const end = Math.min(cursor + CHUNK_SIZE, combos.length);
+                        const end = Math.min(cursor + PAGE_SIZE, combos.length);
                         for (; cursor < end; cursor++) {
                             frag.appendChild(buildComboRow(combos[cursor], cursor));
                         }
                         variantsBody.appendChild(frag);
+                        toggleFactorColumns();
                         if (cursor < combos.length) {
-                            _pendingRenderFlush = () => {
-                                if (renderToken !== _variantRenderToken) return;
-                                const restFrag = document.createDocumentFragment();
-                                for (; cursor < combos.length; cursor++) {
-                                    restFrag.appendChild(buildComboRow(combos[cursor], cursor));
-                                }
-                                variantsBody.appendChild(restFrag);
-                                toggleFactorColumns();
-                            };
-                            requestAnimationFrame(appendChunk);
+                            appendLoadMoreRow();
                         } else {
                             _pendingRenderFlush = null;
-                            toggleFactorColumns();
+                            window._activeVariantLoadNext = null;
                         }
+                        isLoadingBatch = false;
                     };
-                    appendChunk();
+
+                    window._activeVariantLoadNext = loadNextBatch;
+                    _pendingRenderFlush = () => {
+                        if (renderToken !== _variantRenderToken) return;
+                        removeLoadMoreRow();
+                        const restFrag = document.createDocumentFragment();
+                        for (; cursor < combos.length; cursor++) {
+                            restFrag.appendChild(buildComboRow(combos[cursor], cursor));
+                        }
+                        variantsBody.appendChild(restFrag);
+                        toggleFactorColumns();
+                        window._activeVariantLoadNext = null;
+                    };
+
+                    const scrollContainer = getScrollParent(variantsBody);
+                    if (!window._variantScrollTargetBound || window._variantScrollTargetBound !== scrollContainer) {
+                        window._variantScrollTargetBound = scrollContainer;
+                        scrollContainer.addEventListener('scroll', function() {
+                            if (typeof window._activeVariantLoadNext !== 'function') return;
+                            const isWin = (scrollContainer === window);
+                            const scrollTop = isWin ? window.scrollY : scrollContainer.scrollTop;
+                            const clientH = isWin ? window.innerHeight : scrollContainer.clientHeight;
+                            const scrollH = isWin ? document.documentElement.scrollHeight : scrollContainer.scrollHeight;
+                            if (scrollTop + clientH >= scrollH - 120) {
+                                window._activeVariantLoadNext();
+                            }
+                        }, { passive: true });
+                    }
+
+                    // Render only first 30 variants immediately
+                    loadNextBatch();
                 }
 
             }
