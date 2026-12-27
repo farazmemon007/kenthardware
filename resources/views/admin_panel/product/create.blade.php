@@ -8967,59 +8967,69 @@
 
 
 
-        window.renderLocationSelectHtml = function(currentVal, type, whId) {
-
+        window.buildLocationOptionsHtml = function(currentVal, type, whId) {
             type = type || 'warehouse';
-
             var locs = window.getFilteredStorageLocationsFor(type, whId);
-
             var placeholder = (type === 'shop') ? 'Select Shelf' : 'Select Rack';
 
-
-
             var optionsHtml = '<option value="">-- ' + placeholder + ' --</option>';
-
             var hasCurrent = false;
 
-
-
             locs.forEach(function(loc) {
-
                 var val = loc.name;
-
                 var isSelected = (currentVal && String(currentVal).trim().toLowerCase() === String(val).trim().toLowerCase());
-
                 if (isSelected) hasCurrent = true;
-
                 var label = loc.name + (loc.code ? ' (' + loc.code + ')' : '');
-
                 optionsHtml += '<option value="' + escapeHtml(val) + '" ' + (isSelected ? 'selected' : '') + '>' + escapeHtml(label) + '</option>';
-
             });
 
-
-
             if (currentVal && !hasCurrent && String(currentVal).trim() !== '' && currentVal !== '__custom__' && currentVal !== '__create_new__') {
-
                 optionsHtml += '<option value="' + escapeHtml(currentVal) + '" selected>' + escapeHtml(currentVal) + ' (Custom)</option>';
-
             }
 
-
-
             var createLabel = (type === 'shop') ? '+ Create New Shelf...' : '+ Create New Rack...';
-
             optionsHtml += '<option value="__create_new__" style="color: #2563eb; font-weight: bold;">' + createLabel + '</option>';
-
-
-
-            return '<select class="form-select form-select-sm variant-location-input" name="variant_location[]">' +
-
-                optionsHtml +
-
-            '</select>';
-
+            return optionsHtml;
         };
+
+        // Lazy-render only placeholder + current selected option to avoid huge <option> DOM trees on large matrices
+        window.renderLocationSelectHtml = function(currentVal, type, whId) {
+            type = type || 'warehouse';
+            var placeholder = (type === 'shop') ? 'Select Shelf' : 'Select Rack';
+            var valStr = (currentVal !== undefined && currentVal !== null) ? String(currentVal).trim() : '';
+            var whAttr = (whId !== undefined && whId !== null && whId !== '') ? escapeHtml(String(whId)) : '';
+
+            var optionsHtml = '<option value="">-- ' + placeholder + ' --</option>';
+            if (valStr !== '' && valStr !== '__custom__' && valStr !== '__create_new__') {
+                optionsHtml += '<option value="' + escapeHtml(valStr) + '" selected>' + escapeHtml(valStr) + '</option>';
+            }
+
+            return '<select class="form-select form-select-sm variant-location-input" name="variant_location[]" ' +
+                'data-lazy-loc="1" data-loc-type="' + escapeHtml(type) + '" data-loc-wh="' + whAttr + '" data-loc-val="' + escapeHtml(valStr) + '">' +
+                optionsHtml +
+            '</select>';
+        };
+
+        window.populateLazyLocationSelect = function(sel) {
+            if (!sel || sel.getAttribute('data-lazy-loc') !== '1') return;
+            var type = sel.getAttribute('data-loc-type') || 'warehouse';
+            var whId = sel.getAttribute('data-loc-wh') || '';
+            var curVal = sel.value || sel.getAttribute('data-loc-val') || '';
+            sel.innerHTML = window.buildLocationOptionsHtml(curVal, type, whId || null);
+            sel.removeAttribute('data-lazy-loc');
+        };
+
+        if (!window._lazyLocBound) {
+            window._lazyLocBound = true;
+            document.addEventListener('mousedown', function(e) {
+                var sel = e.target && e.target.closest ? e.target.closest('select.variant-location-input[data-lazy-loc="1"]') : null;
+                if (sel) window.populateLazyLocationSelect(sel);
+            }, true);
+            document.addEventListener('focus', function(e) {
+                var sel = e.target && e.target.closest ? e.target.closest('select.variant-location-input[data-lazy-loc="1"]') : null;
+                if (sel) window.populateLazyLocationSelect(sel);
+            }, true);
+        }
 
 
 
@@ -14611,7 +14621,42 @@
 
 
 
-            function syncAttributesToVariants() {
+            let _lastVariantsSignature = null;
+            let _variantsMatrixDirty = false;
+            let _variantRenderToken = 0;
+            let _pendingRenderFlush = null;
+
+            window.flushPendingVariantRender = function() {
+                if (typeof _pendingRenderFlush === 'function') {
+                    const fn = _pendingRenderFlush;
+                    _pendingRenderFlush = null;
+                    fn();
+                }
+            };
+
+            function isVariantsMatrixTabActive() {
+                const pane = document.getElementById('tab-variants-matrix');
+                return !!(pane && pane.classList.contains('active'));
+            }
+
+            if (!window._variantsPerfHooksBound) {
+                window._variantsPerfHooksBound = true;
+                document.addEventListener('click', function(e) {
+                    const tabBtn = e.target && e.target.closest ? e.target.closest('[data-tab="tab-variants-matrix"]') : null;
+                    if (tabBtn && _variantsMatrixDirty) {
+                        setTimeout(() => { syncAttributesToVariants(true); }, 0);
+                    }
+                });
+                document.addEventListener('submit', function() {
+                    if (_variantsMatrixDirty) {
+                        syncAttributesToVariants('sync');
+                    } else if (typeof window.flushPendingVariantRender === 'function') {
+                        window.flushPendingVariantRender();
+                    }
+                }, true);
+            }
+
+            function syncAttributesToVariants(forceImmediate = false) {
 
                 const attrs = getDefinedAttributes();
 
@@ -14626,6 +14671,33 @@
                 const isCartonMode = unitDropdown && unitDropdown.value === 'by_cartons';
 
                 const itemCodeVal = document.getElementById('reference')?.value.trim() || document.getElementById('item_code')?.value.trim() || '';
+
+                const sig = JSON.stringify({
+                    p: productName,
+                    u: baseUnitName,
+                    c: isCartonMode,
+                    a: attrs,
+                    cfg: (typeof attributeConfigs !== 'undefined') ? attributeConfigs : null
+                });
+
+                if (!forceImmediate && sig === _lastVariantsSignature && !_variantsMatrixDirty) {
+                    return;
+                }
+                _lastVariantsSignature = sig;
+
+                // Defer heavy DOM rebuild while user is still editing attributes on another tab
+                if (!forceImmediate && !isVariantsMatrixTabActive() && attrs.length > 0) {
+                    const totalEst = attrs.reduce((acc, a) => acc * Math.max(1, (a.values ? a.values.length : 0)), 1);
+                    if (matrixBadge) matrixBadge.textContent = `${totalEst} Variants`;
+                    const topCountEl = document.getElementById('topVariantsCount');
+                    if (topCountEl) topCountEl.textContent = totalEst;
+                    _variantsMatrixDirty = true;
+                    return;
+                }
+
+                _variantsMatrixDirty = false;
+                _pendingRenderFlush = null;
+                const renderToken = ++_variantRenderToken;
 
 
 
@@ -14770,7 +14842,7 @@
 
 
 
-                combos.forEach((combo, idx) => {
+                const buildComboRow = (combo, idx) => {
 
                     const isBase = (idx === firstActiveIdx) ? 1 : 0;
                     const isExcluded = !!combo._isExcluded;
@@ -15001,8 +15073,6 @@
 
                     `;
 
-                    variantsBody.appendChild(tr);
-
                     if (isRowDisabled && vBarcode) {
                         const hiddenFlag = document.createElement('input');
                         hiddenFlag.type = 'hidden';
@@ -15012,11 +15082,49 @@
                         tr.appendChild(hiddenFlag);
                     }
 
-                });
+                    return tr;
+                };
 
+                const CHUNK_SIZE = 150;
+                const renderSyncAll = () => {
+                    const frag = document.createDocumentFragment();
+                    for (let i = 0; i < combos.length; i++) {
+                        frag.appendChild(buildComboRow(combos[i], i));
+                    }
+                    variantsBody.appendChild(frag);
+                    toggleFactorColumns();
+                };
 
-
-                toggleFactorColumns();
+                if (combos.length <= CHUNK_SIZE || forceImmediate === 'sync') {
+                    renderSyncAll();
+                } else {
+                    let cursor = 0;
+                    const appendChunk = () => {
+                        if (renderToken !== _variantRenderToken) return;
+                        const frag = document.createDocumentFragment();
+                        const end = Math.min(cursor + CHUNK_SIZE, combos.length);
+                        for (; cursor < end; cursor++) {
+                            frag.appendChild(buildComboRow(combos[cursor], cursor));
+                        }
+                        variantsBody.appendChild(frag);
+                        if (cursor < combos.length) {
+                            _pendingRenderFlush = () => {
+                                if (renderToken !== _variantRenderToken) return;
+                                const restFrag = document.createDocumentFragment();
+                                for (; cursor < combos.length; cursor++) {
+                                    restFrag.appendChild(buildComboRow(combos[cursor], cursor));
+                                }
+                                variantsBody.appendChild(restFrag);
+                                toggleFactorColumns();
+                            };
+                            requestAnimationFrame(appendChunk);
+                        } else {
+                            _pendingRenderFlush = null;
+                            toggleFactorColumns();
+                        }
+                    };
+                    appendChunk();
+                }
 
             }
 

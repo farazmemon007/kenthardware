@@ -14912,7 +14912,42 @@
 
 
 
-            function syncAttributesToVariants() {
+            let _lastVariantsSignature = null;
+            let _variantsMatrixDirty = false;
+            let _variantRenderToken = 0;
+            let _pendingRenderFlush = null;
+
+            window.flushPendingVariantRender = function() {
+                if (typeof _pendingRenderFlush === 'function') {
+                    const fn = _pendingRenderFlush;
+                    _pendingRenderFlush = null;
+                    fn();
+                }
+            };
+
+            function isVariantsMatrixTabActive() {
+                const pane = document.getElementById('tab-variants-matrix');
+                return !!(pane && pane.classList.contains('active'));
+            }
+
+            if (!window._variantsPerfHooksBound) {
+                window._variantsPerfHooksBound = true;
+                document.addEventListener('click', function(e) {
+                    const tabBtn = e.target && e.target.closest ? e.target.closest('[data-tab="tab-variants-matrix"]') : null;
+                    if (tabBtn && _variantsMatrixDirty) {
+                        setTimeout(() => { syncAttributesToVariants(true); }, 0);
+                    }
+                });
+                document.addEventListener('submit', function() {
+                    if (_variantsMatrixDirty) {
+                        syncAttributesToVariants('sync');
+                    } else if (typeof window.flushPendingVariantRender === 'function') {
+                        window.flushPendingVariantRender();
+                    }
+                }, true);
+            }
+
+            function syncAttributesToVariants(forceImmediate = false) {
 
                 const attrs = getDefinedAttributes();
 
@@ -14927,6 +14962,33 @@
                 const isCartonMode = unitDropdown && unitDropdown.value === 'by_cartons';
 
                 const itemCodeVal = document.getElementById('reference')?.value.trim() || document.getElementById('item_code')?.value.trim() || '';
+
+                const sig = JSON.stringify({
+                    p: productName,
+                    u: baseUnitName,
+                    c: isCartonMode,
+                    a: attrs,
+                    cfg: (typeof attributeConfigs !== 'undefined') ? attributeConfigs : null
+                });
+
+                if (!forceImmediate && sig === _lastVariantsSignature && !_variantsMatrixDirty) {
+                    return;
+                }
+                _lastVariantsSignature = sig;
+
+                // Defer heavy DOM rebuild while user is still editing attributes on another tab
+                if (!forceImmediate && !isVariantsMatrixTabActive() && attrs.length > 0) {
+                    const totalEst = attrs.reduce((acc, a) => acc * Math.max(1, (a.values ? a.values.length : 0)), 1);
+                    if (matrixBadge) matrixBadge.textContent = `${totalEst} Variants`;
+                    const topCountEl = document.getElementById('topVariantsCount');
+                    if (topCountEl) topCountEl.textContent = totalEst;
+                    _variantsMatrixDirty = true;
+                    return;
+                }
+
+                _variantsMatrixDirty = false;
+                _pendingRenderFlush = null;
+                const renderToken = ++_variantRenderToken;
 
 
 
@@ -15071,8 +15133,25 @@
 
 
 
-                const frag = document.createDocumentFragment();
-                combos.forEach((combo, idx) => {
+                // Pre-index saved variants into O(1) lookup Maps (avoids O(N^2) scan on 1k-20k variants)
+                const savedVariantsArr = Array.isArray(window.existingProductVariants) ? window.existingProductVariants : [];
+                const savedByName = new Map();
+                const savedBySizeColor = new Map();
+                let hasAnySavedVariantItemNumber = false;
+                for (let si = 0; si < savedVariantsArr.length; si++) {
+                    const sv = savedVariantsArr[si];
+                    if (!sv) continue;
+                    if (sv.name && !savedByName.has(sv.name)) savedByName.set(sv.name, sv);
+                    if (sv.size && sv.color) {
+                        const scKey = sv.size + '\u0000' + sv.color;
+                        if (!savedBySizeColor.has(scKey)) savedBySizeColor.set(scKey, sv);
+                    }
+                    if (!hasAnySavedVariantItemNumber && (String(sv.item_number ?? '').trim() !== '' || String(sv.item_no ?? '').trim() !== '')) {
+                        hasAnySavedVariantItemNumber = true;
+                    }
+                }
+
+                const buildComboRow = (combo, idx) => {
 
                     const isBase = (idx === firstActiveIdx) ? 1 : 0;
                     const isExcluded = !!combo._isExcluded;
@@ -15133,14 +15212,8 @@
 
 
 
-                    const savedVar = (window.existingProductVariants && window.existingProductVariants.length > 0)
-
-                        ? (window.existingProductVariants.find(v => v.name === comboName) || 
-
-                           window.existingProductVariants.find(v => (v.size && v.size === sizeVal) && (v.color && v.color === colorVal)) ||
-
-                           window.existingProductVariants[idx])
-
+                    const savedVar = savedVariantsArr.length > 0
+                        ? (savedByName.get(comboName) || savedBySizeColor.get(sizeVal + '\u0000' + colorVal) || savedVariantsArr[idx] || null)
                         : null;
 
 
@@ -15154,8 +15227,6 @@
                     const vSerial = (prev.serial !== undefined && prev.serialEdited) ? prev.serial : defaultSerial;
 
                     const vRef = prev.ref !== undefined ? prev.ref : (savedVar && (savedVar.sku || savedVar.ref) ? (savedVar.sku || savedVar.ref) : (itemCodeVal ? `${itemCodeVal}-${comboLabels.replace(/\s+/g, '')}` : ''));
-
-                    const hasAnySavedVariantItemNumber = Array.isArray(window.existingProductVariants) && window.existingProductVariants.some(v => !!(v && (String(v.item_number ?? '').trim() !== '' || String(v.item_no ?? '').trim() !== '')));
 
                     const generalItemNumber = (document.getElementById('item_number')?.value || '').trim();
 
@@ -15326,8 +15397,6 @@
 
                     `;
 
-                    frag.appendChild(tr);
-
                     // Restore deactivated state from exclusion or saved data
                     if (isRowDisabled) {
                         tr.classList.add('variant-deactivated');
@@ -15350,13 +15419,49 @@
                         }
                     }
 
-                });
+                    return tr;
+                };
 
-                variantsBody.appendChild(frag);
+                const CHUNK_SIZE = 150;
+                const renderSyncAll = () => {
+                    const frag = document.createDocumentFragment();
+                    for (let i = 0; i < combos.length; i++) {
+                        frag.appendChild(buildComboRow(combos[i], i));
+                    }
+                    variantsBody.appendChild(frag);
+                    toggleFactorColumns();
+                };
 
-
-
-                toggleFactorColumns();
+                if (combos.length <= CHUNK_SIZE || forceImmediate === 'sync') {
+                    renderSyncAll();
+                } else {
+                    let cursor = 0;
+                    const appendChunk = () => {
+                        if (renderToken !== _variantRenderToken) return;
+                        const frag = document.createDocumentFragment();
+                        const end = Math.min(cursor + CHUNK_SIZE, combos.length);
+                        for (; cursor < end; cursor++) {
+                            frag.appendChild(buildComboRow(combos[cursor], cursor));
+                        }
+                        variantsBody.appendChild(frag);
+                        if (cursor < combos.length) {
+                            _pendingRenderFlush = () => {
+                                if (renderToken !== _variantRenderToken) return;
+                                const restFrag = document.createDocumentFragment();
+                                for (; cursor < combos.length; cursor++) {
+                                    restFrag.appendChild(buildComboRow(combos[cursor], cursor));
+                                }
+                                variantsBody.appendChild(restFrag);
+                                toggleFactorColumns();
+                            };
+                            requestAnimationFrame(appendChunk);
+                        } else {
+                            _pendingRenderFlush = null;
+                            toggleFactorColumns();
+                        }
+                    };
+                    appendChunk();
+                }
 
             }
 
