@@ -16289,7 +16289,7 @@
 
                         title: 'Server Error',
 
-                        text: 'An error occurred while saving product. Please check connection and try again.'
+                        text: (err && err.message) ? err.message : 'An error occurred while saving product. Please check connection and try again.'
 
                     });
 
