@@ -7843,28 +7843,27 @@ $(document).ready(function() {
         if (uid) activateRowLightweight(uid);
     });
 
-    window.qbPCodeMapping = window.qbPCodeMapping || @json(\App\Services\PCodeService::getMapping());
+    window.qbPCodeMapping = @json(\App\Services\PCodeService::getMapping());
 
-    if (typeof window.encodeToPCode !== 'function') {
-        window.encodeToPCode = function(amount) {
-            if (amount === null || amount === undefined || amount === '') return '';
-            const cleaned = String(amount).replace(/[^\d.]/g, '');
-            if (!cleaned) return '';
-            const num = parseFloat(cleaned);
-            if (!isFinite(num)) return '';
-            const map = window.qbPCodeMapping || {};
-            if (num === 0) return map['0'] || 'J';
-            const str = Math.floor(num) === num
-                ? String(Math.round(num))
-                : num.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
-            let out = '';
-            for (let i = 0; i < str.length; i++) {
-                const ch = str[i];
-                out += Object.prototype.hasOwnProperty.call(map, ch) ? map[ch] : ch;
-            }
-            return out;
-        };
-    }
+    window.qbEncodePCode = function(amount) {
+        if (amount === null || amount === undefined || amount === '') return '';
+        const cleaned = String(amount).replace(/[^\d.]/g, '');
+        if (!cleaned) return '';
+        const num = parseFloat(cleaned);
+        if (!isFinite(num)) return '';
+        const map = window.qbPCodeMapping || {};
+        if (num === 0) return map['0'] || 'J';
+        const str = Math.floor(num) === num
+            ? String(Math.round(num))
+            : num.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+        let out = '';
+        for (let i = 0; i < str.length; i++) {
+            const ch = str[i];
+            out += Object.prototype.hasOwnProperty.call(map, ch) ? map[ch] : ch;
+        }
+        return out;
+    };
+    window.encodeToPCode = window.qbEncodePCode;
 
     if (typeof window.formatCombinedPCode !== 'function') {
         window.formatCombinedPCode = function(skyCode, rotCode) {
@@ -7885,9 +7884,10 @@ $(document).ready(function() {
         row.unit = unitName;
         row.uomRatio = parseFloat(uRatio || 1) || 1;
 
+        const rawFallbackPrice = parseFloat((row.raw && (row.raw.retail_price || row.raw.price)) || 0) || 0;
         const resolvedPrice = (uPrice !== undefined && parseFloat(uPrice) > 0)
             ? parseFloat(uPrice)
-            : (row.basePrice > 0 ? row.basePrice * row.uomRatio : 0);
+            : (row.basePrice > 0 ? row.basePrice * row.uomRatio : (rawFallbackPrice > 0 ? rawFallbackPrice * row.uomRatio : 0));
         const resolvedRoot = (uRoot !== undefined && parseFloat(uRoot) > 0)
             ? parseFloat(uRoot)
             : (row.baseRootPrice > 0 ? row.baseRootPrice * row.uomRatio : (row.rootPrice || 0));
@@ -7896,9 +7896,13 @@ $(document).ready(function() {
         row.minAllowedPrice = resolvedPrice > 0 ? resolvedPrice : resolvedRoot;
 
         // Update P-Code strip specifically for the selected Unit of Measure
-        if (typeof window.encodeToPCode === 'function') {
-            row.pCode = resolvedPrice > 0 ? window.encodeToPCode(resolvedPrice) : '';
-            row.rotCode = resolvedRoot > 0 ? window.encodeToPCode(resolvedRoot) : '';
+        const newSky = resolvedPrice > 0 ? window.qbEncodePCode(resolvedPrice) : '';
+        const newRot = resolvedRoot > 0 ? window.qbEncodePCode(resolvedRoot) : '';
+        if (newSky) {
+            row.pCode = newSky;
+        }
+        if (newRot) {
+            row.rotCode = newRot;
         }
 
         // Do NOT auto-fill unit price — require user to enter amount manually
@@ -7942,7 +7946,8 @@ $(document).ready(function() {
         let uPrice = 0;
         let uRoot = 0;
         if (Array.isArray(row.uomUnits)) {
-            const matchedUnit = row.uomUnits.find(u => u && u.name === val);
+            const valLower = val.toLowerCase();
+            const matchedUnit = row.uomUnits.find(u => u && String(u.name || '').trim().toLowerCase() === valLower);
             if (matchedUnit) {
                 uRatio = parseFloat(matchedUnit.ratio || 1) || 1;
                 uPrice = parseFloat(matchedUnit.price || 0) || 0;
