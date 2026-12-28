@@ -7843,6 +7843,43 @@ $(document).ready(function() {
         if (uid) activateRowLightweight(uid);
     });
 
+    window.qbPCodeMapping = window.qbPCodeMapping || @json(\App\Services\PCodeService::getMapping());
+
+    if (typeof window.encodeToPCode !== 'function') {
+        window.encodeToPCode = function(amount) {
+            if (amount === null || amount === undefined || amount === '') return '';
+            const cleaned = String(amount).replace(/[^\d.]/g, '');
+            if (!cleaned) return '';
+            const num = parseFloat(cleaned);
+            if (!isFinite(num)) return '';
+            const map = window.qbPCodeMapping || {};
+            if (num === 0) return map['0'] || 'J';
+            const str = Math.floor(num) === num
+                ? String(Math.round(num))
+                : num.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+            let out = '';
+            for (let i = 0; i < str.length; i++) {
+                const ch = str[i];
+                out += Object.prototype.hasOwnProperty.call(map, ch) ? map[ch] : ch;
+            }
+            return out;
+        };
+    }
+
+    if (typeof window.formatCombinedPCode !== 'function') {
+        window.formatCombinedPCode = function(skyCode, rotCode) {
+            let sky = String(skyCode || '').trim();
+            let rot = String(rotCode || '').trim();
+            if (sky === '---' || sky === '-') sky = '';
+            if (rot === '---' || rot === '-') rot = '';
+            if (sky && rot) {
+                if (sky.includes('-') && (!rot || rot === sky)) return sky.replace(/\s*-\s*/g, '-');
+                return `${sky}-${rot}`;
+            }
+            return sky || rot || '';
+        };
+    }
+
     function applyUomSelectionToRow(row, unitName, uRatio, uPrice, uRoot) {
         row.uomName = unitName;
         row.unit = unitName;
