@@ -17990,6 +17990,9 @@
         function showErr(msg) {
             errBox.textContent = msg;
             errBox.style.display = msg ? 'block' : 'none';
+            if (msg && errBox.parentElement) {
+                errBox.parentElement.scrollTop = 0;
+            }
         }
         function closeModal() {
             modal.style.display = 'none';
@@ -18095,11 +18098,6 @@
                 if (!uName) continue;
                 if (!uRatio || uRatio <= 0) {
                     showErr('Ratio must be greater than 0 for unit "' + uName + '".');
-                    return;
-                }
-                var minUnitPrice = +(activeRootPrice * uRatio).toFixed(2);
-                if (activeRootPrice > 0 && uPrice > 0 && uPrice < minUnitPrice) {
-                    showErr('Unit "' + uName + '" Sale Price cannot be lower than Root Price boundary (Rs. ' + minUnitPrice.toFixed(2) + ').');
                     return;
                 }
                 secUnits.push({

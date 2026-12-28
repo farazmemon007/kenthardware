@@ -4316,13 +4316,13 @@ class ProductController extends Controller
                 ], 404);
             }
 
-            // Enforce Root Price boundary (regular price cannot be lower than Root Price * ratio)
+            // Enforce Root Price boundary strictly on Base Unit (1x); bulk secondary packs may have discounted pack prices
             $rootPrice = (float) ($variants[$matchedIdx]['wholesale_price'] ?? ($product->wholesale_price ?? 0));
             $effectiveRoot = round($rootPrice * $uomRatio, 2);
-            if ($rootPrice > 0 && $newPrice < $effectiveRoot) {
+            if ($isBaseUnit && $rootPrice > 0 && $newPrice < $rootPrice) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Regular price cannot be lower than Root Price (Rs. ' . number_format($effectiveRoot, 2) . ').',
+                    'message' => 'Regular price cannot be lower than Root Price (Rs. ' . number_format($rootPrice, 2) . ').',
                 ], 422);
             }
 
@@ -4434,13 +4434,12 @@ class ProductController extends Controller
             ]);
         }
 
-        // Base product without JSON variants — enforce Root Price boundary
+        // Base product without JSON variants — enforce Root Price boundary strictly on Base Unit (1x)
         $rootPrice = (float) ($product->wholesale_price ?? 0);
-        $effectiveRoot = round($rootPrice * $uomRatio, 2);
-        if ($rootPrice > 0 && $newPrice < $effectiveRoot) {
+        if ($isBaseUnit && $rootPrice > 0 && $newPrice < $rootPrice) {
             return response()->json([
                 'success' => false,
-                'message' => 'Regular price cannot be lower than Root Price (Rs. ' . number_format($effectiveRoot, 2) . ').',
+                'message' => 'Regular price cannot be lower than Root Price (Rs. ' . number_format($rootPrice, 2) . ').',
             ], 422);
         }
 
