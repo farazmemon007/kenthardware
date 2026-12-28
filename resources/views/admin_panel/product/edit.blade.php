@@ -18025,15 +18025,9 @@
                 try { parsed = JSON.parse(rawUom); } catch (e) {}
             }
 
-            if (parsed && parsed.base_unit) {
-                document.getElementById('vuomBaseName').value = parsed.base_unit.name || unitName;
-                document.getElementById('vuomBasePrice').value = parsed.base_unit.price !== undefined ? parsed.base_unit.price : saleVal;
-                document.getElementById('vuomBaseCost').value = parsed.base_unit.cost !== undefined ? parsed.base_unit.cost : costVal;
-            } else {
-                document.getElementById('vuomBaseName').value = unitName;
-                document.getElementById('vuomBasePrice').value = saleVal;
-                document.getElementById('vuomBaseCost').value = costVal;
-            }
+            document.getElementById('vuomBaseName').value = (parsed && parsed.base_unit && parsed.base_unit.name) ? parsed.base_unit.name : unitName;
+            document.getElementById('vuomBasePrice').value = saleVal;
+            document.getElementById('vuomBaseCost').value = costVal;
 
             tbody.innerHTML = '';
             if (parsed && Array.isArray(parsed.units) && parsed.units.length) {
@@ -18129,6 +18123,8 @@
             if (inp) inp.value = JSON.stringify(payload);
             var saleInp = activeRow.querySelector('[name="variant_sale_price[]"]');
             if (saleInp && basePrice > 0) saleInp.value = basePrice.toFixed(2);
+            var costInp = activeRow.querySelector('[name="variant_purchase_price[]"]');
+            if (costInp && baseCost >= 0) costInp.value = baseCost.toFixed(2);
             updateRowBtn(activeRow, true);
             closeModal();
         });
