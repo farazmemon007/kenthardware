@@ -6019,6 +6019,7 @@ $(document).ready(function() {
                     <thead>
                         <tr>
                             <th class="col-qb-item-no" style="text-align: center; white-space: nowrap;">U-Code</th>
+                            <th class="col-qb-serial-no" style="text-align: center; white-space: nowrap;">Item #</th>
                             <th class="col-qb-image" style="text-align: center; white-space: nowrap; width: 46px;">Image</th>
                             <th class="col-qb-item-name" style="text-align: left; white-space: nowrap;">Item Name</th>
                             <th class="col-qb-desc" style="text-align: left; white-space: nowrap;">Description</th>
@@ -6059,11 +6060,18 @@ $(document).ready(function() {
             }
             const sku = item.sku || item.item_code || item.serial_no || '';
             const itemNumber = item.item_number ? String(item.item_number).trim() : '';
+            const serialNo = item.serial_no ? String(item.serial_no).trim() : '';
 
             // U-Code presentation (Only unique code, or '-' if none)
             let itemNoHtml = '<span style="color: #64748b; font-weight: 700; font-size: 17px;">-</span>';
             if (itemNumber) {
                 itemNoHtml = `<span class="font-monospace" style="color: #1e3a8a !important; font-weight: 800; font-size: 17px;">${escapeHtml(itemNumber)}</span>`;
+            }
+
+            // Item # presentation (serial_no e.g. RTV-0005, or '-' if none)
+            let serialNoHtml = '<span style="color: #64748b; font-weight: 700; font-size: 17px;">-</span>';
+            if (serialNo) {
+                serialNoHtml = `<span class="font-monospace" style="color: #1e3a8a !important; font-weight: 800; font-size: 17px;">${escapeHtml(serialNo)}</span>`;
             }
 
             // Small thumbnail image
@@ -6088,6 +6096,7 @@ $(document).ready(function() {
             html += `
             <tr class="qb-autocomplete-item ${isActive ? 'qb-product-search-item' : 'qb-product-search-item-disabled text-muted'} ${index === firstActiveIdx ? 'selected' : ''}" data-index="${index}" ${isActive ? `data-json='${JSON.stringify(item).replace(/'/g, "&apos;")}'` : 'style="opacity: 0.5; background: #f1f5f9; cursor: not-allowed;" title="This variant is disabled"'}>
                 <td style="text-align: center; vertical-align: middle; white-space: nowrap;">${itemNoHtml}</td>
+                <td style="text-align: center; vertical-align: middle; white-space: nowrap;">${serialNoHtml}</td>
                 <td style="text-align: center; vertical-align: middle; white-space: nowrap;">${imgHtml}</td>
                 <td style="vertical-align: middle; white-space: nowrap;" title="${escapeHtml(itemName)}">
                     <strong style="font-size: 17px; font-weight: 800; color: ${isActive ? '#1e40af' : '#64748b'} !important;">${escapeHtml(itemName)}</strong>
