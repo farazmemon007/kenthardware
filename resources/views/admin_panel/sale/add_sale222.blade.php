@@ -887,6 +887,14 @@
         box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25) !important;
         cursor: text;
     }
+    .qb-price-inline-input.qb-price-invalid,
+    .qb-price-inline-input.qb-price-invalid:focus,
+    .qb-price-inline-input.qb-price-invalid:hover {
+        border: 2px solid #dc2626 !important;
+        background-color: #fef2f2 !important;
+        color: #b91c1c !important;
+        box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2) !important;
+    }
     .qb-price-inline-input::-webkit-outer-spin-button,
     .qb-price-inline-input::-webkit-inner-spin-button {
         -webkit-appearance: none;
@@ -7328,11 +7336,12 @@ $(document).ready(function() {
                         <input type="number" 
                                step="any" 
                                min="0" 
-                               class="qb-price-inline-input" 
+                               class="qb-price-inline-input ${(row.priceNeedsEntry || row.priceInvalid) ? 'qb-price-invalid' : ''}" 
                                data-uid="${row.uid}" 
-                               value="${row.price.toFixed(2)}" 
+                               value="${row.priceNeedsEntry ? '' : (row.price > 0 ? row.price.toFixed(2) : (row.priceInvalid ? '0.00' : row.price.toFixed(2)))}" 
+                               placeholder="${row.priceNeedsEntry ? 'Enter price' : '0.00'}" 
                                autocomplete="off" 
-                               title="Click to edit price">
+                               title="${row.priceInvalid ? 'Price is below allowed minimum!' : 'Click to edit price'}">
                         ${row.adminApproved ? '<span class="badge bg-success-subtle text-success border border-success-subtle d-inline-block font-monospace flex-shrink-0" style="font-size: 8.5px; padding: 1px 3px;" title="Admin Authorized Below Root Price"><i class="fas fa-check-circle"></i> Auth</span>' : ''}
                     </div>
                 </td>
@@ -7457,11 +7466,46 @@ $(document).ready(function() {
 
         const valStr = String($input.val()).trim();
         const newPrice = parseFloat(valStr);
+        const minAllowed = parseFloat(row.minAllowedPrice || row.rootPrice || 0) || 0;
 
-        if (valStr === '' || isNaN(newPrice) || newPrice < 0) {
-            $input.val(row.price.toFixed(2));
+        if (valStr === '' || isNaN(newPrice) || newPrice <= 0) {
+            row.price = 0;
+            row.priceNeedsEntry = true;
+            row.priceInvalid = true;
+            $input.addClass('qb-price-invalid');
+            $input.closest('tr').find('.col-ext-price').text('0.00');
+            syncHiddenInputs();
+            recomputeTotals();
             return;
         }
+
+        // Enforce minimum allowed price (selected unit price or root price) with red border + warning (blocks sale)
+        if (minAllowed > 0 && newPrice < minAllowed && (!row.adminApproved || row.approvedPrice !== newPrice)) {
+            row.price = newPrice;
+            row.priceNeedsEntry = false;
+            row.priceInvalid = true;
+            $input.addClass('qb-price-invalid');
+            const extPrice = (row.qty * row.price) - ((row.qty * row.price) * (row.discount / 100));
+            $input.closest('tr').find('.col-ext-price').text(extPrice.toFixed(2));
+            syncHiddenInputs();
+            recomputeTotals();
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'error',
+                    title: `Price cannot be lower than allowed minimum!`,
+                    showConfirmButton: false,
+                    timer: 2500
+                });
+            }
+            return;
+        }
+
+        // Valid price entered
+        row.priceNeedsEntry = false;
+        row.priceInvalid = false;
+        $input.removeClass('qb-price-invalid');
 
         // Check if price hasn't changed
         if (Math.abs(newPrice - row.price) < 0.0001) {
@@ -7679,6 +7723,23 @@ $(document).ready(function() {
         }
     });
 
+    $(document).on('input', '.qb-price-inline-input', function() {
+        const uid = $(this).data('uid');
+        const row = gridRows.find(r => r.uid === uid);
+        if (!row) return;
+        const valStr = String($(this).val()).trim();
+        const num = parseFloat(valStr);
+        const minAllowed = parseFloat(row.minAllowedPrice || row.rootPrice || 0) || 0;
+        if (valStr === '' || isNaN(num) || num <= 0 || (minAllowed > 0 && num < minAllowed)) {
+            row.priceInvalid = true;
+            $(this).addClass('qb-price-invalid');
+        } else {
+            row.priceInvalid = false;
+            row.priceNeedsEntry = false;
+            $(this).removeClass('qb-price-invalid');
+        }
+    });
+
     $(document).on('keydown', '.qb-price-inline-input', function(e) {
         if (e.key === 'Enter') {
             e.preventDefault();
@@ -7782,6 +7843,48 @@ $(document).ready(function() {
         if (uid) activateRowLightweight(uid);
     });
 
+    function applyUomSelectionToRow(row, unitName, uRatio, uPrice, uRoot) {
+        row.uomName = unitName;
+        row.unit = unitName;
+        row.uomRatio = parseFloat(uRatio || 1) || 1;
+
+        const resolvedPrice = (uPrice !== undefined && parseFloat(uPrice) > 0)
+            ? parseFloat(uPrice)
+            : (row.basePrice > 0 ? row.basePrice * row.uomRatio : 0);
+        const resolvedRoot = (uRoot !== undefined && parseFloat(uRoot) > 0)
+            ? parseFloat(uRoot)
+            : (row.baseRootPrice > 0 ? row.baseRootPrice * row.uomRatio : (row.rootPrice || 0));
+
+        row.rootPrice = resolvedRoot;
+        row.minAllowedPrice = resolvedPrice > 0 ? resolvedPrice : resolvedRoot;
+
+        // Update P-Code strip specifically for the selected Unit of Measure
+        if (typeof window.encodeToPCode === 'function') {
+            row.pCode = resolvedPrice > 0 ? window.encodeToPCode(resolvedPrice) : '';
+            row.rotCode = resolvedRoot > 0 ? window.encodeToPCode(resolvedRoot) : '';
+        }
+
+        // Do NOT auto-fill unit price — require user to enter amount manually
+        row.price = 0;
+        row.priceNeedsEntry = true;
+        row.priceInvalid = true;
+        row.adminApproved = false;
+        row.approvedPrice = null;
+
+        selectedRowUid = row.uid;
+        renderGrid();
+        if (typeof syncHiddenInputs === 'function') syncHiddenInputs();
+        if (typeof recomputeTotals === 'function') recomputeTotals();
+        if (typeof saveCurrentOrderState === 'function') saveCurrentOrderState();
+
+        setTimeout(() => {
+            const $priceInp = $(`#salesTableBody tr[data-uid="${row.uid}"] .qb-price-inline-input`);
+            if ($priceInp.length) {
+                $priceInp.addClass('qb-price-invalid').focus();
+            }
+        }, 30);
+    }
+
     $(document).on('change', '.qb-uom-inline-select', function(e) {
         e.stopPropagation();
         const uid = $(this).data('uid');
@@ -7798,21 +7901,18 @@ $(document).ready(function() {
         }
         if (!val) return;
 
-        row.uomName = val;
-        row.unit = val;
-
+        let uRatio = 1;
+        let uPrice = 0;
+        let uRoot = 0;
         if (Array.isArray(row.uomUnits)) {
             const matchedUnit = row.uomUnits.find(u => u && u.name === val);
             if (matchedUnit) {
-                row.uomRatio = parseFloat(matchedUnit.ratio || 1) || 1;
-                if (matchedUnit.price !== undefined && parseFloat(matchedUnit.price) > 0) {
-                    row.price = parseFloat(matchedUnit.price);
-                }
+                uRatio = parseFloat(matchedUnit.ratio || 1) || 1;
+                uPrice = parseFloat(matchedUnit.price || 0) || 0;
+                uRoot = parseFloat(matchedUnit.wholesale || 0) || 0;
             }
         }
-
-        renderGrid();
-        if (typeof saveCurrentOrderState === 'function') saveCurrentOrderState();
+        applyUomSelectionToRow(row, val, uRatio, uPrice, uRoot);
     });
 
     // In-Row Actions: Qty+, Qty-, Remove, Edit, Return (Delegated Listeners)
@@ -11036,6 +11136,27 @@ $(document).ready(function() {
             return;
         }
 
+        // Block sale if any row needs manual price entry or has price below allowed minimum
+        const badPriceRow = gridRows.find(r => {
+            if (r.isReturn || r.qty < 0) return false;
+            const minAllowed = parseFloat(r.minAllowedPrice || r.rootPrice || 0) || 0;
+            return !!(r.priceNeedsEntry || r.priceInvalid || r.price <= 0 || (minAllowed > 0 && r.price < minAllowed));
+        });
+        if (badPriceRow) {
+            selectedRowUid = badPriceRow.uid;
+            renderGrid();
+            setTimeout(() => {
+                const $badInp = $(`#salesTableBody tr[data-uid="${badPriceRow.uid}"] .qb-price-inline-input`);
+                if ($badInp.length) $badInp.addClass('qb-price-invalid').focus();
+            }, 30);
+            Swal.fire({
+                icon: 'error',
+                title: 'Invalid Price',
+                text: `Please enter a valid price for "${badPriceRow.itemName || 'Item'}" (${badPriceRow.uomName || badPriceRow.unit || 'Pcs'}). Sale cannot proceed below the allowed price.`
+            });
+            return;
+        }
+
         // Validate credit / unpaid Ledger balance with walk-in customer
         const isWalkin = ($('#is_walkin').val() === '1');
 
@@ -12706,21 +12827,13 @@ $(document).ready(function() {
             // Updating an existing row in the grid table
             const row = gridRows.find(r => r.uid === activeUomAddSaleRowUid);
             if (row) {
-                row.uomName = selectedAddSaleUomChoice.name;
-                row.uomRatio = selectedAddSaleUomChoice.ratio;
-                if (selectedAddSaleUomChoice.price > 0) {
-                    row.price = selectedAddSaleUomChoice.price;
-                } else if (row.basePrice > 0) {
-                    row.price = row.basePrice * selectedAddSaleUomChoice.ratio;
-                }
-                if (selectedAddSaleUomChoice.wholesale > 0) {
-                    row.rootPrice = selectedAddSaleUomChoice.wholesale;
-                } else if (row.baseRootPrice > 0) {
-                    row.rootPrice = row.baseRootPrice * selectedAddSaleUomChoice.ratio;
-                }
-                renderGrid();
-                syncHiddenInputs();
-                recomputeTotals();
+                applyUomSelectionToRow(
+                    row,
+                    selectedAddSaleUomChoice.name,
+                    selectedAddSaleUomChoice.ratio,
+                    selectedAddSaleUomChoice.price,
+                    selectedAddSaleUomChoice.wholesale
+                );
             }
             $('#qbChooseUomModalAddSale').modal('hide');
             activeUomAddSaleRowUid = null;
