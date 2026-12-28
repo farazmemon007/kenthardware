@@ -14747,6 +14747,8 @@
 
                             salesDesc: tr.querySelector('[name="variant_sales_desc[]"]')?.value,
 
+                            uomData: tr.querySelector('[name="variant_uom_data[]"]')?.value || '',
+
                             isManuallyDeactivated: tr.classList.contains('variant-deactivated') && !tr.classList.contains('variant-excluded'),
 
                         };
@@ -14943,6 +14945,9 @@
 
                     const vSalesDesc = prev.salesDesc !== undefined ? prev.salesDesc : '';
 
+                    const vUomData = prev.uomData !== undefined ? prev.uomData : '';
+                    const hasCustomUom = !!(vUomData && String(vUomData).trim() !== '');
+
                     const rowUid = 'combo_' + idx + '_' + Date.now();
 
 
@@ -14982,6 +14987,8 @@
                             <input type="hidden" name="variant_attributes[]" value="${escapeHtml(comboAttrsJson)}">
 
                             <input type="hidden" name="variant_unit[]" class="variant-unit-hidden" value="${escapeHtml(masterUnitName)}">
+
+                            <input type="hidden" name="variant_uom_data[]" class="variant-uom-data-input" value="${escapeHtml(vUomData)}">
 
                             <input type="hidden" name="variant_alert_qty[]" value="0">
 
@@ -15065,8 +15072,9 @@
 
                         <td class="p-1 col-barcode"><input type="text" class="form-control form-control-sm font-monospace" name="variant_barcode[]" value="${vBarcode}" placeholder="Barcode"></td>
 
-                        <td class="p-1 text-center col-action">
+                        <td class="p-1 text-center col-action" style="white-space:nowrap;">
 
+                            <button type="button" class="btn btn-sm ${hasCustomUom ? 'btn-primary' : 'btn-outline-secondary'} btn-variant-uom p-0 px-1 me-1" title="${hasCustomUom ? 'Custom Variant UOM Set (Click to Edit)' : 'Using General UOM (Click to Override)'}" style="height:24px; font-size:10px; font-weight:700;">${hasCustomUom ? 'UOM*' : 'UOM'}</button>
                             ${isExcluded ? '<span class="badge bg-secondary px-1" style="font-size:9px;" title="Excluded in Attribute Configuration">Disabled</span>' : (isBase ? '<span class="badge bg-primary px-1" style="font-size:9px;">Base</span>' : '<button type="button" class="btn btn-sm btn-outline-danger remove-var-btn p-0 px-1" style="height:24px;width:24px;"><i class="fas fa-times" style="font-size:11px;"></i></button>')}
 
                         </td>
@@ -17321,6 +17329,226 @@
         if (typeof window.QuickbooksUom === 'undefined') {
             document.write('<script src="{{ url('/assets/js/quickbooks_uom.js') }}"><\/script>');
         }
+    </script>
+
+    {{-- Per-Variant Unit of Measure (UoM) Modal --}}
+    <div id="variantUomModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.58); z-index:4500; align-items:center; justify-content:center; padding:16px;">
+        <div style="width:100%; max-width:680px; background:#fff; border-radius:14px; box-shadow:0 24px 60px rgba(15,23,42,0.3); overflow:hidden;">
+            <div style="padding:14px 18px; background:linear-gradient(135deg,#1b4273 0%,#123055 100%); color:#fff; display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                    <h5 style="margin:0; font-size:1rem; font-weight:800;"><i class="fas fa-layer-group me-2"></i>Variant Unit of Measure</h5>
+                    <div id="vuomVariantLabel" style="font-size:0.8rem; color:#cbd5e1; margin-top:2px;">-</div>
+                </div>
+                <button type="button" id="vuomCloseBtn" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.3); color:#fff; border-radius:6px; width:30px; height:30px; font-size:1.25rem; line-height:1; cursor:pointer;">&times;</button>
+            </div>
+            <div style="padding:16px 18px; max-height:72vh; overflow-y:auto;">
+                <div id="vuomErrorBox" style="display:none; background:#fef2f2; border:1px solid #fca5a5; color:#b91c1c; border-radius:8px; padding:8px 12px; font-size:0.82rem; font-weight:600; margin-bottom:12px;"></div>
+                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px; margin-bottom:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <span style="font-size:0.8rem; font-weight:800; color:#1e3a8a; text-transform:uppercase;">Base Unit (1x)</span>
+                        <span style="font-size:0.78rem; font-weight:700; color:#b45309; background:#fffbeb; border:1px solid #fcd34d; border-radius:6px; padding:2px 8px;">Root Price Boundary: Rs. <span id="vuomRootPriceBadge">0.00</span></span>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label mb-1" style="font-size:0.75rem; font-weight:700;">Base Unit Name</label>
+                            <input type="text" id="vuomBaseName" class="form-control form-control-sm" placeholder="e.g. Pcs">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label mb-1" style="font-size:0.75rem; font-weight:700;">Regular Sale Price (&ge; Root)</label>
+                            <input type="number" step="any" min="0" id="vuomBasePrice" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label mb-1" style="font-size:0.75rem; font-weight:700;">Cost Price</label>
+                            <input type="number" step="any" min="0" id="vuomBaseCost" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:0.8rem; font-weight:800; color:#334155; text-transform:uppercase;">Additional Units (Conversions)</span>
+                    <button type="button" id="vuomAddUnitBtn" class="btn btn-sm btn-outline-primary fw-bold"><i class="fas fa-plus me-1"></i> Add Unit</button>
+                </div>
+                <table class="table table-sm table-bordered align-middle mb-1">
+                    <thead class="table-light">
+                        <tr style="font-size:0.74rem; text-transform:uppercase;">
+                            <th>Unit Name</th>
+                            <th style="width:105px;">Ratio (x Base)</th>
+                            <th style="width:125px;">Sale Price</th>
+                            <th style="width:115px;">Cost Price</th>
+                            <th style="width:48px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="vuomUnitsBody"></tbody>
+                </table>
+                <div style="font-size:0.76rem; color:#64748b;">Leave custom UoM reset to automatically inherit the General Information Unit of Measure.</div>
+            </div>
+            <div style="padding:12px 18px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="vuomResetBtn" class="btn btn-sm btn-outline-danger fw-bold"><i class="fas fa-undo me-1"></i> Reset to General Default</button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" id="vuomCancelBtn" class="btn btn-sm btn-outline-secondary fw-semibold px-3">Cancel</button>
+                    <button type="button" id="vuomSaveBtn" class="btn btn-sm btn-primary fw-bold px-4"><i class="fas fa-check me-1"></i> Save Variant UOM</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        var activeRow = null;
+        var activeRootPrice = 0;
+        var modal = document.getElementById('variantUomModal');
+        var errBox = document.getElementById('vuomErrorBox');
+        var tbody = document.getElementById('vuomUnitsBody');
+
+        function esc(s) {
+            return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+        function showErr(msg) {
+            errBox.textContent = msg;
+            errBox.style.display = msg ? 'block' : 'none';
+        }
+        function closeModal() {
+            modal.style.display = 'none';
+            activeRow = null;
+            showErr('');
+        }
+        function addSecRow(u) {
+            u = u || {};
+            var tr = document.createElement('tr');
+            tr.innerHTML =
+                '<td><input type="text" class="form-control form-control-sm vuom-u-name" placeholder="e.g. Dozen, Box" value="' + esc(u.name || '') + '"></td>' +
+                '<td><input type="number" step="any" min="0.0001" class="form-control form-control-sm vuom-u-ratio" placeholder="12" value="' + esc(u.ratio !== undefined ? u.ratio : '') + '"></td>' +
+                '<td><input type="number" step="any" min="0" class="form-control form-control-sm vuom-u-price" placeholder="0.00" value="' + esc(u.price !== undefined ? u.price : '') + '"></td>' +
+                '<td><input type="number" step="any" min="0" class="form-control form-control-sm vuom-u-cost" placeholder="0.00" value="' + esc(u.cost !== undefined ? u.cost : '') + '"></td>' +
+                '<td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger vuom-u-del p-0 px-1">&times;</button></td>';
+            tbody.appendChild(tr);
+        }
+        function openForRow(tr) {
+            activeRow = tr;
+            showErr('');
+            var vName = tr.querySelector('[name="variant_name[]"]')?.value || 'Variant';
+            var unitName = tr.querySelector('[name="variant_unit[]"]')?.value || 'Pcs';
+            var saleVal = parseFloat(tr.querySelector('[name="variant_sale_price[]"]')?.value || 0) || 0;
+            var costVal = parseFloat(tr.querySelector('[name="variant_purchase_price[]"]')?.value || 0) || 0;
+            activeRootPrice = parseFloat(tr.querySelector('[name="variant_wholesale_price[]"]')?.value || 0) || 0;
+
+            document.getElementById('vuomVariantLabel').textContent = vName;
+            document.getElementById('vuomRootPriceBadge').textContent = activeRootPrice.toFixed(2);
+
+            var rawUom = tr.querySelector('[name="variant_uom_data[]"]')?.value || '';
+            var parsed = null;
+            if (rawUom) {
+                try { parsed = JSON.parse(rawUom); } catch (e) {}
+            }
+
+            if (parsed && parsed.base_unit) {
+                document.getElementById('vuomBaseName').value = parsed.base_unit.name || unitName;
+                document.getElementById('vuomBasePrice').value = parsed.base_unit.price !== undefined ? parsed.base_unit.price : saleVal;
+                document.getElementById('vuomBaseCost').value = parsed.base_unit.cost !== undefined ? parsed.base_unit.cost : costVal;
+            } else {
+                document.getElementById('vuomBaseName').value = unitName;
+                document.getElementById('vuomBasePrice').value = saleVal;
+                document.getElementById('vuomBaseCost').value = costVal;
+            }
+
+            tbody.innerHTML = '';
+            if (parsed && Array.isArray(parsed.units) && parsed.units.length) {
+                parsed.units.forEach(function(u) {
+                    if (u && !u.is_base) addSecRow(u);
+                });
+            }
+            modal.style.display = 'flex';
+        }
+        function updateRowBtn(tr, hasCustom) {
+            var btn = tr.querySelector('.btn-variant-uom');
+            if (!btn) return;
+            btn.classList.toggle('btn-primary', hasCustom);
+            btn.classList.toggle('btn-outline-secondary', !hasCustom);
+            btn.textContent = hasCustom ? 'UOM*' : 'UOM';
+            btn.title = hasCustom ? 'Custom Variant UOM Set (Click to Edit)' : 'Using General UOM (Click to Override)';
+        }
+
+        document.addEventListener('click', function(e) {
+            var btn = e.target && e.target.closest ? e.target.closest('.btn-variant-uom') : null;
+            if (btn) {
+                var tr = btn.closest('tr');
+                if (tr) openForRow(tr);
+            }
+            var del = e.target && e.target.closest ? e.target.closest('.vuom-u-del') : null;
+            if (del) {
+                var r = del.closest('tr');
+                if (r) r.remove();
+            }
+        });
+
+        document.getElementById('vuomAddUnitBtn').addEventListener('click', function() { addSecRow({}); });
+        document.getElementById('vuomCloseBtn').addEventListener('click', closeModal);
+        document.getElementById('vuomCancelBtn').addEventListener('click', closeModal);
+        modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
+
+        document.getElementById('vuomResetBtn').addEventListener('click', function() {
+            if (!activeRow) return;
+            var inp = activeRow.querySelector('[name="variant_uom_data[]"]');
+            if (inp) inp.value = '';
+            updateRowBtn(activeRow, false);
+            closeModal();
+        });
+
+        document.getElementById('vuomSaveBtn').addEventListener('click', function() {
+            if (!activeRow) return;
+            showErr('');
+            var baseName = (document.getElementById('vuomBaseName').value || '').trim() || 'Pcs';
+            var basePrice = parseFloat(document.getElementById('vuomBasePrice').value) || 0;
+            var baseCost = parseFloat(document.getElementById('vuomBaseCost').value) || 0;
+
+            if (activeRootPrice > 0 && basePrice < activeRootPrice) {
+                showErr('Base unit Regular Sale Price cannot be lower than Root Price (Rs. ' + activeRootPrice.toFixed(2) + ').');
+                return;
+            }
+
+            var secUnits = [];
+            var secRows = tbody.querySelectorAll('tr');
+            for (var i = 0; i < secRows.length; i++) {
+                var sr = secRows[i];
+                var uName = (sr.querySelector('.vuom-u-name')?.value || '').trim();
+                var uRatio = parseFloat(sr.querySelector('.vuom-u-ratio')?.value || 0);
+                var uPrice = parseFloat(sr.querySelector('.vuom-u-price')?.value || 0) || 0;
+                var uCost = parseFloat(sr.querySelector('.vuom-u-cost')?.value || 0) || 0;
+                if (!uName) continue;
+                if (!uRatio || uRatio <= 0) {
+                    showErr('Ratio must be greater than 0 for unit "' + uName + '".');
+                    return;
+                }
+                var minUnitPrice = +(activeRootPrice * uRatio).toFixed(2);
+                if (activeRootPrice > 0 && uPrice > 0 && uPrice < minUnitPrice) {
+                    showErr('Unit "' + uName + '" Sale Price cannot be lower than Root Price boundary (Rs. ' + minUnitPrice.toFixed(2) + ').');
+                    return;
+                }
+                secUnits.push({
+                    name: uName,
+                    ratio: uRatio,
+                    price: uPrice > 0 ? uPrice : +(basePrice * uRatio).toFixed(2),
+                    cost: uCost > 0 ? uCost : +(baseCost * uRatio).toFixed(2),
+                    wholesale: +(activeRootPrice * uRatio).toFixed(4),
+                    is_base: false
+                });
+            }
+
+            var payload = {
+                base_unit: { name: baseName, price: basePrice, cost: baseCost, wholesale: activeRootPrice },
+                sell_unit: baseName,
+                order_unit: baseName,
+                units: secUnits
+            };
+
+            var inp = activeRow.querySelector('[name="variant_uom_data[]"]');
+            if (inp) inp.value = JSON.stringify(payload);
+            var saleInp = activeRow.querySelector('[name="variant_sale_price[]"]');
+            if (saleInp && basePrice > 0) saleInp.value = basePrice.toFixed(2);
+            updateRowBtn(activeRow, true);
+            closeModal();
+        });
+    })();
     </script>
 
 @endsection

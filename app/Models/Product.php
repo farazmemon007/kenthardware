@@ -282,6 +282,142 @@ class Product extends Model
         return $this->unit ? $this->unit->name : 'Pcs';
     }
 
+    /**
+     * Resolve UoM units list for a specific variant.
+     * Priority: Variant individual uom_data -> General product/unit uom_data fallback.
+     */
+    public function getVariantUomUnitsList(array $variant): array
+    {
+        $raw = $variant['uom_data'] ?? null;
+        $uom = is_string($raw) ? json_decode($raw, true) : $raw;
+        if (is_string($uom)) {
+            $uom = json_decode($uom, true);
+        }
+
+        if (!is_array($uom) || empty($uom) || (empty($uom['units']) && empty($uom['base_unit']) && empty($uom['base_unit_name']))) {
+            return $this->getUomUnitsList();
+        }
+
+        $baseName = !empty($variant['unit']) ? (string) $variant['unit'] : ($this->unit ? $this->unit->name : 'Pcs');
+        $basePrice = (float) ($variant['sale_price'] ?? ($this->sale_price_per_piece ?: ($this->retail_price ?: 0)));
+        $baseCost = (float) ($variant['purch_price'] ?? ($this->purchase_price_per_piece ?: 0));
+        $baseWholesale = (float) ($variant['wholesale_price'] ?? ($this->wholesale_price ?: 0));
+
+        $actualBaseName = is_array($uom['base_unit'] ?? null)
+            ? ($uom['base_unit']['name'] ?? null)
+            : ($uom['base_unit_name'] ?? (is_string($uom['base_unit'] ?? null) ? $uom['base_unit'] : null));
+
+        $actualBasePrice = (is_array($uom['base_unit'] ?? null) && isset($uom['base_unit']['price']) && (float) $uom['base_unit']['price'] > 0)
+            ? (float) $uom['base_unit']['price']
+            : $basePrice;
+
+        $actualBaseCost = (is_array($uom['base_unit'] ?? null) && isset($uom['base_unit']['cost']) && (float) $uom['base_unit']['cost'] > 0)
+            ? (float) $uom['base_unit']['cost']
+            : $baseCost;
+
+        $actualBaseWholesale = (is_array($uom['base_unit'] ?? null) && isset($uom['base_unit']['wholesale']) && (float) $uom['base_unit']['wholesale'] > 0)
+            ? (float) $uom['base_unit']['wholesale']
+            : $baseWholesale;
+
+        $baseUpc = is_array($uom['base_unit'] ?? null)
+            ? ($uom['base_unit']['upc'] ?? ($uom['base_unit']['barcode'] ?? null))
+            : null;
+        $baseAlu = is_array($uom['base_unit'] ?? null)
+            ? ($uom['base_unit']['alu'] ?? ($uom['base_unit']['alt_lookup'] ?? null))
+            : null;
+
+        if (!empty($uom['units']) && is_array($uom['units'])) {
+            foreach ($uom['units'] as $u) {
+                if (!empty($u['is_base']) || (isset($u['ratio']) && (float) $u['ratio'] == 1.0)) {
+                    if (!$actualBaseName && !empty($u['name'])) $actualBaseName = $u['name'];
+                    if (!$baseUpc) $baseUpc = $u['upc'] ?? ($u['barcode'] ?? null);
+                    if (!$baseAlu) $baseAlu = $u['alu'] ?? ($u['alt_lookup'] ?? null);
+                    if (isset($u['price']) && (float) $u['price'] > 0 && (!isset($uom['base_unit']['price']) || (float) $uom['base_unit']['price'] <= 0)) {
+                        $actualBasePrice = (float) $u['price'];
+                    }
+                    if (isset($u['cost']) && (float) $u['cost'] > 0 && (!isset($uom['base_unit']['cost']) || (float) $uom['base_unit']['cost'] <= 0)) {
+                        $actualBaseCost = (float) $u['cost'];
+                    }
+                    break;
+                }
+            }
+        }
+
+        if (!$actualBaseName) {
+            $actualBaseName = $baseName;
+        }
+        if (!$baseUpc) {
+            $baseUpc = $variant['barcode'] ?? ($this->item_code ?? '');
+        }
+        if (!$baseAlu) {
+            $baseAlu = '';
+        }
+
+        $list = [
+            [
+                'name' => $actualBaseName,
+                'ratio' => 1.0,
+                'is_base' => true,
+                'price' => $actualBasePrice,
+                'cost' => $actualBaseCost,
+                'wholesale' => $actualBaseWholesale,
+                'upc' => $baseUpc,
+                'barcode' => $baseUpc,
+                'alu' => $baseAlu,
+                'alt_lookup' => $baseAlu,
+                'unit_index' => 0,
+            ],
+        ];
+
+        if (!empty($uom['units']) && is_array($uom['units'])) {
+            foreach ($uom['units'] as $idx => $u) {
+                if (empty($u['name'])) continue;
+                if (strtolower(trim($u['name'])) === strtolower(trim($actualBaseName))) continue;
+                $ratio = (float) ($u['ratio'] ?? ($u['base_units'] ?? 1));
+                if ($ratio <= 0) $ratio = 1.0;
+
+                $unitPrice = isset($u['price']) && (float) $u['price'] > 0 ? (float) $u['price'] : ($actualBasePrice * $ratio);
+                $unitCost = isset($u['cost']) && (float) $u['cost'] > 0 ? (float) $u['cost'] : ($actualBaseCost * $ratio);
+                $unitWholesale = isset($u['wholesale']) && (float) $u['wholesale'] > 0 ? (float) $u['wholesale'] : round($actualBaseWholesale * $ratio, 4);
+
+                $list[] = [
+                    'name' => $u['name'],
+                    'ratio' => $ratio,
+                    'is_base' => false,
+                    'price' => $unitPrice,
+                    'cost' => $unitCost,
+                    'wholesale' => $unitWholesale,
+                    'upc' => $u['upc'] ?? ($u['barcode'] ?? ''),
+                    'barcode' => $u['upc'] ?? ($u['barcode'] ?? ''),
+                    'alu' => $u['alu'] ?? ($u['alt_lookup'] ?? ''),
+                    'alt_lookup' => $u['alu'] ?? ($u['alt_lookup'] ?? ''),
+                    'unit_index' => $idx + 1,
+                ];
+            }
+        }
+
+        return $list;
+    }
+
+    /**
+     * Resolve default sell unit for a specific variant (variant UoM priority over General).
+     */
+    public function getVariantUomSellUnit(array $variant): string
+    {
+        $raw = $variant['uom_data'] ?? null;
+        $uom = is_string($raw) ? json_decode($raw, true) : $raw;
+        if (is_string($uom)) {
+            $uom = json_decode($uom, true);
+        }
+        if (is_array($uom) && (!empty($uom['sell_unit']) || !empty($uom['sell_by']))) {
+            return (string) ($uom['sell_unit'] ?? $uom['sell_by']);
+        }
+        if (is_array($uom) && is_array($uom['base_unit'] ?? null) && !empty($uom['base_unit']['name'])) {
+            return (string) $uom['base_unit']['name'];
+        }
+        return $this->getUomSellUnit();
+    }
+
     // protected $fillable = [
     //     'creater_id', 'category_id', 'sub_category_id', 'item_code', 'item_name', 'size',
     //     'opening_carton_quantity', 'carton_quantity', 'loose_pieces', 'pcs_in_carton',

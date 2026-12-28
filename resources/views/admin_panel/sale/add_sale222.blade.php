@@ -10227,6 +10227,23 @@ $(document).ready(function() {
         pendingSaleItem.raw.update_sale_price = shouldUpdateInventory;
 
         const rootPrice = pendingSaleItem.rootPrice || 0;
+        const selectedUomName = String(pendingSaleItem.uomName || pendingSaleItem.unit || '').trim();
+        const selectedUomRatio = Math.max(0.0001, parseFloat(pendingSaleItem.uomRatio || 1) || 1);
+
+        // Enforce Root Price boundary when updating regular sale price in inventory (even for Admin)
+        if (shouldUpdateInventory && rootPrice > 0 && newPrice < rootPrice) {
+            const msg = `Cannot update inventory regular sale price below Root Price (Rs. ${rootPrice.toFixed(2)}). Uncheck "Update my Regular Sales Price in inventory" for a one-time sale below Root Price.`;
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Below Root Price',
+                    text: msg
+                });
+            } else {
+                alert(msg);
+            }
+            return;
+        }
 
         function finalizeItemPriceAndProceed() {
             if (!shouldUpdateInventory) {
@@ -10259,7 +10276,9 @@ $(document).ready(function() {
                     variant_index: (pendingSaleItem.raw?.variant_index !== undefined && pendingSaleItem.raw?.variant_index !== null && pendingSaleItem.raw?.variant_index !== '') ? parseInt(pendingSaleItem.raw.variant_index, 10) : null,
                     variant_name: pendingSaleItem.raw?.variant_name || pendingSaleItem.salesDesc || '',
                     color: pendingSaleItem.raw?.color || pendingSaleItem.attribute || '',
-                    size: pendingSaleItem.raw?.size || pendingSaleItem.size || ''
+                    size: pendingSaleItem.raw?.size || pendingSaleItem.size || '',
+                    uom_name: selectedUomName,
+                    uom_ratio: selectedUomRatio
                 })
             })
             .then(async res => {
@@ -10277,9 +10296,9 @@ $(document).ready(function() {
                         toast: true,
                         position: 'top-end',
                         icon: 'success',
-                        title: 'Inventory price updated (Rs. ' + newPrice.toFixed(2) + ')',
+                        title: data.message || ('Inventory price updated (Rs. ' + newPrice.toFixed(2) + ')'),
                         showConfirmButton: false,
-                        timer: 1800
+                        timer: 2000
                     });
                 }
             })

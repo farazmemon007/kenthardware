@@ -430,8 +430,8 @@ class ProductController extends Controller
                         'variant_index' => $vIdx,
                         'storage_location_id' => $vWhRows->first()?->storage_location_id ?? ($v['storage_location_id'] ?? null),
                         'is_active' => isset($v['is_active']) ? (int)$v['is_active'] : 1,
-                        'uom_units' => $p->getUomUnitsList(),
-                        'uom_sell_unit' => $p->getUomSellUnit(),
+                        'uom_units' => $p->getVariantUomUnitsList($v),
+                        'uom_sell_unit' => $p->getVariantUomSellUnit($v),
                         'base_unit_name' => $unitName,
                     ];
                 }
@@ -1533,6 +1533,7 @@ class ProductController extends Controller
                 $variant_is_actives = $request->input('variant_is_active', []);
                 $variant_attributes = $request->input('variant_attributes', []);
                 $variant_sales_descs = $request->input('variant_sales_desc', []);
+                $variant_uom_data = $request->input('variant_uom_data', []);
                 $prefix = \App\Services\VariantSerialService::generatePrefix($request->product_name ?? 'Product');
 
                 // Validate Conv Factors if Weight Unit is selected
@@ -1621,7 +1622,7 @@ class ProductController extends Controller
                             }
                         }
 
-                        $variants[] = [
+                        $vRowData = [
                             'name' => $names[$i],
                             'sales_desc' => trim((string)($variant_sales_descs[$i] ?? '')),
                             'item_number' => $vItemNumber,
@@ -1649,6 +1650,13 @@ class ProductController extends Controller
                             'image_updated_at' => $vImage !== '' ? now()->format('Y-m-d H:i:s') : null,
                             'is_active' => isset($variant_is_actives[$i]) ? ((int)$variant_is_actives[$i] ? 1 : 0) : 1,
                         ];
+                        if (!empty($variant_uom_data[$i])) {
+                            $normVarUom = app(\App\Services\StockService::class)->normalizeUomData($variant_uom_data[$i]);
+                            if (is_array($normVarUom) && (!empty($normVarUom['units']) || !empty($normVarUom['base_unit']) || !empty($normVarUom['base_unit_name']))) {
+                                $vRowData['uom_data'] = $normVarUom;
+                            }
+                        }
+                        $variants[] = $vRowData;
                     }
                 }
 
@@ -2167,6 +2175,7 @@ class ProductController extends Controller
                 $variant_is_actives = $request->input('variant_is_active', []);
                 $variant_attributes = $request->input('variant_attributes', []);
                 $variant_sales_descs = $request->input('variant_sales_desc', []);
+                $variant_uom_data = $request->input('variant_uom_data', []);
                 $prefix = \App\Services\VariantSerialService::generatePrefix($request->product_name ?? 'Product');
 
                 // Validate Conv Factors if Weight Unit is selected
@@ -2255,7 +2264,7 @@ class ProductController extends Controller
                             }
                         }
 
-                        $variants[] = [
+                        $vRowData = [
                             'name' => $names[$i],
                             'sales_desc' => trim((string)($variant_sales_descs[$i] ?? '')),
                             'item_number' => $vItemNumber,
@@ -2283,6 +2292,13 @@ class ProductController extends Controller
                             'image_updated_at' => $vImage !== '' ? now()->format('Y-m-d H:i:s') : null,
                             'is_active' => isset($variant_is_actives[$i]) ? ((int)$variant_is_actives[$i] ? 1 : 0) : 1,
                         ];
+                        if (!empty($variant_uom_data[$i])) {
+                            $normVarUom = app(\App\Services\StockService::class)->normalizeUomData($variant_uom_data[$i]);
+                            if (is_array($normVarUom) && (!empty($normVarUom['units']) || !empty($normVarUom['base_unit']) || !empty($normVarUom['base_unit_name']))) {
+                                $vRowData['uom_data'] = $normVarUom;
+                            }
+                        }
+                        $variants[] = $vRowData;
                     }
                 }
 
@@ -4221,11 +4237,18 @@ class ProductController extends Controller
             'variant_name' => 'nullable|string|max:255',
             'color' => 'nullable|string|max:191',
             'size' => 'nullable|string|max:191',
+            'uom_name' => 'nullable|string|max:100',
+            'uom_ratio' => 'nullable|numeric|min:0.0001',
         ]);
 
         $product = Product::findOrFail($validated['product_id']);
         $newPrice = round((float) $validated['new_price'], 2);
-        $newPCode = PCodeService::encode($newPrice);
+        $uomName = trim((string) ($validated['uom_name'] ?? ''));
+        $uomRatio = (float) ($validated['uom_ratio'] ?? 1.0);
+        if ($uomRatio <= 0) {
+            $uomRatio = 1.0;
+        }
+        $isBaseUnit = abs($uomRatio - 1.0) < 0.0001;
 
         $variants = [];
         $hasVariants = false;
@@ -4293,33 +4316,173 @@ class ProductController extends Controller
                 ], 404);
             }
 
-            $variants[$matchedIdx]['sale_price'] = $newPrice;
-            $variants[$matchedIdx]['sky_p_code'] = $newPCode;
-            $variants[$matchedIdx]['p_code'] = $newPCode;
+            // Enforce Root Price boundary (regular price cannot be lower than Root Price * ratio)
+            $rootPrice = (float) ($variants[$matchedIdx]['wholesale_price'] ?? ($product->wholesale_price ?? 0));
+            $effectiveRoot = round($rootPrice * $uomRatio, 2);
+            if ($rootPrice > 0 && $newPrice < $effectiveRoot) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Regular price cannot be lower than Root Price (Rs. ' . number_format($effectiveRoot, 2) . ').',
+                ], 422);
+            }
+
+            $newPCode = PCodeService::encode($newPrice);
+
+            if ($isBaseUnit) {
+                $variants[$matchedIdx]['sale_price'] = $newPrice;
+                $variants[$matchedIdx]['sky_p_code'] = $newPCode;
+                $variants[$matchedIdx]['p_code'] = $newPCode;
+
+                // Sync base unit price inside variant uom_data if defined
+                if (!empty($variants[$matchedIdx]['uom_data'])) {
+                    $vUom = $stockService->normalizeUomData($variants[$matchedIdx]['uom_data']);
+                    if (is_array($vUom)) {
+                        if (is_array($vUom['base_unit'] ?? null)) {
+                            $vUom['base_unit']['price'] = $newPrice;
+                        } else {
+                            $vUom['base_unit'] = [
+                                'name' => $uomName !== '' ? $uomName : ($variants[$matchedIdx]['unit'] ?? 'Pcs'),
+                                'price' => $newPrice,
+                                'cost' => (float) ($variants[$matchedIdx]['purch_price'] ?? 0),
+                                'wholesale' => $rootPrice,
+                            ];
+                        }
+                        if (!empty($vUom['units']) && is_array($vUom['units'])) {
+                            foreach ($vUom['units'] as &$u) {
+                                if (!empty($u['is_base']) || abs((float) ($u['ratio'] ?? 1) - 1.0) < 0.0001) {
+                                    $u['price'] = $newPrice;
+                                }
+                            }
+                            unset($u);
+                        }
+                        $variants[$matchedIdx]['uom_data'] = $vUom;
+                    }
+                }
+            } else {
+                // Secondary UoM update: isolate onto this variant's uom_data (cloning General if needed)
+                $vUom = !empty($variants[$matchedIdx]['uom_data'])
+                    ? $stockService->normalizeUomData($variants[$matchedIdx]['uom_data'])
+                    : null;
+
+                if (!is_array($vUom) || empty($vUom['units'])) {
+                    $genList = $product->getUomUnitsList();
+                    $baseRow = $genList[0] ?? ['name' => $variants[$matchedIdx]['unit'] ?? 'Pcs', 'price' => (float) ($variants[$matchedIdx]['sale_price'] ?? 0), 'cost' => (float) ($variants[$matchedIdx]['purch_price'] ?? 0)];
+                    $secUnits = [];
+                    foreach (array_slice($genList, 1) as $g) {
+                        $secUnits[] = [
+                            'name' => $g['name'],
+                            'ratio' => (float) $g['ratio'],
+                            'price' => (float) $g['price'],
+                            'cost' => (float) $g['cost'],
+                            'wholesale' => (float) ($g['wholesale'] ?? 0),
+                            'is_base' => false,
+                        ];
+                    }
+                    $vUom = [
+                        'base_unit' => [
+                            'name' => $baseRow['name'],
+                            'price' => (float) ($variants[$matchedIdx]['sale_price'] ?? $baseRow['price']),
+                            'cost' => (float) ($variants[$matchedIdx]['purch_price'] ?? $baseRow['cost']),
+                            'wholesale' => $rootPrice,
+                        ],
+                        'sell_unit' => $product->getUomSellUnit(),
+                        'units' => $secUnits,
+                    ];
+                }
+
+                $foundUnit = false;
+                $targetUnitLower = strtolower($uomName);
+                foreach ($vUom['units'] as &$u) {
+                    $uNameLower = strtolower(trim((string) ($u['name'] ?? '')));
+                    $uRatioVal = (float) ($u['ratio'] ?? 1);
+                    if (($targetUnitLower !== '' && $uNameLower === $targetUnitLower) || ($targetUnitLower === '' && abs($uRatioVal - $uomRatio) < 0.0001)) {
+                        $u['price'] = $newPrice;
+                        $foundUnit = true;
+                        break;
+                    }
+                }
+                unset($u);
+
+                if (!$foundUnit) {
+                    $vUom['units'][] = [
+                        'name' => $uomName !== '' ? $uomName : ('Unit ' . $uomRatio . 'x'),
+                        'ratio' => $uomRatio,
+                        'price' => $newPrice,
+                        'cost' => round(((float) ($variants[$matchedIdx]['purch_price'] ?? 0)) * $uomRatio, 4),
+                        'wholesale' => $effectiveRoot,
+                        'is_base' => false,
+                    ];
+                }
+
+                $variants[$matchedIdx]['uom_data'] = $vUom;
+                $newPCode = (string) ($variants[$matchedIdx]['sky_p_code'] ?? ($variants[$matchedIdx]['p_code'] ?? PCodeService::encode($variants[$matchedIdx]['sale_price'] ?? 0)));
+            }
 
             $product->color = json_encode($variants);
             $product->save();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Variant regular sale price updated in inventory.',
+                'message' => $isBaseUnit
+                    ? 'Variant regular sale price updated in inventory.'
+                    : "Variant unit '{$uomName}' price updated in inventory.",
                 'new_price' => $newPrice,
                 'sky_p_code' => $newPCode,
-                'scope' => 'variant',
+                'uom_name' => $uomName,
+                'uom_ratio' => $uomRatio,
+                'scope' => $isBaseUnit ? 'variant' : 'variant_uom',
             ]);
         }
 
-        // Base product without JSON variants
-        $product->sale_price_per_piece = $newPrice;
-        $product->p_code = $newPCode;
-        $product->save();
+        // Base product without JSON variants — enforce Root Price boundary
+        $rootPrice = (float) ($product->wholesale_price ?? 0);
+        $effectiveRoot = round($rootPrice * $uomRatio, 2);
+        if ($rootPrice > 0 && $newPrice < $effectiveRoot) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Regular price cannot be lower than Root Price (Rs. ' . number_format($effectiveRoot, 2) . ').',
+            ], 422);
+        }
+
+        $newPCode = PCodeService::encode($newPrice);
+
+        if ($isBaseUnit) {
+            $product->sale_price_per_piece = $newPrice;
+            $product->p_code = $newPCode;
+            $product->save();
+        } else {
+            $stockService = app(\App\Services\StockService::class);
+            $pUom = $stockService->normalizeUomData($product->uom_data);
+            if (!is_array($pUom) || empty($pUom['units'])) {
+                $pUom = ['base_unit' => ['name' => $product->unit->name ?? 'Pcs', 'price' => (float) $product->sale_price_per_piece], 'units' => []];
+            }
+            $found = false;
+            foreach ($pUom['units'] as &$u) {
+                if (strtolower(trim((string) ($u['name'] ?? ''))) === strtolower($uomName)) {
+                    $u['price'] = $newPrice;
+                    $found = true;
+                    break;
+                }
+            }
+            unset($u);
+            if (!$found) {
+                $pUom['units'][] = ['name' => $uomName !== '' ? $uomName : ('Unit ' . $uomRatio . 'x'), 'ratio' => $uomRatio, 'price' => $newPrice, 'is_base' => false];
+            }
+            $product->uom_data = json_encode($pUom);
+            $product->save();
+            $newPCode = (string) ($product->p_code ?: $newPCode);
+        }
 
         return response()->json([
             'success' => true,
-            'message' => 'Product regular sale price updated in inventory.',
+            'message' => $isBaseUnit
+                ? 'Product regular sale price updated in inventory.'
+                : "Product unit '{$uomName}' price updated in inventory.",
             'new_price' => $newPrice,
             'sky_p_code' => $newPCode,
-            'scope' => 'product',
+            'uom_name' => $uomName,
+            'uom_ratio' => $uomRatio,
+            'scope' => $isBaseUnit ? 'product' : 'product_uom',
         ]);
     }
 }
