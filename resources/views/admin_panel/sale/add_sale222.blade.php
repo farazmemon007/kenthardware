@@ -5000,14 +5000,6 @@
                             <td class="spec-value" id="zpSalesDesc">-</td>
                         </tr>
                         <tr>
-                            <td class="spec-label">Department</td>
-                            <td class="spec-value" id="zpDept">-</td>
-                        </tr>
-                        <tr>
-                            <td class="spec-label">Vendor Name</td>
-                            <td class="spec-value" id="zpVendor">-</td>
-                        </tr>
-                        <tr>
                             <td class="spec-label">Attribute</td>
                             <td class="spec-value" id="zpAttribute">-</td>
                         </tr>
