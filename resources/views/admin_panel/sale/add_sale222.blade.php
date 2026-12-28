@@ -7436,6 +7436,32 @@ $(document).ready(function() {
         $targetTr.addClass('qb-active-row');
         $('.qb-active-toolbar-tr').remove();
 
+        const row = gridRows.find(r => r.uid === uid);
+        let combinedPCode = '';
+        if (row) {
+            let rSky = row.pCode || '';
+            let rRot = row.rotCode || '';
+            if (!rSky && Array.isArray(row.uomUnits) && row.uomName) {
+                const uLower = String(row.uomName).trim().toLowerCase();
+                const matchedU = row.uomUnits.find(u => u && String(u.name || '').trim().toLowerCase() === uLower);
+                if (matchedU && parseFloat(matchedU.price || 0) > 0 && typeof window.qbEncodePCode === 'function') {
+                    rSky = window.qbEncodePCode(matchedU.price);
+                }
+                if (!rRot && matchedU && parseFloat(matchedU.wholesale || 0) > 0 && typeof window.qbEncodePCode === 'function') {
+                    rRot = window.qbEncodePCode(matchedU.wholesale);
+                }
+            }
+            if (!rSky && row.price > 0 && typeof window.qbEncodePCode === 'function') {
+                rSky = window.qbEncodePCode(row.price);
+            }
+            if (!rRot && row.rootPrice > 0 && typeof window.qbEncodePCode === 'function') {
+                rRot = window.qbEncodePCode(row.rootPrice);
+            }
+            combinedPCode = window.formatCombinedPCode
+                ? window.formatCombinedPCode(rSky, rRot)
+                : (rSky && rRot ? `${rSky}-${rRot}` : (rSky || rRot || ''));
+        }
+
         const toolbarTr = `
         <tr class="qb-active-toolbar-tr" data-toolbar-uid="${uid}">
             <td colspan="100" class="p-0 border-0">
@@ -7444,6 +7470,7 @@ $(document).ready(function() {
                         <button type="button" class="qb-row-btn btn-row-edit" title="Edit row details"><i class="fas fa-edit"></i> Edit</button>
                         <button type="button" class="qb-row-btn btn-row-return-item" title="Toggle item as return"><i class="fas fa-undo"></i> Return Item</button>
                     </div>
+                    ${combinedPCode ? `<div class="text-dark font-monospace text-center flex-grow-1" style="font-size: 14px; font-weight: 600;"><strong>${escapeHtml(combinedPCode)}</strong></div>` : ''}
                     <div class="d-flex align-items-center gap-2">
                         <button type="button" class="qb-row-btn btn-row-qty-price-disc" title="Edit Qty / Price / Discount">Qty/Price/Discount</button>
                         <button type="button" class="qb-row-btn btn-row-qty-plus" style="background: linear-gradient(180deg, #10b981 0%, #059669 100%); border-color: #047857;" title="Increase Quantity (+1)"><i class="fas fa-plus"></i> Qty+</button>
