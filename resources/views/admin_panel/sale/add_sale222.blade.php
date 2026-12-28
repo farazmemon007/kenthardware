@@ -10137,6 +10137,7 @@ $(document).ready(function() {
         // Empty field & cursor as requested ("new price ke field empty rakho cursor field ma ho. or price show nai ho.")
         $('#zpNewPriceInput').val('');
         $('#zpNewPriceInput').attr('placeholder', (meta.price > 0 ? meta.price.toFixed(2) : '0.00'));
+        $('#chkUpdateSalePrice').prop('checked', false);
 
         $('#zpItemName').text(meta.name + (Math.abs((parseFloat(meta.uomRatio) || 1) - 1) > 0.0001 ? ' (' + meta.uomName + ')' : ''));
         $('#zpSalesDesc').text(meta.salesDesc || '-');
@@ -10222,23 +10223,94 @@ $(document).ready(function() {
         pendingSaleItem.raw.price = newPrice;
         pendingSaleItem.raw.retail_price = newPrice;
 
-        if ($('#chkUpdateSalePrice').is(':checked')) {
-            pendingSaleItem.raw.update_sale_price = true;
-        }
+        const shouldUpdateInventory = $('#chkUpdateSalePrice').is(':checked');
+        pendingSaleItem.raw.update_sale_price = shouldUpdateInventory;
 
         const rootPrice = pendingSaleItem.rootPrice || 0;
+
+        function finalizeItemPriceAndProceed() {
+            if (!shouldUpdateInventory) {
+                transitionToQtyModal(pendingSaleItem);
+                return;
+            }
+
+            const rawId = String(pendingSaleItem.productId || pendingSaleItem.raw?.product_id || pendingSaleItem.id || '');
+            const numericProductId = parseInt(rawId.includes('|') ? rawId.split('|')[0] : rawId, 10);
+            if (!numericProductId || isNaN(numericProductId)) {
+                transitionToQtyModal(pendingSaleItem);
+                return;
+            }
+
+            const $btn = $('#btnZPContinue');
+            $btn.prop('disabled', true);
+
+            fetch(@json(route('products.update_variant_sale_price', [], false)), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': @json(csrf_token()),
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    product_id: numericProductId,
+                    new_price: newPrice,
+                    variant_key: pendingSaleItem.raw?.variant_key || '',
+                    variant_index: (pendingSaleItem.raw?.variant_index !== undefined && pendingSaleItem.raw?.variant_index !== null && pendingSaleItem.raw?.variant_index !== '') ? parseInt(pendingSaleItem.raw.variant_index, 10) : null,
+                    variant_name: pendingSaleItem.raw?.variant_name || pendingSaleItem.salesDesc || '',
+                    color: pendingSaleItem.raw?.color || pendingSaleItem.attribute || '',
+                    size: pendingSaleItem.raw?.size || pendingSaleItem.size || ''
+                })
+            })
+            .then(async res => {
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || 'Could not update inventory price.');
+                }
+                if (data.sky_p_code) {
+                    pendingSaleItem.raw.sky_p_code = data.sky_p_code;
+                    pendingSaleItem.raw.p_code = data.sky_p_code;
+                    pendingSaleItem.pCode = data.sky_p_code;
+                }
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: 'Inventory price updated (Rs. ' + newPrice.toFixed(2) + ')',
+                        showConfirmButton: false,
+                        timer: 1800
+                    });
+                }
+            })
+            .catch(err => {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Price Update Failed',
+                        text: err.message || 'Could not update regular sale price in inventory.'
+                    });
+                } else {
+                    alert(err.message || 'Could not update regular sale price in inventory.');
+                }
+            })
+            .finally(() => {
+                $btn.prop('disabled', false);
+                transitionToQtyModal(pendingSaleItem);
+            });
+        }
 
         // Check if price is below root price
         if (rootPrice > 0 && newPrice < rootPrice) {
             // If already approved by admin for this price, proceed to Quantity Modal
             if (pendingSaleItem.approved_by_admin && pendingSaleItem.approved_price === newPrice) {
-                transitionToQtyModal(pendingSaleItem);
+                finalizeItemPriceAndProceed();
                 return;
             }
 
             // If user is Admin / Super Admin, allow price override directly -> proceed to Quantity Modal
             if (window.isUserAdmin) {
-                transitionToQtyModal(pendingSaleItem);
+                finalizeItemPriceAndProceed();
                 return;
             }
 
@@ -10266,8 +10338,8 @@ $(document).ready(function() {
             return;
         }
 
-        // Price is valid and >= root price -> Proceed to Step 2 (Quantity Modal)
-        transitionToQtyModal(pendingSaleItem);
+        // Price is valid and >= root price -> Update inventory if checked & Proceed to Step 2 (Quantity Modal)
+        finalizeItemPriceAndProceed();
     });
 
     function transitionToQtyModal(item) {

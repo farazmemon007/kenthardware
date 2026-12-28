@@ -407,6 +407,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/purchase/{id}', [PurchaseController::class, 'destroy'])->middleware('permission:purchases.delete')->name('purchase.destroy');
     Route::get('/search-products', [ProductController::class, 'searchProducts'])->name('search-products');
     Route::get('/products/ajax-search', [ProductController::class, 'ajaxSearch'])->name('products.ajax.search');
+    Route::post('/products/update-variant-sale-price', [ProductController::class, 'updateVariantSalePrice'])->middleware('permission:products.edit|sales.create|sales.edit')->name('products.update_variant_sale_price');
     Route::get('/get-price', [ProductController::class, 'getPrice'])->name('get-price');
     Route::get('/purchase/{id}/invoice', [PurchaseController::class, 'Invoice'])->middleware('permission:purchases.view')->name('purchase.invoice');
     Route::get('/purchase/{id}/receipt', [PurchaseController::class, 'receipt'])->middleware('permission:purchases.view')->name('purchase.receipt');

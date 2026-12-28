@@ -4206,5 +4206,121 @@ class ProductController extends Controller
 
         return trim((string) ($variantImages[$index] ?? ''));
     }
+
+    /**
+     * Update only the targeted variant's regular sale price (or base product price if no variants)
+     * when "Update my Regular Sales Price in inventory" is checked in the POS Item Price modal.
+     */
+    public function updateVariantSalePrice(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'new_price' => 'required|numeric|min:0',
+            'variant_key' => 'nullable|string|max:191',
+            'variant_index' => 'nullable|integer|min:0',
+            'variant_name' => 'nullable|string|max:255',
+            'color' => 'nullable|string|max:191',
+            'size' => 'nullable|string|max:191',
+        ]);
+
+        $product = Product::findOrFail($validated['product_id']);
+        $newPrice = round((float) $validated['new_price'], 2);
+        $newPCode = PCodeService::encode($newPrice);
+
+        $variants = [];
+        $hasVariants = false;
+        if (! empty($product->color)) {
+            $parsed = is_string($product->color) ? json_decode($product->color, true) : $product->color;
+            if (is_array($parsed) && count($parsed) > 0 && isset($parsed[0]) && is_array($parsed[0])) {
+                $variants = $parsed;
+                $hasVariants = true;
+            }
+        }
+
+        if ($hasVariants) {
+            $stockService = app(\App\Services\StockService::class);
+            $targetKey = trim((string) ($validated['variant_key'] ?? ''));
+            $targetIdx = isset($validated['variant_index']) ? (int) $validated['variant_index'] : null;
+            $targetName = strtolower(trim((string) ($validated['variant_name'] ?? '')));
+            $targetColor = strtolower(trim((string) ($validated['color'] ?? '')));
+            $targetSize = strtolower(trim((string) ($validated['size'] ?? '')));
+
+            $matchedIdx = null;
+
+            // 1. Exact variant_key match
+            if ($targetKey !== '') {
+                foreach ($variants as $idx => $v) {
+                    if ($stockService->buildVariantKey($v, $idx) === $targetKey) {
+                        $matchedIdx = $idx;
+                        break;
+                    }
+                }
+            }
+
+            // 2. Variant index match
+            if ($matchedIdx === null && $targetIdx !== null && isset($variants[$targetIdx])) {
+                $matchedIdx = $targetIdx;
+            }
+
+            // 3. Variant name match
+            if ($matchedIdx === null && $targetName !== '') {
+                foreach ($variants as $idx => $v) {
+                    $vName = strtolower(trim((string) ($v['name'] ?? '')));
+                    $vSalesDesc = strtolower(trim((string) ($v['sales_desc'] ?? '')));
+                    if ($vName === $targetName || ($vSalesDesc !== '' && $vSalesDesc === $targetName)) {
+                        $matchedIdx = $idx;
+                        break;
+                    }
+                }
+            }
+
+            // 4. Color + Size match
+            if ($matchedIdx === null && ($targetColor !== '' || $targetSize !== '')) {
+                foreach ($variants as $idx => $v) {
+                    $vc = strtolower(trim((string) ($v['color'] ?? '')));
+                    $vs = strtolower(trim((string) ($v['size'] ?? '')));
+                    if ($vc === $targetColor && $vs === $targetSize) {
+                        $matchedIdx = $idx;
+                        break;
+                    }
+                }
+            }
+
+            if ($matchedIdx === null) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Matching variant not found for this product.',
+                ], 404);
+            }
+
+            $variants[$matchedIdx]['sale_price'] = $newPrice;
+            $variants[$matchedIdx]['sky_p_code'] = $newPCode;
+            $variants[$matchedIdx]['p_code'] = $newPCode;
+
+            $product->color = json_encode($variants);
+            $product->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Variant regular sale price updated in inventory.',
+                'new_price' => $newPrice,
+                'sky_p_code' => $newPCode,
+                'scope' => 'variant',
+            ]);
+        }
+
+        // Base product without JSON variants
+        $product->sale_price_per_piece = $newPrice;
+        $product->p_code = $newPCode;
+        $product->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Product regular sale price updated in inventory.',
+            'new_price' => $newPrice,
+            'sky_p_code' => $newPCode,
+            'scope' => 'product',
+        ]);
+    }
 }
 
