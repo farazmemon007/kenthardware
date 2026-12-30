@@ -476,26 +476,28 @@
             transform: translateY(0);
         }
 
-        /* Permission Controls Bar */
+        /* Permission Controls Bar — Compact Fixed Strip Below Modal Header */
         .perm-controls-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 20px;
-            margin-bottom: 24px;
-            padding: 16px 20px;
-            background: white;
-            border-radius: 14px;
-            border: 1px solid var(--role-border);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-            position: sticky;
-            top: 0;
-            z-index: 10;
+            gap: 12px;
+            margin: 0;
+            padding: 8px 18px;
+            background: #f8fafc;
+            border: none;
+            border-bottom: 1px solid var(--role-border);
+            border-radius: 0;
+            box-shadow: none;
+            position: static;
+            flex-shrink: 0;
+            flex-wrap: wrap;
         }
 
         .perm-search-wrapper {
             flex: 1;
-            max-width: 400px;
+            max-width: 340px;
+            min-width: 180px;
         }
 
         .perm-search-box {
@@ -505,28 +507,29 @@
 
         .perm-search-box i {
             position: absolute;
-            left: 16px;
+            left: 11px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--role-muted);
-            font-size: 0.9rem;
+            font-size: 0.82rem;
         }
 
         .perm-search-box input {
             width: 100%;
-            padding: 12px 16px 12px 44px;
-            border: 2px solid var(--role-border);
-            border-radius: 10px;
-            font-size: 0.95rem;
-            transition: all 0.2s ease;
-            background: #f8fafc;
+            height: 34px;
+            padding: 4px 12px 4px 32px;
+            border: 1.5px solid var(--role-border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            transition: all 0.15s ease;
+            background: #ffffff;
         }
 
         .perm-search-box input:focus {
             outline: none;
             border-color: var(--role-primary);
             background: white;
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
         }
 
         .perm-search-box input::placeholder {
@@ -536,103 +539,129 @@
         .perm-actions-wrapper {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 10px;
         }
 
         .select-all-toggle {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 7px;
             cursor: pointer;
-            padding: 10px 16px;
-            background: #f1f5f9;
-            border-radius: 10px;
-            transition: all 0.2s;
+            height: 34px;
+            padding: 4px 12px;
+            background: #ffffff;
+            border: 1.5px solid var(--role-border);
+            border-radius: 8px;
+            transition: all 0.15s;
             margin: 0;
         }
 
         .select-all-toggle:hover {
-            background: #e2e8f0;
+            background: #f1f5f9;
         }
 
         .select-all-toggle input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
+            margin: 0;
             accent-color: var(--role-primary);
             cursor: pointer;
         }
 
         .select-all-toggle .toggle-label {
-            font-size: 0.9rem;
+            font-size: 0.83rem;
             font-weight: 600;
             color: var(--role-text);
+            white-space: nowrap;
         }
 
         .selected-badge {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
+            height: 34px;
             background: linear-gradient(135deg, #6366f1, #8b5cf6);
             color: white;
-            padding: 10px 16px;
-            border-radius: 10px;
-            font-size: 0.85rem;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
             font-weight: 600;
+            white-space: nowrap;
         }
 
         .selected-badge i {
-            font-size: 0.9rem;
+            font-size: 0.82rem;
         }
 
-        /* Permission Modal Enhancements */
+        /* Permission Modal Enhancements — Portrait Vertical-List Card Grid */
+        #permissionGroupsContainer {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 14px;
+            align-items: start;
+        }
+
         .permission-group {
             background: white;
             border-radius: 12px;
             border: 1px solid var(--role-border);
-            margin-bottom: 16px;
+            margin-bottom: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
             overflow: hidden;
         }
 
         .permission-group-header {
             background: #f8fafc;
-            padding: 14px 18px;
+            padding: 12px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
             border-bottom: 1px solid var(--role-border);
         }
 
         .permission-group-header .module-name {
             font-weight: 600;
+            font-size: 0.92rem;
             color: var(--role-text);
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            min-width: 0;
         }
 
         .permission-group-header .module-name .module-icon {
-            width: 32px;
-            height: 32px;
+            width: 30px;
+            height: 30px;
             border-radius: 8px;
             background: linear-gradient(135deg, #6366f1, #8b5cf6);
             color: white;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+            flex-shrink: 0;
         }
 
         .permission-group-body {
-            padding: 16px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
         .perm-item {
             display: flex;
             align-items: center;
-            padding: 10px 14px;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
             border-radius: 8px;
+            border: 1px solid transparent;
             transition: all 0.15s;
-            margin-bottom: 6px;
+            margin-bottom: 0;
         }
 
         .perm-item:hover {
@@ -641,40 +670,50 @@
 
         .perm-item.checked {
             background: #eef2ff;
+            border-color: #c7d2fe;
             border-left: 3px solid var(--role-primary);
         }
 
-        /* Make entire item clickable */
-        .perm-item label {
-            cursor: pointer;
+        .perm-item-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
             flex: 1;
-            padding: 8px 0;
-            /* Increase hit area */
+            min-width: 0;
         }
 
         .perm-item-wrapper {
             cursor: pointer;
+            width: 100%;
         }
 
         .perm-item input[type="checkbox"] {
             width: 18px;
             height: 18px;
-            margin-right: 12px;
+            margin: 0;
+            flex-shrink: 0;
             accent-color: var(--role-primary);
+            cursor: pointer;
         }
 
         .perm-item label {
-            font-size: 0.9rem;
+            font-size: 0.86rem;
             color: var(--role-text);
             cursor: pointer;
+            margin: 0;
+            padding: 0;
             flex: 1;
+            min-width: 0;
+            word-break: break-word;
+            line-height: 1.3;
         }
 
         .perm-action-badge {
-            font-size: 0.7rem;
-            padding: 2px 8px;
+            font-size: 0.68rem;
+            padding: 2px 7px;
             border-radius: 4px;
             font-weight: 500;
+            flex-shrink: 0;
         }
 
         .perm-action-badge.view {
@@ -945,31 +984,30 @@
                         <span >&times;</span>
                     </button>
                 </div>
-                <div class="modal-body" style="max-height: 70vh; overflow-y: auto; background: #f8fafc;">
+                <!-- Fixed Compact Search and Controls Strip -->
+                <div class="perm-controls-bar">
+                    <div class="perm-search-wrapper">
+                        <div class="perm-search-box">
+                            <i class="fa fa-search"></i>
+                            <input type="search" id="permSearch" placeholder="Search permissions...">
+                        </div>
+                    </div>
+                    <div class="perm-actions-wrapper">
+                        <label class="select-all-toggle">
+                            <input type="checkbox" id="selectAllPerms">
+                            <span class="toggle-label">Select All</span>
+                        </label>
+                        <span class="selected-badge" id="selectedCount">
+                            <i class="fa fa-check-circle"></i>
+                            <span>0 selected</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="modal-body" style="max-height: 66vh; overflow-y: auto; background: #f8fafc; padding: 14px 18px;">
                     <form id="permissionForm" action="{{ route('roles.update.permission') }}" method="POST">
                         @csrf
                         <input type="hidden" name="edit_id" id="permEditId">
                         <input type="hidden" name="name" id="permRoleNameInput">
-
-                        <!-- Search and Controls -->
-                        <div class="perm-controls-bar">
-                            <div class="perm-search-wrapper">
-                                <div class="perm-search-box">
-                                    <i class="fa fa-search"></i>
-                                    <input type="search" id="permSearch" placeholder="Search permissions...">
-                                </div>
-                            </div>
-                            <div class="perm-actions-wrapper">
-                                <label class="select-all-toggle">
-                                    <input type="checkbox" id="selectAllPerms">
-                                    <span class="toggle-label">Select All</span>
-                                </label>
-                                <span class="selected-badge" id="selectedCount">
-                                    <i class="fa fa-check-circle"></i>
-                                    <span>0 selected</span>
-                                </span>
-                            </div>
-                        </div>
 
                         <!-- Permission Groups Container -->
                         <div id="permissionGroupsContainer">
@@ -1092,8 +1130,21 @@
                     'reports': 'fa-chart-bar',
                     'inventory': 'fa-boxes',
                     'sales': 'fa-shopping-cart',
+                    'sales_history': 'fa-history',
+                    'sale': 'fa-list-alt',
                     'purchase': 'fa-cart-plus',
-                    'accounts': 'fa-calculator'
+                    'purchases': 'fa-cart-plus',
+                    'accounts': 'fa-calculator',
+                    'variant_locations': 'fa-map-pin',
+                    'variant_images': 'fa-images',
+                    'carpenters': 'fa-hammer',
+                    'employee_portal': 'fa-id-badge',
+                    'pcode': 'fa-barcode',
+                    'notifications': 'fa-bell',
+                    'storage_locations': 'fa-layer-group',
+                    'opening_stock': 'fa-cubes',
+                    'price_approval': 'fa-check-double',
+                    'cycle_count': 'fa-clipboard-check'
                 };
 
                 allPermissions.forEach(function(p) {
@@ -1160,7 +1211,6 @@
                                 </div>
                             </div>
                             <div class="permission-group-body">
-                                <div class="row g-2">
                     `;
 
                     perms.forEach(function(p) {
@@ -1172,11 +1222,13 @@
                         var actionClass = knownActions.includes(action) ? action : 'other';
 
                         html += `
-                            <div class="col-12 col-md-6 col-lg-4 col-xl-3 perm-item-wrapper" data-name="${p.name.toLowerCase()}">
+                            <div class="perm-item-wrapper" data-name="${p.name.toLowerCase()}">
                                 <div class="perm-item ${checked ? 'checked' : ''}" onclick="togglePerm('${p.id}')">
+                                    <div class="perm-item-info">
+                                        <label for="perm-${p.id}" onclick="event.stopPropagation(); togglePerm('${p.id}')">${p.name}</label>
+                                        <span class="perm-action-badge ${actionClass}">${action}</span>
+                                    </div>
                                     <input type="checkbox" name="permissions[]" value="${p.name}" id="perm-${p.id}" ${checked ? 'checked' : ''} onclick="event.stopPropagation()">
-                                    <label for="perm-${p.id}" onclick="event.stopPropagation(); togglePerm('${p.id}')">${p.name}</label>
-                                    <span class="perm-action-badge ${actionClass}">${action}</span>
                                 </div>
                             </div>
                         `;
@@ -1189,7 +1241,6 @@
                     };
 
                     html += `
-                                </div>
                             </div>
                         </div>
                     `;
