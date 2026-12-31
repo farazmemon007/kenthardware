@@ -3263,19 +3263,38 @@ class ProductController extends Controller
             return '';
         }
 
-        try {
-            $svg = \DNS1D::getBarcodeSVG($cleanCode, 'C128', 1.0, 20);
+        $normalizeSvg = function (string $svg): string {
             $svg = preg_replace('/<\?xml.*?\?>/is', '', $svg);
             $svg = preg_replace('/<!DOCTYPE.*?>/is', '', $svg);
-            return trim($svg);
+            $svg = trim($svg);
+
+            if (preg_match('/<svg\b[^>]*>/i', $svg, $m)) {
+                $tag = $m[0];
+                if (!preg_match('/\bviewBox\s*=/i', $tag)
+                    && preg_match('/\bwidth\s*=\s*["\']([0-9.]+)["\']/i', $tag, $wm)
+                    && preg_match('/\bheight\s*=\s*["\']([0-9.]+)["\']/i', $tag, $hm)) {
+                    $newTag = preg_replace(
+                        '/>$/',
+                        ' viewBox="0 0 ' . $wm[1] . ' ' . $hm[1] . '" preserveAspectRatio="xMidYMid meet">',
+                        $tag,
+                        1
+                    );
+                    $svg = str_replace($tag, $newTag, $svg);
+                }
+            }
+
+            return $svg;
+        };
+
+        try {
+            $svg = \DNS1D::getBarcodeSVG($cleanCode, 'C128', 1.0, 20);
+            return $normalizeSvg($svg);
         } catch (\Throwable $e) {
             try {
                 $alphanumeric = preg_replace('/[^A-Z0-9\-\.\ \$\/\+\%]/i', '', strtoupper($cleanCode));
                 if (!empty($alphanumeric)) {
                     $svg = \DNS1D::getBarcodeSVG($alphanumeric, 'C39', 1.0, 20);
-                    $svg = preg_replace('/<\?xml.*?\?>/is', '', $svg);
-                    $svg = preg_replace('/<!DOCTYPE.*?>/is', '', $svg);
-                    return trim($svg);
+                    return $normalizeSvg($svg);
                 }
             } catch (\Throwable $e2) {
                 return '';

@@ -5220,7 +5220,7 @@
                         <div class="card shadow-none h-100 d-flex flex-column justify-content-between" style="border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff; overflow: hidden;">
                             <div class="card-header bg-white py-2 px-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: #e2e8f0;">
                                 <span class="fw-bold text-dark small d-inline-flex align-items-center" style="font-size: 12px; font-weight: 700;">
-                                    <i class="fas fa-eye text-primary" style="margin-right: 6px;"></i> 38mm &times; 26mm Live Preview
+                                    <i class="fas fa-eye text-primary" style="margin-right: 6px;"></i> <span id="lblPreviewSizeTitle">38mm &times; 26mm Live Preview</span>
                                 </span>
                                 <span class="badge font-monospace" style="background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; font-size: 10px; font-weight: 700; padding: 2.5px 7px; border-radius: 4px;">1:1 Scale</span>
                             </div>
@@ -5247,6 +5247,60 @@
                                         <svg id="lblPrevBarcode" style="max-width: 100%; height: 24px;"></svg>
                                     </div>
                                 </div>
+
+                                {{-- Element Show/Hide & Font Size Controls --}}
+                                <div class="w-100 mt-2 p-2 rounded border bg-white" style="border-color: #cbd5e1 !important;">
+                                    <div class="d-flex align-items-center justify-content-between flex-wrap mb-1" style="gap: 4px;">
+                                        <span class="small fw-bold text-secondary" style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.3px;">
+                                            <i class="fas fa-eye text-primary me-1"></i> Elements:
+                                        </span>
+                                        <div class="d-flex align-items-center flex-wrap" style="gap: 8px; font-size: 11px;">
+                                            <label class="mb-0 d-inline-flex align-items-center" style="gap: 3px; cursor: pointer;">
+                                                <input type="checkbox" id="lblShowSerial" class="lbl-layout-toggle" checked> Item #
+                                            </label>
+                                            <label class="mb-0 d-inline-flex align-items-center" style="gap: 3px; cursor: pointer;">
+                                                <input type="checkbox" id="lblShowPCode" class="lbl-layout-toggle" checked> P-Code
+                                            </label>
+                                            <label class="mb-0 d-inline-flex align-items-center" style="gap: 3px; cursor: pointer;">
+                                                <input type="checkbox" id="lblShowLocation" class="lbl-layout-toggle" checked> Location
+                                            </label>
+                                            <label class="mb-0 d-inline-flex align-items-center" style="gap: 3px; cursor: pointer;">
+                                                <input type="checkbox" id="lblShowBarcode" class="lbl-layout-toggle" checked> Barcode
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between pt-1 border-top" style="border-color: #e2e8f0 !important; gap: 6px;">
+                                        <span class="small fw-bold text-secondary" style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.3px;">
+                                            <i class="fas fa-text-height text-primary me-1"></i> Font Size:
+                                        </span>
+                                        <div class="d-flex align-items-center" style="gap: 4px;">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 fw-bold" id="lblFontDecBtn" title="Decrease Font Size" style="height: 24px; font-size: 11px;">A-</button>
+                                            <span class="badge bg-light text-dark border font-monospace" id="lblFontScaleBadge" style="min-width: 44px; font-size: 11px; padding: 4px 6px;">100%</span>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 fw-bold" id="lblFontIncBtn" title="Increase Font Size" style="height: 24px; font-size: 11px;">A+</button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 fw-semibold" id="lblFontResetBtn" title="Reset Layout & Size" style="height: 24px; font-size: 10.5px;">Reset</button>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between pt-1 mt-1 border-top flex-wrap" style="border-color: #e2e8f0 !important; gap: 6px;">
+                                        <span class="small fw-bold text-secondary" style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.3px;">
+                                            <i class="fas fa-ruler-combined text-primary me-1"></i> Label Size:
+                                        </span>
+                                        <div class="d-flex align-items-center flex-wrap" style="gap: 4px;">
+                                            <select id="lblSizePreset" class="form-select form-select-sm py-0" style="width: 90px; height: 24px; font-size: 11px; padding-left: 6px; padding-right: 18px;" title="Label Size Preset">
+                                                <option value="38x26">38&times;26mm</option>
+                                                <option value="40x30">40&times;30mm</option>
+                                                <option value="50x25">50&times;25mm</option>
+                                                <option value="50x30">50&times;30mm</option>
+                                                <option value="58x40">58&times;40mm</option>
+                                                <option value="custom">Custom</option>
+                                            </select>
+                                            <input type="number" id="lblWidthMm" min="20" max="120" step="1" value="38" class="form-control form-control-sm text-center py-0 px-1 font-monospace fw-bold" style="width: 46px; height: 24px; font-size: 11px;" title="Label Width (mm)">
+                                            <span class="text-muted small fw-bold" style="font-size: 10px;">&times;</span>
+                                            <input type="number" id="lblHeightMm" min="12" max="100" step="1" value="26" class="form-control form-control-sm text-center py-0 px-1 font-monospace fw-bold" style="width: 46px; height: 24px; font-size: 11px;" title="Label Height (mm)">
+                                            <span class="text-muted small" style="font-size: 10px;">mm</span>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <small class="text-muted mt-2 text-center" style="font-size: 10.5px;">Click any row on the left to preview its sticker</small>
                                 <div class="d-flex align-items-center justify-content-center gap-1 mt-1" id="lblPrevBarcodeMeta">
                                     <span class="badge bg-light text-dark border font-monospace" style="font-size: 11px;">
@@ -7086,6 +7140,225 @@ $(document).ready(function () {
     }
 
     let currentPreviewVariantIdx = 'master';
+    const LABEL_LAYOUT_STORAGE_KEY = 'kent_label_layout_prefs_v1';
+    const LABEL_SIZE_PRESETS = ['38x26', '40x30', '50x25', '50x30', '58x40'];
+
+    function clampLabelSize(val, min, max, fallback) {
+        const n = parseFloat(val);
+        if (!isFinite(n)) return fallback;
+        return Math.max(min, Math.min(max, n));
+    }
+
+    function detectLabelPreset(w, h) {
+        const key = `${Math.round(w)}x${Math.round(h)}`;
+        return LABEL_SIZE_PRESETS.indexOf(key) !== -1 ? key : 'custom';
+    }
+
+    function loadLabelLayoutPrefs() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(LABEL_LAYOUT_STORAGE_KEY) || 'null');
+            if (saved && typeof saved === 'object') {
+                return {
+                    show_serial: saved.show_serial !== false,
+                    show_pcode: saved.show_pcode !== false,
+                    show_location: saved.show_location !== false,
+                    show_barcode: saved.show_barcode !== false,
+                    font_scale: Math.max(0.6, Math.min(2.0, parseFloat(saved.font_scale) || 1.0)),
+                    label_w: clampLabelSize(saved.label_w, 20, 120, 38),
+                    label_h: clampLabelSize(saved.label_h, 12, 100, 26)
+                };
+            }
+        } catch (e) {}
+        return {
+            show_serial: true,
+            show_pcode: true,
+            show_location: true,
+            show_barcode: true,
+            font_scale: 1.0,
+            label_w: 38,
+            label_h: 26
+        };
+    }
+
+    function saveLabelLayoutPrefs(cfg) {
+        try {
+            localStorage.setItem(LABEL_LAYOUT_STORAGE_KEY, JSON.stringify({
+                show_serial: !!cfg.show_serial,
+                show_pcode: !!cfg.show_pcode,
+                show_location: !!cfg.show_location,
+                show_barcode: !!cfg.show_barcode,
+                font_scale: +parseFloat(cfg.font_scale || 1.0).toFixed(2),
+                label_w: clampLabelSize(cfg.label_w, 20, 120, 38),
+                label_h: clampLabelSize(cfg.label_h, 12, 100, 26)
+            }));
+        } catch (e) {}
+    }
+
+    window.getLabelLayoutConfig = function() {
+        const showSerial = $('#lblShowSerial').length ? $('#lblShowSerial').is(':checked') : true;
+        const showPCode = $('#lblShowPCode').length ? $('#lblShowPCode').is(':checked') : true;
+        const showLocation = $('#lblShowLocation').length ? $('#lblShowLocation').is(':checked') : true;
+        const showBarcode = $('#lblShowBarcode').length ? $('#lblShowBarcode').is(':checked') : true;
+        const prefs = loadLabelLayoutPrefs();
+        const fontScale = Math.max(0.6, Math.min(2.0, parseFloat(prefs.font_scale) || 1.0));
+        const labelW = clampLabelSize($('#lblWidthMm').length ? $('#lblWidthMm').val() : prefs.label_w, 20, 120, prefs.label_w);
+        const labelH = clampLabelSize($('#lblHeightMm').length ? $('#lblHeightMm').val() : prefs.label_h, 12, 100, prefs.label_h);
+        const heightFactor = Math.max(0.65, Math.min(2.2, labelH / 26.0));
+        const visibleCount = (showSerial ? 1 : 0) + (showPCode ? 1 : 0) + (showLocation ? 1 : 0) + (showBarcode ? 1 : 0);
+        let autoBoost = 1.0;
+        if (visibleCount === 3) autoBoost = 1.22;
+        else if (visibleCount === 2) autoBoost = 1.48;
+        else if (visibleCount === 1) autoBoost = 1.80;
+        return {
+            show_serial: showSerial,
+            show_pcode: showPCode,
+            show_location: showLocation,
+            show_barcode: showBarcode,
+            font_scale: fontScale,
+            label_w: labelW,
+            label_h: labelH,
+            height_factor: +heightFactor.toFixed(3),
+            visible_count: visibleCount,
+            auto_boost: autoBoost,
+            total_scale: +(autoBoost * fontScale * heightFactor).toFixed(3)
+        };
+    };
+
+    window.applyLabelLayoutToPreview = function() {
+        const cfg = window.getLabelLayoutConfig();
+        $('#lblFontScaleBadge').text(Math.round(cfg.font_scale * 100) + '%');
+
+        const wDisp = Number.isInteger(cfg.label_w) ? cfg.label_w : +cfg.label_w.toFixed(1);
+        const hDisp = Number.isInteger(cfg.label_h) ? cfg.label_h : +cfg.label_h.toFixed(1);
+        $('#lblPreviewSizeTitle').text(`${wDisp}mm × ${hDisp}mm Live Preview`);
+
+        // Scale preview box proportionally to mm while fitting cleanly inside the preview card
+        const pxPerMm = Math.min(280 / cfg.label_w, 190 / cfg.label_h, 5.13);
+        const boxW = Math.round(cfg.label_w * pxPerMm);
+        const boxH = Math.round(cfg.label_h * pxPerMm);
+        $('#lblLivePreviewBox').css({
+            width: boxW + 'px',
+            height: boxH + 'px'
+        });
+
+        // Scale preview fonts & barcode with preview box height ratio so visual matches print proportions
+        const boxHeightFactor = Math.max(0.55, Math.min(1.6, boxH / 133));
+        const s = cfg.auto_boost * cfg.font_scale * boxHeightFactor;
+        const barcodeScale = Math.min(s, 1.85);
+
+        $('#lblPrevSerial').toggle(cfg.show_serial).css('font-size', (15 * s).toFixed(1) + 'px');
+        $('#lblPrevLine2').toggle(cfg.show_pcode).css('font-size', (13 * s).toFixed(1) + 'px');
+        $('#lblPrevLine3').toggle(cfg.show_location).css('font-size', (11 * s).toFixed(1) + 'px');
+
+        const barcodeText = $('#lblPrevBarcodeVal').text().trim();
+        const hasBarcodeVal = !!(barcodeText && barcodeText !== '—');
+        if (cfg.show_barcode && hasBarcodeVal) {
+            $('#lblPrevBarcodeWrap').show();
+            $('#lblPrevBarcode').css('height', Math.min(Math.max(14, Math.round(22 * barcodeScale)), Math.max(18, Math.round(boxH * 0.42))) + 'px');
+        } else {
+            $('#lblPrevBarcodeWrap').hide();
+        }
+
+        if (currentLabelProduct) {
+            $('#lblBtnOpenPrintPage').attr('href', buildPrintUrl(currentLabelProduct.id, false));
+        }
+    };
+
+    // Hydrate saved controls on load
+    (function initLabelLayoutControls() {
+        const prefs = loadLabelLayoutPrefs();
+        $('#lblShowSerial').prop('checked', prefs.show_serial);
+        $('#lblShowPCode').prop('checked', prefs.show_pcode);
+        $('#lblShowLocation').prop('checked', prefs.show_location);
+        $('#lblShowBarcode').prop('checked', prefs.show_barcode);
+        $('#lblFontScaleBadge').text(Math.round(prefs.font_scale * 100) + '%');
+        $('#lblWidthMm').val(prefs.label_w);
+        $('#lblHeightMm').val(prefs.label_h);
+        $('#lblSizePreset').val(detectLabelPreset(prefs.label_w, prefs.label_h));
+    })();
+
+    $(document).on('change', '.lbl-layout-toggle', function() {
+        const cfg = window.getLabelLayoutConfig();
+        if (cfg.visible_count === 0) {
+            $(this).prop('checked', true);
+            return;
+        }
+        saveLabelLayoutPrefs(cfg);
+        window.applyLabelLayoutToPreview();
+    });
+
+    $(document).on('change', '#lblSizePreset', function() {
+        const val = $(this).val();
+        if (val && val !== 'custom') {
+            const parts = String(val).split('x');
+            if (parts.length === 2) {
+                const w = clampLabelSize(parts[0], 20, 120, 38);
+                const h = clampLabelSize(parts[1], 12, 100, 26);
+                $('#lblWidthMm').val(w);
+                $('#lblHeightMm').val(h);
+                const cfg = window.getLabelLayoutConfig();
+                cfg.label_w = w;
+                cfg.label_h = h;
+                saveLabelLayoutPrefs(cfg);
+                window.applyLabelLayoutToPreview();
+            }
+        }
+    });
+
+    $(document).on('input change', '#lblWidthMm, #lblHeightMm', function(e) {
+        const rawW = $('#lblWidthMm').val();
+        const rawH = $('#lblHeightMm').val();
+        const w = clampLabelSize(rawW, 20, 120, 38);
+        const h = clampLabelSize(rawH, 12, 100, 26);
+        if (e.type === 'change') {
+            $('#lblWidthMm').val(w);
+            $('#lblHeightMm').val(h);
+        }
+        $('#lblSizePreset').val(detectLabelPreset(w, h));
+        const cfg = window.getLabelLayoutConfig();
+        cfg.label_w = w;
+        cfg.label_h = h;
+        saveLabelLayoutPrefs(cfg);
+        window.applyLabelLayoutToPreview();
+    });
+
+    $(document).on('click', '#lblFontIncBtn', function() {
+        const prefs = loadLabelLayoutPrefs();
+        prefs.font_scale = Math.min(2.0, +(prefs.font_scale + 0.1).toFixed(2));
+        saveLabelLayoutPrefs(prefs);
+        window.applyLabelLayoutToPreview();
+    });
+
+    $(document).on('click', '#lblFontDecBtn', function() {
+        const prefs = loadLabelLayoutPrefs();
+        prefs.font_scale = Math.max(0.6, +(prefs.font_scale - 0.1).toFixed(2));
+        saveLabelLayoutPrefs(prefs);
+        window.applyLabelLayoutToPreview();
+    });
+
+    $(document).on('click', '#lblFontResetBtn', function() {
+        const def = { show_serial: true, show_pcode: true, show_location: true, show_barcode: true, font_scale: 1.0, label_w: 38, label_h: 26 };
+        saveLabelLayoutPrefs(def);
+        $('#lblShowSerial').prop('checked', true);
+        $('#lblShowPCode').prop('checked', true);
+        $('#lblShowLocation').prop('checked', true);
+        $('#lblShowBarcode').prop('checked', true);
+        $('#lblWidthMm').val(38);
+        $('#lblHeightMm').val(26);
+        $('#lblSizePreset').val('38x26');
+        window.applyLabelLayoutToPreview();
+    });
+
+    function appendLabelLayoutParams(params) {
+        const cfg = window.getLabelLayoutConfig();
+        params.set('show_serial', cfg.show_serial ? '1' : '0');
+        params.set('show_pcode', cfg.show_pcode ? '1' : '0');
+        params.set('show_location', cfg.show_location ? '1' : '0');
+        params.set('show_barcode', cfg.show_barcode ? '1' : '0');
+        params.set('font_scale', String(cfg.font_scale));
+        params.set('label_w', String(cfg.label_w));
+        params.set('label_h', String(cfg.label_h));
+    }
 
     function updateLiveLabelPreview(variantIdx) {
         if (!currentLabelProduct) return;
@@ -7208,7 +7481,8 @@ $(document).ready(function () {
             $('#lblPrevBarcodeWrap').hide();
         }
 
-        // Update Open Print Sheet href
+        // Update Open Print Sheet href & apply show/hide + auto-size + font scale
+        window.applyLabelLayoutToPreview();
         const printUrl = buildPrintUrl(currentLabelProduct.id, false);
         $('#lblBtnOpenPrintPage').attr('href', printUrl);
     }
@@ -7223,6 +7497,7 @@ $(document).ready(function () {
 
         const groupChoice = groupBy || $('input[name="lblPrintGrouping"]:checked').val() || 'individual';
         params.set('group_by', groupChoice);
+        appendLabelLayoutParams(params);
 
         let variantCopiesObj = {};
 
@@ -7316,6 +7591,7 @@ $(document).ready(function () {
         params.set('group_by', 'individual');
         params.set('autoprint', '1');
         params.set('variant_copies', JSON.stringify({ [idx]: copies }));
+        appendLabelLayoutParams(params);
         window.open(`/products/${currentLabelProduct.id}/labels?` + params.toString(), '_blank');
     });
 
@@ -7334,6 +7610,7 @@ $(document).ready(function () {
         } else {
             params.set('copies', copies);
         }
+        appendLabelLayoutParams(params);
         window.open(`/products/${currentLabelProduct.id}/labels?` + params.toString(), '_blank');
     });
 
